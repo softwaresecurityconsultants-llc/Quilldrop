@@ -323,6 +323,7 @@ function transition(state){
  const waiting=state===State.WAIT||state===State.CHECK;
  $('compatibility').hidden=state!==State.WAIT;
  $('endHelp').hidden=!chat;
+ $('dragMotionSetting').hidden=!chat||!invoke||!!session.connection?.interactive;
  $('guide').hidden=chat;$('thread').hidden=$('composer').hidden=!chat;
  $('steps').hidden=!waiting;$('end').hidden=state===State.START;
  $('hint').hidden=!chat&&!!invoke;
@@ -442,7 +443,14 @@ function queuedBatch(queue){
  }
  return files;
 }
-function drawQueue(s,copy=false){
+const dragMotion=$('dragMotion');
+const motionKey='quilldrop.dragMotion';
+try{dragMotion.checked=localStorage.getItem(motionKey)!=='off'}catch{}
+dragMotion.onchange=()=>{
+ if(!dragMotion.checked)$('filebar').querySelector('.dragCue')?.classList.remove('pulse');
+ try{localStorage.setItem(motionKey,dragMotion.checked?'on':'off')}catch{}
+};
+function drawQueue(s,copy=false,prepared=null){
  if(!invoke||s!==session||s.state!==State.CHAT)return;
  const bar=$('filebar'),files=queuedBatch(s.queue);
  disableDrag(bar);bar.replaceChildren();
@@ -450,7 +458,13 @@ function drawQueue(s,copy=false){
  const names=files.flatMap(f=>f.parts.map(p=>p.name));
  const title=document.createElement('b'),hint=document.createElement('small');
  title.textContent=files.length===1?'Message #'+files[0].number:files.length+' messages';
- hint.textContent='Drag '+names.length+' file'+(names.length===1?'':'s')+(files.length<s.queue.length?' · '+(s.queue.length-files.length)+' more queued':names.length>1?' together':'');
+ hint.textContent='Drag '+names.length+' file'+(names.length===1?'':'s')+(names.length>1?' together':'');
+ if(!window.autoUI?.connected()){
+  hint.textContent+=' to chat';
+  hint.classList.add('dragCue');
+  if(dragMotion.checked&&files.includes(prepared))hint.classList.add('pulse');
+ }
+ if(files.length<s.queue.length)hint.textContent+=' · '+(s.queue.length-files.length)+' more queued';
  bar.append(title,hint);
  const text=files.map(f=>f.prompt).join('\n\n');
  $('prompt').value=text;$('fallback').hidden=false;
@@ -554,7 +568,7 @@ async function present(s,file,reveal=false){
     file.prompt=text;
     enableDrag(file.div.querySelector('.dragHint'),s,file);
     if(!file.answered&&!s.queue.includes(file))s.queue.push(file);
-    drawQueue(s,true);
+    drawQueue(s,true,reveal?null:file);
     if(s.queue.length>1&&!window.autoUI?.connected())notice('Drag the batch below or an encrypted file row above.');
    }else{enableDrag(bar,s,file);if(file.kind==='setup')$('copyIntro').disabled=false}
   }

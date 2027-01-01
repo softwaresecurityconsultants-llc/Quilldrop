@@ -17,6 +17,15 @@ code{display:block;overflow-wrap:anywhere;background:#edf3ec;padding:12px;letter
 textarea{resize:vertical;min-height:62px;max-height:25vh;border:none}#composer{background:white;border:1px solid #cad7cd;padding:8px;border-radius:16px}#composer .row{padding-left:6px}
 footer{margin-top:10px}footer button{font-size:13px}#note{font-size:14px;color:#8c421e;overflow-wrap:anywhere;max-height:14vh;overflow:auto}#note:not(:empty){padding:8px}
 #filebar:not(:empty){display:flex;align-items:center;gap:9px;padding:10px 12px;background:#e1ece4;border-radius:12px;margin:8px 0;flex-wrap:wrap;font-size:13px}#filebar b{flex:1;overflow-wrap:anywhere}
+#dragMotionSetting{display:block;margin:5px 8px 0}
+#dragMotion{width:auto;accent-color:#176654;vertical-align:middle}
+body.automatic #dragMotionSetting{display:none}
+#filebar .dragCue{color:#155d50;font-weight:600}
+#filebar .dragCue::before{content:"←";display:inline-block;margin-right:8px}
+@media (prefers-reduced-motion:no-preference){
+ #filebar .dragCue.pulse::before{animation:pointToFile 900ms ease-in-out 1}
+ @keyframes pointToFile{45%{transform:translateX(-6px) scale(1.2)}}
+}
 #filebar button,#filebar a{padding:6px 10px;background:white;color:#165343}
 .bubble{background:white;padding:12px 16px;border-radius:18px 18px 18px 4px;margin:12px 0;width:fit-content;max-width:88%;overflow-wrap:anywhere;white-space:pre-wrap}
 .mine{margin-left:auto;background:#155d50;color:white;border-radius:18px 18px 4px 18px}.mine small{color:#c3e9d6}.bubble small{display:block;font-weight:600;margin-bottom:5px}.bubble a{display:block;margin:6px 0}
@@ -461,7 +470,8 @@ body.automatic #scroll{padding-top:4px}
 <input id="healthLine" aria-label="Final check response" placeholder="Paste QD_HEALTH here" autocomplete="off">
 <small role="status" id="healthReason"></small></details><div id="note" role="status"></div><div id="filebar"></div>
 <details id="fallback" hidden><summary>Show prompt</summary><textarea readonly rows="6" id="prompt" aria-label="Outgoing prompt"></textarea></details>
-<div hidden id="composer"><input id="uploads" type="file" multiple hidden><div id="staged"></div><small id="progress" role="status"></small><textarea id="body" rows="3" spellcheck="false" autocomplete="off" placeholder="Write a message, drop files or paste a screenshot…" aria-label="Message"></textarea><small><button type="button" data-movie="send" aria-haspopup="dialog" aria-label="How to send and receive messages" title="How to send and receive messages"></button> <span id="enterAction">Enter to prepare</span> · Shift + Enter for a new line · ⌘/Ctrl U for files</small></div>
+<div hidden id="composer"><input id="uploads" type="file" multiple hidden><div id="staged"></div><small id="progress" role="status"></small><textarea id="body" rows="3" spellcheck="false" autocomplete="off" placeholder="Write a message, drop files or paste a screenshot…" aria-label="Message"></textarea><small><button type="button" data-movie="send" aria-haspopup="dialog" aria-label="How to send and receive messages" title="How to send and receive messages"></button> <span id="enterAction">Enter to prepare</span> · Shift + Enter for a new line · ⌘/Ctrl U for files</small>
+<label id="dragMotionSetting" hidden><input type="checkbox" id="dragMotion" checked> Animate the drag reminder</label></div>
 <dialog id="review"><h2 id="reviewTitle"></h2><p id="reviewReason"></p><button id="proceed">Continue in degraded mode</button> <button class="light" id="reviewEnd">Prepare end request</button></dialog>
 <dialog id="about" aria-labelledby="aboutTitle"><form method="dialog"><div class="row"><b id="aboutTitle">About Quilldrop · {{VERSION}}</b><button autofocus class="plain">Close</button></div>
 <strong>Software Security Consultants, LLC.</strong>
