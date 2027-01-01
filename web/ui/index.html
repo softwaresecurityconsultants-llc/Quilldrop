@@ -220,6 +220,17 @@ body.paused [data-transfer],body.paused #copyIntro,body.paused #copyWelcome{opac
 button[data-movie]{flex:none;background:#e0ece4;color:#146451;border-radius:50%;padding:0 0 0 2px;width:28px;height:28px;font-size:12px;margin-left:auto}
 button[data-movie]::before{content:"";display:block;margin:auto;width:0;border-left:9px solid currentColor;border-block:6px solid transparent}
 button[data-movie]:is(:hover,:focus-visible){background:#166654;color:white}
+#approvalExample{padding:16px;background:#142e30;color:white;border-radius:12px;margin-top:12px;overflow:hidden}
+#approvalExample p{color:inherit;margin:10px 0}
+#approvalExample code{display:block;background:#091d20;color:#a4ffcc;padding:10px}
+#approvalExample div{text-align:right;padding:10px}
+#approvalExample span{padding:6px 12px;border-radius:20px;border:1px solid #99bcb5;margin-left:8px}
+#approvalExample span:last-child{position:relative;background:#cdffe2;color:#123e39;outline:3px solid #55bc90}
+#approvalExample span:last-child:after{content:"";position:absolute;right:12px;bottom:-8px;width:15px;height:21px;background:#10252b;clip-path:polygon(0 0,100% 62%,60% 66%,88% 95%,62% 100%,38% 70%,6% 95%)}
+@media(prefers-reduced-motion:no-preference){
+ #stepMovie[open] #approvalExample span:last-child:after{animation:approvalHover 4s ease-out both}
+ @keyframes approvalHover{0%,35%{transform:translate(-150px,-70px);opacity:0}45%{opacity:1}75%,100%{transform:translate(0,0)}}
+}
 #stepMovie,#projects{width:min(94vw,740px);max-width:94vw;padding:18px;max-height:90vh}
 #movieTitle{font:bold 20px Georgia;flex:1}
 #lesson{width:100%;max-height:65vh;background:#133c33;margin-top:12px;border-radius:12px}
@@ -349,7 +360,7 @@ body.automatic #scroll{padding-top:4px}
 <main>
 <header><svg viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="12" fill="#175d50"/><path d="M8 12h24v17H8z M8 12l12 10 12-10" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/><circle cx="30" cy="11" r="5" fill="#edae63"/></svg><strong>Quilldrop</strong><button class="plain" id="chromeResult" aria-haspopup="dialog" disabled hidden></button><div class="spacer"></div><button class="plain" hidden id="tlsSettings" aria-haspopup="dialog">TLS settings</button><span id="endHelp" hidden><button type="button" data-movie="finish" aria-haspopup="dialog" aria-label="How to end this session" title="How to end this session"></button></span><span hidden role="button" id="endDrag">Drag to end</span><button hidden id="fresh">New Chat</button><button hidden id="end" title="Clear this local chat and prepare a fresh invitation" class="plain">New Chat</button></header>
 <div hidden id="modeSwitch" role="group" aria-label="Transfer mode">
-<button id="basicMode" aria-pressed="true">Manual</button><button id="autoMode" aria-pressed="false">Automatic</button>
+<button id="basicMode" aria-pressed="true">Manual</button><button id="autoMode" aria-pressed="false">Automatic (experimental)</button>
 </div>
 <aside id="tlsBanner" hidden aria-label="TLS connection status">
 <div role="status" aria-live="polite"><b id="tlsTitle"></b><p id="tlsText"></p></div>
@@ -381,7 +392,11 @@ body.automatic #scroll{padding-top:4px}
 <div class="row"><button disabled id="sscSave">Download encrypted report</button><button class="light" id="sscClose">Close</button></div>
 </dialog>
 <dialog id="previewWait" aria-labelledby="previewHeading"><h2 id="previewHeading">Waiting for Chrome</h2>
-<p id="previewAction"></p><p>Sign in yourself if asked. Use the same OpenAI account and workspace as this Codex chat. Keep Chrome open. Quilldrop will continue when the signed download arrives.</p>
+<p id="previewAction"></p><ol>
+<li>Switch to Chrome and look for the new preview tab. Keep the original Codex chat open.</li>
+<li>Sign in yourself only if prompted. Use the same OpenAI account and workspace as the chat.</li>
+<li>Leave Chrome open. Quilldrop continues automatically when the signed download arrives.</li>
+</ol>
 <progress max="60" value="0" aria-label="Verification time elapsed"></progress><small id="previewTime"></small></dialog>
 <dialog id="previewHelp" aria-labelledby="previewHelpTitle">
 <h2 id="previewHelpTitle">Got a 404? Try these steps</h2>
@@ -396,6 +411,7 @@ body.automatic #scroll{padding-top:4px}
 <dialog id="autoHelp"><h2>What happened</h2><code id="errorId"></code><p id="problem"></p><h3>Why</h3><p id="cause"></p><h3>How to fix it</h3><p id="remedy"></p><form method="dialog"><button>Close</button></form></dialog>
 <section id="scroll">
 <article id="automatic" hidden>
+<small hidden id="autoChatName" dir="auto" style="overflow-wrap:anywhere"></small>
 <small hidden id="autoBoundChat" style="user-select:text;overflow-wrap:anywhere"></small>
 <small hidden id="autoTask"></small>
 <div id="connectionTabs" role="tablist" aria-label="Automatic connection">
@@ -421,7 +437,8 @@ body.automatic #scroll{padding-top:4px}
 <div role="tabpanel" id="chromePanel" aria-labelledby="chromeTab">
 <div id="autoWizard">
 <ol id="autoSteps" aria-label="Connection steps"><li><b>Step 1</b>Start Chrome</li><li><b>Step 2</b>Chat</li><li><b>Step 3</b>Review</li><li><b>Step 4</b>Pairing</li><li><b>Step 5</b>Finish</li></ol>
-<div id="autoPanel"><h2 id="wizardTitle"></h2><p id="wizardHint"></p>
+<div id="autoPanel"><small id="autoBrowserVersion">Chrome · Not connected</small>
+<h2 id="wizardTitle"></h2><p id="wizardHint"></p>
 <div id="autoSetup"><label hidden id="profileRow"><input type="checkbox" id="useTest">Use Quilldrop Chrome Test on this Mac. Remember this choice.</label>
 <div id="destinationFields" hidden><label for="autoChat">Chat</label>
 <select id="autoChat"><option value="">New chat</option><option value="paste">Existing chat · enter address or ID</option></select>
@@ -437,7 +454,7 @@ body.automatic #scroll{padding-top:4px}
 <details id="autoAdvanced"><summary>Sign-in test</summary><div class="row"><button id="autoTest" class="light">Test Chrome sign-in</button><button data-movie="login" aria-label="Watch Chrome setup" title="Watch Chrome setup" aria-haspopup="dialog"></button></div></details>
 <small id="autoRules"></small>
 </div></div>
-<div class="row wizardButtons"><button class="light" id="autoPrevious" hidden>Previous</button><button id="autoNext" hidden>Next</button><button id="autoFinish" hidden>Finish</button><button id="autoLaunch" title="Open Codex in the dedicated Chrome profile. Sign in on first use.">Start</button><button id="manualSign" title="Reopen the same profile with automation off. Sign in, then quit Chrome to reconnect." class="light">Reinitialize</button><button id="autoStart" hidden>Check &amp; pair</button><button hidden id="retryDownload" class="light">Retry download</button><button id="autoStop" class="light" hidden>Pause</button></div>
+<div class="row wizardButtons"><button class="light" id="autoPrevious" hidden>Previous</button><button id="autoNext" hidden>Next</button><button id="autoFinish" hidden>Finish</button><button id="autoLaunch" title="Open Codex in the dedicated Chrome profile. Sign in on first use.">Start</button><button id="manualSign" title="Reopen the same profile with automation off. Sign in, then quit Chrome to reconnect." class="light">Reinitialize</button><button id="autoStart" hidden>Start secure pairing</button><button hidden id="retryDownload" class="light">Retry download</button><button id="autoStop" class="light" hidden>Pause</button></div>
 </div>
 <details id="autoChecks" hidden><summary>Checks</summary><div id="checkList" style="font-size:14px;padding:8px;line-height:1.75"></div></details>
 <details id="autoDiagnostics" hidden><summary>Diagnostics</summary><label for="autoFilter">Category</label>
@@ -580,6 +597,13 @@ body.automatic #scroll{padding-top:4px}
 <dialog id="stepMovie" aria-labelledby="movieTitle" aria-describedby="movieCaption">
 <form method="dialog"><div class="row"><b id="movieTitle"></b><button class="plain" autofocus>Close</button></div>
 <video id="lesson" playsinline controls muted></video>
+<div id="approvalExample" hidden>
+ <strong>Example only · Check Java</strong>
+ <p>Allow ChatGPT to run this command?</p>
+ <code>/usr/bin/java -version</code>
+ <p>This example prints the Java version. It installs nothing. Review your actual command before deciding.</p>
+ <div aria-hidden="true"><span>Deny</span><span>Allow once</span></div>
+</div>
 <p id="movieCaption"></p></form></dialog>
 <dialog id="projects" aria-labelledby="projectTitle">
 <div class="row"><b id="projectTitle">Projects on this device</b><button type="button" data-movie="projects" aria-haspopup="dialog" aria-label="How to save, open and delete projects" title="How to save, open and delete projects"></button><div class="spacer"></div><button autofocus class="plain" onclick="this.closest('dialog').close()">Close</button></div>

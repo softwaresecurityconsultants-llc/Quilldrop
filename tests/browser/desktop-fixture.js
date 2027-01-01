@@ -88,6 +88,7 @@ async function desktop(width=660,height=800,thread=url,recipient,block,captureSe
    if(a.kind==='catalog')return null;
    calls.push(a);
    if(a.kind==='focus')return {state:'focused'};
+   if(a.kind==='preflight'&&a.url===url&&window.approval)return {state:'attention',check:'approval'};
    if(a.kind==='preflight'&&a.url===url&&window.question&&!a.resume)return {state:'attention',answer:'Approve?'};
    if(a.kind===window.hold)await new Promise(resolve=>window.resumeStep=resolve);
    if(window.disconnect===a.kind)throw 'closed';
@@ -99,7 +100,7 @@ async function desktop(width=660,height=800,thread=url,recipient,block,captureSe
     return {state:'waiting'};
    }
    if(a.kind==='rules')return window.localOverride||null;
-   if(a.kind==='launch'){if(window.fail)throw window.fail;return {target:'tab'}}
+   if(a.kind==='launch'){if(window.fail)throw window.fail;return {target:'tab',product:window.testProduct||'Chrome/159.0.8154.113'}}
    if(a.kind==='pages')return [{id:'tab',url:'https://chatgpt.com/codex/cloud'},{id:'existing',url}];
    if(a.kind==='probe')return {state:window.login?'login':window.probeState||'ready'};
    if(a.kind==='stage')return {state:'staged'};
@@ -107,7 +108,7 @@ async function desktop(width=660,height=800,thread=url,recipient,block,captureSe
    if(a.kind==='bind')return {state:'bound'};
    if(a.kind==="preflight"&&window.navigationRace){window.navigationRace=false;return {state:"wrong"}}
    if(a.kind==="preflight"&&window.streaming){window.streaming=false;return {state:"working",activity:"Fixture progress text"}}
-   if(a.kind==='preflight')return a.url===url?{state:'status',line:window.pre}:{state:'moved',url};
+   if(a.kind==='preflight')return a.url===url?{state:'status',line:window.pre,chatTitle:'Sample thread'}:{state:'moved',url};
    if(a.kind==='connect'&&window.portConflict)return {state:'blocked',code:'PORT'};
    if(a.kind==='connect')return {state:'connect',line};
    if(a.kind==='profiles')return {available:true,selected:true};

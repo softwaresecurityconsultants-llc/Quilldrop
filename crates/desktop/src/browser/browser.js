@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Software Security Consultants, LLC.
 // SPDX-License-Identifier: MIT
 // Runs in a CDP isolated world. Only bounded status, approved URLs and protocol
-// fields and a bounded answer to our matched setup question leave the page.
+// fields, the selected thread title for local display and a bounded answer to our matched setup question leave the page.
 // Never return page HTML, account controls, unrelated chat text or drafts.
 function observe(a,rules){
  const {kind,url,tag,names=[],prompt='',setup,seen=[]}=a
@@ -18,8 +18,10 @@ function observe(a,rules){
   }
   return {controls,ready:document.readyState,viewport:[innerWidth,innerHeight],visible:document.visibilityState==='visible'}
  }
+ let chatTitle
  const state=(value,extra)=>{
   const result={state:value,...extra}
+  if(chatTitle)result.chatTitle=chatTitle
   if(a.structure===true&&!['login','wrong','working','waiting','attach','ready','submitted','staged'].includes(value)){
    try{if(!document.querySelector('input[type=password],input[autocomplete=username],input[autocomplete=one-time-code]'))result.dom=shape()}catch{}
   }
@@ -40,6 +42,11 @@ function observe(a,rules){
   if(!all('account').length&&!history().length)return state('account')
   if(!['/codex/cloud','/codex'].includes(location.pathname.replace(/\/$/,''))&&!url.startsWith('https://chatgpt.com/local/')&&!all('codex').length)return state('workspace')
  }
+ // Display only the current thread title. Never use it for routing or verification.
+ if(a.displayTitle===true&&['preflight','connect','collect'].includes(kind)&&thread(url)){
+  const title=document.title.replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g,' ').trim().slice(0,120)
+  if(title&&!/^(ChatGPT|Codex|New chat)$/i.test(title))chatTitle=title
+ }
  const users=all('user'),lastUser=users.at(-1)
  const assistant=all('assistant').at(-1)
  const after=(x,y)=>!!(x&&y&&(x.compareDocumentPosition(y)&Node.DOCUMENT_POSITION_FOLLOWING))
@@ -58,6 +65,13 @@ function observe(a,rules){
  if(kind==='preflight'||kind==='connect'||kind==='collect'){
   if(!thread(url))return state('waiting')
   const matched=kind!=='collect'||(setup?.startsWith(tag+'-')&&/-(request-[0-9]+(?:-p[0-9]+-of-[0-9]+)?|end)\.(asc|qdb)$/.test(setup))
+  // A pending command needs a human decision. Observe only, without clicking
+  // or returning any command text. Keep other questions on the manual path.
+  if(kind!=='collect'&&ours&&original===lastUser){
+   const buttons=Array.from(document.querySelectorAll('button')).filter(visible)
+   if(buttons.some(e=>/^allow once(?:\s*↵)?$/.test(label(e)))&&
+      buttons.some(e=>/^deny(?:\s*esc)?$/.test(label(e))))return state('attention',{check:'approval'})
+  }
   if(rules.selectors.attention&&all('attention').length){
    return state('attention',prefixed&&a.diagnostics&&original===lastUser&&ours&&matched&&after(lastUser,assistant)?{activity:text(assistant).slice(0,350)}:{})
   }

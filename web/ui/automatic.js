@@ -136,16 +136,16 @@ if(invoke)window.autoUI=(()=>{
  };
  const next=$('autoNext'),back=$('autoPrevious'),finish=$('autoFinish');
  const pages=[
-  ['Connect to Codex Cloud','Start opens a dedicated Chrome profile. On first use, sign in and quit that window. Keep the reopened window open.'],
+  ['Connect to Codex Cloud','Start opens a dedicated Chrome profile. On first use, sign in, then quit Chrome completely. On Mac, choose Chrome → Quit Google Chrome. Keep the reopened window open.'],
   ['Choose a chat','Use an empty composer in a Cloud workspace. Next lets you review before anything is sent.'],
-  ['Review your chat','Check & pair sends a prerequisite check. If it passes, Quilldrop sends the signed ZIP and its verification file.'],
-  ['Pair with Codex','Keep Chrome open. Quilldrop clicks Send and checks the response automatically. Leave the draft unchanged.'],
+  ['Review your chat','Quilldrop sends a short workspace check first. If it passes, Quilldrop sends the signed setup ZIP and a separate verification file.'],
+  ['Pair with Codex','Keep Chrome open. Quilldrop checks for the reply automatically.'],
   ['Connection verified','Finish hides setup. Enter in Quilldrop sends messages and files to your paired chat.']
  ];
  const guidance=[
   'Start uses a separate Chrome profile and remembers it on this device. Reinitialize opens the same profile with automation off so you can sign in again. Quit that Chrome instance to resume.',
   'Choose New chat for a fresh conversation. For an existing chat, select it or paste its address or thread ID. Quilldrop checks the signed-in workspace before continuing.',
-  'Check & pair sends a short test. Only a ready response allows Quilldrop to attach the ZIP and its verification file. A blocked check leaves both files local.',
+  'Start secure pairing sends a short test. Only a ready response allows Quilldrop to attach the ZIP and its verification file. A blocked check leaves both files local.',
   'The private preview connects Chrome to the receiver in this chat. Quilldrop checks the certificate and a signed proof tied to this invitation, chat and host. A second download confirms listener shutdown. Leave Chrome open and inspect any warnings.',
   'Finish hides setup. Enter sends to the displayed chat. End Session requests signed cleanup. A receipt covers the session directory. Chat history, uploads and memory may remain.'
  ];
@@ -156,10 +156,20 @@ if(invoke)window.autoUI=(()=>{
   dialog.querySelector('p').textContent=guidance[current-1];
   dialog.showModal();
  };
- function bound(url){
+ function browserLabel(product){
+  const match=/^Chrome\/(\d+(?:\.\d+){1,3})$/.exec(product);
+  $('autoBrowserVersion').textContent=match?'Chrome '+match[1]:
+   product?'Chrome · Version unavailable':'Chrome · Not connected';
+ }
+ function bound(url,title=''){
+  if(run)run.boundURL=url;
   const field=$('autoBoundChat');
   field.hidden=!threadPattern.test(url||'');
   field.textContent=field.hidden?'':'Chat · '+url;
+  const name=$('autoChatName');
+  name.hidden=field.hidden;
+  const route=run?.review&&!run.review.value?'new chat':'existing chat';
+  name.textContent=field.hidden?'':title?title+' ('+route+')':route==='new chat'?'New chat':'Existing chat';
  }
  let current=0;
  function wizard(n,waiting=false){
@@ -201,9 +211,9 @@ if(invoke)window.autoUI=(()=>{
    run.invalid=true;show(messages.wrong,true,'wrong');$('autoURL').focus();return;
   }
   run.invalid=false;run.review={value};
-  $('autoSummary').textContent=value||'New chat';
+  $('autoSummary').textContent=value?'Existing chat · '+value:'New chat';
   wizard(3);show('Review the chat before sending.');
-  // Next and Check & pair can occupy the same screen position.
+  // Next and Start secure pairing can occupy the same screen position.
   const review=run.review;
   begin.disabled=true;
   setTimeout(()=>{if(current===3&&run?.review===review){begin.disabled=false;begin.focus()}},350);
@@ -315,6 +325,7 @@ if(invoke)window.autoUI=(()=>{
   $('autoSetup').hidden=!!session?.projectURL||mode==='running';
   $('autoAdvanced').hidden=mode!=='idle';
   $('useTest').disabled=mode!=='idle';
+  if(mode==='idle'||mode==='launch')browserLabel();
   $('autoRules').hidden=mode==='running';
   wizard(mode==='running'?4:1,mode!=='idle');
   if(session?.state===State.CLOSED)$('automatic').classList.add('compact');
@@ -472,9 +483,12 @@ if(invoke)window.autoUI=(()=>{
   check(c);
   const start=performance.now();
   let result;
-  try{result=await c.s.provider.step({kind,structure:true,target:c.target,url:c.url,tag:c.s.tag,requestId:c.s.autoRequestId,...extra})}
+  try{result=await c.s.provider.step({kind,structure:true,displayTitle:true,target:c.target,url:c.url,tag:c.s.tag,requestId:c.s.autoRequestId,...extra})}
   catch(e){record(c,kind,e,start,true);throw e}
   check(c);
+  if(result?.chatTitle&&threadPattern.test(c.url)&&c.boundURL===c.url){
+   bound(c.url,result.chatTitle);
+  }
   record(c,kind,['open','rules'].includes(kind)?null:result,start);
   return result;
  }
@@ -493,6 +507,10 @@ if(invoke)window.autoUI=(()=>{
  async function attention(c,reference,reason){
   check(c);
   const start=performance.now();
+  if(current===4){
+   $('wizardHint').textContent='Paused. Check Codex, then choose Resume to recheck this chat.';
+   $('autoPackage').hidden=true;
+  }
   $('autoPrompt').hidden=false;$('autoResume').disabled=false;
   $('autoProgress').hidden=$('autoElapsed').hidden=true;
   show(reason==="reference"?"The reply did not match "+c.s.autoRequestId+". Check Codex. Resume rechecks without sending.":c.viewer?'Check the file preview in Codex. Save the expected file to Downloads, then choose Resume.':'Needs your attention. Check Codex, then choose Resume. Nothing will be resent.');
@@ -501,6 +519,10 @@ if(invoke)window.autoUI=(()=>{
    $('autoFocus').click();
   });
   check(c);c.continueChat=null;
+  if(current===4){
+   $('wizardHint').textContent=pages[3][1];
+   $('autoPackage').hidden=!!c.s.projectURL;
+  }
   $('autoPrompt').hidden=true;
   c.userWait=(c.userWait||0)+performance.now()-start;
   c.resumeReference=reference;
@@ -600,17 +622,18 @@ if(invoke)window.autoUI=(()=>{
    }catch{throw 'rules'}
    check(c);
    environment={contentRevision,ruleRevision:policy.settings.revision,ruleSource:policy.status,route:c.s.projectURL?'existing':'new',profile:$('useTest').checked?'test':'dedicated'};
-   $('autoRules').textContent='Browser v1 · Revision '+policy.settings.revision+' · '+policy.status;
+   $('autoRules').textContent='Browser rules v1 · Revision '+policy.settings.revision+' · '+policy.status;
    const ready=await call(c,'prepare',{test:$('useTest').checked,manual});
    if(!ready){
     step('Step 1 of 2 · Automation off','Sign in, then quit Chrome',
-     'Sign in to ChatGPT in the new window. Once you see your account, press ⌘Q on Mac or choose Exit on Linux. Closing one tab won’t quit Chrome.',
+     'Sign in to ChatGPT in the new window. Once you see your account, choose Chrome → Quit Google Chrome on Mac or choose Exit on Linux. Closing one tab won’t quit Chrome.',
      'Waiting for Chrome to quit. Quilldrop will reopen the same profile automatically. If sign-in fails, cancel here before quitting.',true);
     await poll(c,()=>call(c,'signed',{confirmed:!!c.confirmed}),900);
    }
    if(modal.open)step('Step 2 of 2','Reopening Chrome…','Wait for Codex Cloud to appear in the same profile.');
    const opened=await call(c,'launch',{rules:policy.settings});
    environment.browser=opened.product||'unknown';environment.reused=!!opened.reused;
+   browserLabel(environment.browser);
    c.target=opened.target;
    if(guided){
     let passed=false,previous='';
@@ -704,6 +727,10 @@ if(invoke)window.autoUI=(()=>{
    catch(e){if(e!=='changed')throw e;r={state:'wrong'}}
    if(kind==='preflight'&&!threadPattern.test(c.url)&&r.state==='wrong'&&++attempts<12){
     show('Checking the new chat address…');return false;
+   }
+   if(r.state==='attention'&&r.check==='approval'){
+    show('Codex needs approval. Review the command in Chrome. Pairing will continue automatically.');
+    return false;
    }
    if(r.state==='attention'||r.state==='response'){
     if(r.state==='attention'||++unrecognized>=10){

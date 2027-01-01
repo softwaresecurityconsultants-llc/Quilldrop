@@ -142,7 +142,8 @@ const movie=$('stepMovie'),lesson=$('lesson'),films=/*films*/{};
 const topics={tls:'Why did this happen?',pairing:'What happens during pairing?',automatic:'Automatic setup',login:"Chrome sign-in and restart",send:'Send and receive',finish:'End the session',projects:'Saved projects',intro:'Copy the introduction',zip:'Attach the setup ZIP',url:'Copy the conversation address',line:'Paste the complete connection line',all:'Quilldrop walkthrough'};
 function playMovie(key){
  $('movieTitle').textContent=topics[key];
- $('movieCaption').textContent=({tls:'A company can use its own certificates for internal sites or to inspect traffic. Choose Advanced → Strict mode to connect only when your device and Quilldrop agree.',pairing:'This can take several minutes. Check Diagnostics for the actual progress.',automatic:'Quilldrop clicks Send. Keep Chrome open and leave its draft unchanged.',login:"Quit twice for the Chrome sign-in test. During transfers, leave the second window open.",finish:'Save attachments before clearing the conversation.',send:'Press Enter in Quilldrop to prepare. Press Send in the paired chat.',projects:'Each saved copy has its own Keychain key.'})[key]||'Stop if the chat reports QD_BLOCKED.';
+ $('approvalExample').hidden=key!=='pairing';
+ $('movieCaption').textContent=({tls:'A company can use its own certificates for internal sites or to inspect traffic. Choose Advanced → Strict mode to connect only when your device and Quilldrop agree.',pairing:'Expand any Codex command and review it. Choose Allow once only for an expected setup command. Quilldrop keeps checking. Approve for me may allow commands without individual review and is optional.',automatic:'Quilldrop clicks Send. Keep Chrome open and leave its draft unchanged.',login:"Quit twice for the Chrome sign-in test. During transfers, leave the second window open.",finish:'Save attachments before clearing the conversation.',send:'Press Enter in Quilldrop to prepare. Press Send in the paired chat.',projects:'Each saved copy has its own Keychain key.'})[key]||'Stop if the chat reports QD_BLOCKED.';
  lesson.hidden=!films[key];
  if(lesson.hidden){
    const steps={intro:'Copy the introduction into a new chat.',zip:'Attach the setup ZIP to that same chat before sending.',url:'Copy the address of this conversation from Chrome.',line:'Paste the entire QD_CONNECT line, including its prefix.',all:'Select Automatic and Chrome. Sign in, select a cloud workspace and follow the pairing prompts. Send a sample and end the session when finished.'};
@@ -230,7 +231,7 @@ $('challengeRun').onclick=async()=>{
   tls:'System TLS verification failed for the preview. No link was issued.',
   issuer:'Strict mode blocked the preview certificate. Review certificate diagnostics.',
   access:'Allow access to Downloads and try again.',
-  timeout:'No matching download arrived within 60 seconds. Check preview sign-in and Downloads, then retry verification.',
+  timeout:'No matching download arrived within 60 seconds. Check the preview tab in Chrome and Downloads. Retry verification requests a fresh proof without resending setup files.',
   time:'The response expired. Check the system clock and retry.',
   pin:'The signing key changed. Stop and check the receiver.',
   binding:'The signed response did not match this challenge, thread or hostname.'
