@@ -4,6 +4,23 @@
 # Dispatch tests. Run the real CLI in a minimal tree, with inert test executables.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# Pin the event policy without adding a YAML dependency to Mac certification.
+# Compare all workflow-level keys so an extra trigger cannot slip in.
+workflow=.github/workflows/clean-build.yml
+policy=$(awk '/^jobs:/ {jobs=1; next} /^[[:space:]]*(#|$)/ {next}
+  !jobs || /^[^[:space:]]/ {print}' "$workflow")
+diff -u <(printf '%s\n' "$policy") - <<'POLICY'
+name: Clean source build
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+POLICY
+echo "PASS Clean source build triggers and read-only permissions"
 # Run only against stubs so this test cannot update the host.
 if [[ $(uname -s) == Linux && -f scripts/certify_linux.sh ]]; then
  (
