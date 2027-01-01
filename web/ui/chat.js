@@ -32,10 +32,49 @@ function assessHandshake({proof,ack,pinned,clean}){
  if(!clean)reasons.push('Check Downloads for a remaining pairing file.');
  return {light:reasons.length?'yellow':'green',reason:(ack==='verified'?'Receiver proof, signed acknowledgment and shutdown receipt verified. ':'Receiver proof verified. ')+reasons.join(' ')};
 }
+function resetPairHelp(){
+ $('chromeResult').disabled=true;
+ $('pairInfo').close();
+ $('review').append($('pairAdvice'));
+ $('pairAdvice').open=$('pairGuide').open=false;
+ $('receiverCode').textContent=$('pairSummary').textContent=$('pairCaption').textContent='';
+}
+function showPairHelp(s,check){
+ resetPairHelp();
+ const blocked=check.light==='red';
+ $('pairFacts').hidden=blocked;
+ $('pairChoices').textContent=blocked?'Sending is blocked. Prepare end request starts cleanup. Wait for the signed receipt before starting again.':
+  'Continue allows messaging with these warnings unresolved. Prepare end request starts cleanup. Send the request and wait for the signed cleanup receipt.';
+ if(blocked)return;
+ $('receiverCode').textContent=s.engine.status().peerFingerprint;
+ const captions=[
+  check.reason,
+  s.engine.requiresPin?'The configured receiver pin passed verification.':'Verify the fingerprint independently before sharing anything sensitive.',
+  !s.shutdownVerified?'Ask the receiver to confirm the pairing listener has closed.':
+   !s.pairFilesRemoved?'Check Downloads for leftover pairing files.':'The pairing listener closed and the pairing files were removed.',
+  'If any check is uncertain, end the session and pair again with a trusted pin.'
+ ];
+ let step=0;
+ function caption(){
+  $('pairCaption').textContent=(step+1)+' of '+captions.length+' · '+captions[step];
+  $('pairNext').textContent=step===captions.length-1?'Replay':'Next';
+ }
+ caption();
+ $('pairNext').onclick=()=>{step=(step+1)%captions.length;caption()};
+}
+$('chromeResult').onclick=()=>{
+ if($('chromeResult').disabled||session?.state!==State.CHAT||session.blocked)return;
+ $('pairSummary').textContent=$('chromeResult').title;
+ $('pairDetail').append($('pairAdvice'));
+ $('pairAdvice').open=true;
+ $('pairChoices').textContent='Use End Session to request cleanup if you are unsure. Wait for the signed cleanup receipt.';
+ $('pairInfo').showModal();
+};
 $('review').oncancel=e=>e.preventDefault();
 $('proceed').onclick=()=>{
  if(!$('review').open||session?.blocked||session?.state!==State.CHAT||$('reviewTitle').dataset.light!=='yellow')return;
  session.degraded=session.pairingDegraded;
+ $('chromeResult').disabled=false;
  $('chromeResult').textContent=session.degraded?'⚠ Degraded mode':'⚠ Paired · Identity unconfirmed';
  $('review').close();
 };
@@ -235,6 +274,7 @@ $('challengeRun').onclick=async()=>{
   if(s!==session)return;
   notice(check.reason,check.light!=='green');
   if(check.light!=='green'){
+   showPairHelp(s,check);
    $('reviewTitle').dataset.light=check.light;
    $('reviewTitle').textContent=label;
    $('reviewReason').textContent=check.reason;
@@ -309,6 +349,7 @@ $('roundtrip').onclick=()=>reviewSession('roundtrip');
 $('recall').onclick=()=>reviewSession('recall');
 function notice(text,error=false){$('note').textContent=text;$('note').classList.toggle('error',error)}
 function transition(state){
+ if(state!==State.CHAT)resetPairHelp();
  session.state=state;
  $('endDrag').hidden=state!==State.CHAT||!invoke;
  disableDrag($('endDrag'));
@@ -787,6 +828,7 @@ async function start(apply=false,localConfirmed=false){
  $('challengeConfig').value='';
  if(!apply)$('challengeURL').value='';
  $('body').disabled=false;delete $('challengeStatus').dataset.light;delete $('chromeResult').dataset.light;
+ resetPairHelp();
  $('chromeResult').hidden=!invoke;$('chromeResult').title='';$('chromeResult').textContent='🔓 Awaiting challenge';
  transition(State.START);
  let cleaned=true;

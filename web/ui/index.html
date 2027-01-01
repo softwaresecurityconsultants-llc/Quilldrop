@@ -171,6 +171,11 @@ time{font-size:12px;font-weight:500;opacity:.95}
 #endDrag:is(:hover,:focus-visible){box-shadow:inset 0 0 0 2px #ca7433,0 3px 10px #63380721}
 @media(prefers-reduced-motion:reduce){[data-transfer=ready]{transition:none}}
 
+#chromeResult:disabled{opacity:1}
+#chromeResult:enabled{text-decoration:underline;text-underline-offset:3px;color:#86400b}
+#receiverCode{overflow-wrap:anywhere;user-select:all}
+#pairAdvice{font-size:14px;line-height:1.4}
+#review .row{position:sticky;top:0;background:white;padding:6px 0}
 #chromeResult{font-size:12px;white-space:nowrap;color:#145f50}
 #chromePause{background:#ffedd4;padding:12px 16px;border-radius:14px;color:#69350a;font-size:14px}
 #reconnect{margin:6px 0}
@@ -317,7 +322,7 @@ body.automatic #scroll{padding-top:4px}
 <div id="dragTip" role="tooltip" hidden></div>
 <dialog id="keyGate" aria-labelledby="keyTitle"><h2 id="keyTitle"></h2><p id="keyPending">Approve the system prompt if you recognize Quilldrop. The app will wait for both signatures.</p><div id="keyFailure" hidden><h3>Why did this happen?</h3><p id="keyReason"></p><h3>What to do</h3><p id="keyFix"></p><button id="keyRetry" disabled>Retry Keychain access</button></div></dialog>
 <main>
-<header><svg viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="12" fill="#175d50"/><path d="M8 12h24v17H8z M8 12l12 10 12-10" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/><circle cx="30" cy="11" r="5" fill="#edae63"/></svg><strong>Quilldrop</strong><small id="chromeResult" hidden></small><div class="spacer"></div><button class="plain" hidden id="tlsSettings" aria-haspopup="dialog">TLS settings</button><span id="endHelp" hidden><button type="button" data-movie="finish" aria-haspopup="dialog" aria-label="How to end this session" title="How to end this session"></button></span><span hidden role="button" id="endDrag">Drag to end</span><button hidden id="fresh">New Chat</button><button hidden id="end" title="Clear this local chat and prepare a fresh invitation" class="plain">New Chat</button></header>
+<header><svg viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="12" fill="#175d50"/><path d="M8 12h24v17H8z M8 12l12 10 12-10" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/><circle cx="30" cy="11" r="5" fill="#edae63"/></svg><strong>Quilldrop</strong><button class="plain" id="chromeResult" aria-haspopup="dialog" disabled hidden></button><div class="spacer"></div><button class="plain" hidden id="tlsSettings" aria-haspopup="dialog">TLS settings</button><span id="endHelp" hidden><button type="button" data-movie="finish" aria-haspopup="dialog" aria-label="How to end this session" title="How to end this session"></button></span><span hidden role="button" id="endDrag">Drag to end</span><button hidden id="fresh">New Chat</button><button hidden id="end" title="Clear this local chat and prepare a fresh invitation" class="plain">New Chat</button></header>
 <div hidden id="modeSwitch" role="group" aria-label="Transfer mode">
 <button id="basicMode" aria-pressed="true">Manual</button><button id="autoMode" aria-pressed="false">Automatic</button>
 </div>
@@ -462,7 +467,24 @@ body.automatic #scroll{padding-top:4px}
 <small role="status" id="healthReason"></small></details><div id="note" role="status"></div><div id="filebar"></div>
 <details id="fallback" hidden><summary>Show prompt</summary><textarea readonly rows="6" id="prompt" aria-label="Outgoing prompt"></textarea></details>
 <div hidden id="composer"><input id="uploads" type="file" multiple hidden><div id="staged"></div><small id="progress" role="status"></small><textarea id="body" rows="3" spellcheck="false" autocomplete="off" placeholder="Write a message, drop files or paste a screenshot…" aria-label="Message"></textarea><small><button type="button" data-movie="send" aria-haspopup="dialog" aria-label="How to send and receive messages" title="How to send and receive messages"></button> <span id="enterAction">Enter to prepare</span> · Shift + Enter for a new line · ⌘/Ctrl U for files</small></div>
-<dialog id="review"><h2 id="reviewTitle"></h2><p id="reviewReason"></p><button id="proceed">Continue in degraded mode</button> <button class="light" id="reviewEnd">Prepare end request</button></dialog>
+<dialog id="review" aria-labelledby="reviewTitle" aria-describedby="reviewReason">
+<h2 id="reviewTitle"></h2><p id="reviewReason"></p>
+<div class="row"><button id="proceed">Continue in degraded mode</button>
+<button class="light" id="reviewEnd">Prepare end request</button></div>
+<details id="pairAdvice"><summary>What should I choose?</summary>
+<p id="pairChoices"></p>
+<section id="pairFacts">
+<p>Compare this receiver fingerprint with the one your receiver reads to you over a trusted channel, such as a call to a known number. Check every character. A copy from this same chat cannot confirm identity.</p>
+<code id="receiverCode"></code>
+<p>If it differs or you are unsure, stop sending and end the session. Viewing this information never saves a pin.</p>
+<details id="pairGuide"><summary>Step-by-step explanation</summary>
+<p id="pairCaption" role="status"></p>
+<button class="light" id="pairNext">Next</button></details>
+</section></details>
+</dialog>
+<dialog id="pairInfo" aria-labelledby="pairHeading"><h2 id="pairHeading">Pairing warning</h2>
+<p id="pairSummary"></p><div id="pairDetail"></div>
+<form method="dialog"><button autofocus>Close</button></form></dialog>
 <dialog id="about" aria-labelledby="aboutTitle"><form method="dialog"><div class="row"><b id="aboutTitle">About Quilldrop · {{VERSION}}</b><button autofocus class="plain">Close</button></div>
 <strong>Software Security Consultants, LLC.</strong>
 <div class="tagline">Protecting Your Most Valuable Assets</div>
