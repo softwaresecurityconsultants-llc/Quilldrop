@@ -42,4 +42,7 @@ jobs:
         if: runner.os == 'Linux'
         run: bash certify.sh --only direct --only thread
       - run: QD_OFFLINE=1 bash scripts/build.sh --assets
+      - name: Certify source and local receiver variants
+        if: runner.os == 'Linux'
+        run: bash tests/receiver-matrix.sh
       - run: git diff --exit-code && test -z "$(git status --porcelain)"

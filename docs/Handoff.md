@@ -19,7 +19,7 @@ After a signed end, the receiver checks its private temporary directory is absen
 
 ## Development
 
-Edit UI sources in `web/ui/`, packaging in `web/engine/packages.js`, Java in `protocol/receivers/` and prompts in `protocol/ai/api/codex/phases/`, polling in `provider.js` and native inbox operations in `crates/desktop/src/`. Run `bash scripts/build.sh --assets` after changing sources. The preview is part of Receiver.jar. See [test report](Test-report.md) for commands and [receiver details](Receiver-Methods.md) for the file lifecycle.
+Edit UI sources in `web/ui/`, packaging in `web/engine/packages.js`, Java in `receiver-java/original/` and prompts in `protocol/ai/api/codex/phases/`, polling in `provider.js` and native inbox operations in `crates/desktop/src/`. Run `bash scripts/build.sh --assets` after changing sources. The preview is part of Receiver.java. See [test report](Test-report.md) for commands and [receiver details](Receiver-Methods.md) for the file lifecycle.
 
 A previous Mac run briefly remained at Waiting for signed receipt and then verified. The cause was never confirmed. If it recurs, check the exact download filename, selected inbox, pending browser downloads and any verification error. Drop the original receipt directly into the running app before considering local exit. Record version and timing without sharing file contents or keys.
 

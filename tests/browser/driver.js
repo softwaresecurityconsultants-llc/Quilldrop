@@ -116,7 +116,7 @@ class Page {
 }
 const browser={newPage:async({viewport}={})=>{const p=new Page(await host('page'));if(viewport)await p.setViewportSize(viewport);return p}};
 
-async function loadPackage(session,{signSetup,readPrompts}={}){
+async function loadPackage(session,{signSetup,readPrompts,localJar=false}={}){
  const {method}=session;
  if(!registry.methods.includes(method))throw Error('Unknown method');
  const dir='protocol/receivers/'+method+'/';
@@ -127,7 +127,14 @@ async function loadPackage(session,{signSetup,readPrompts}={}){
     ['README.txt','invitation.json'].includes(name))throw Error('Invalid package manifest');
   files[name]=await read(spec.shared.includes(name)?'web/engine/'+name:dir+name);
  }
- const defaults=await read(dir+spec.templates,'utf8');
+ let defaults=await read(dir+spec.templates,'utf8');
+ // Only the offline regression harness can substitute a compiled comparison fixture.
+ if(localJar){
+  delete files['Receiver.java'];
+  files['Receiver.jar']=await read(dir+'Receiver.jar');
+  defaults=defaults.replace('Receiver.java is the original unobfuscated source.', 'Local compiled comparison fixture.')
+   .replaceAll('java Receiver.java','java -jar Receiver.jar');
+ }
  const packages=globalThis.createQuilldropPackages({
   assets:{[method]:{files,defaults}},signSetup,readPrompts
  });

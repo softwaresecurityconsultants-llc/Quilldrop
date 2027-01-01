@@ -1,3 +1,2 @@
-Pair Quilldrop (Method 1). Decode ZIP markers as RFC 1924 Base85 ignoring whitespace. Check length, SHA-256 and Mac signature before extraction. Stop on failure. Review README.txt and source, follow checks and return QD_CONNECT.
-Answer verified requests without asking. My verified signed end request confirms session key deletion. Return encrypted files only.
-Session fingerprint {fingerprint} is SHA-256 of UTF-8 ("Quilldrop keys v2" + LF + invitation.key), separate from Mac identity.
+Pair Quilldrop (Method 1). Decode the ZIP as RFC 1924 Base85 ignoring whitespace. Check length, digest and signature before extraction. After verification, review Receiver.java and follow README.txt. Return QD_CONNECT or the first blocker.
+Session fingerprint {fingerprint} is uppercase SHA-256 hex of UTF-8 ("Quilldrop keys v2" + LF + invitation.key), separate from Mac identity.

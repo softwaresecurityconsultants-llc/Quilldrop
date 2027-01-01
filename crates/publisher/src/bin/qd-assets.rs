@@ -110,7 +110,7 @@ fn main() {
     assert_eq!(spec["id"], method);
     assert_eq!(spec["shared"], json!([]));
     assert_eq!(spec["templates"], "Prompts.txt");
-    let runtime = ["Receiver.jar", "profile.json", "Protocol.txt"];
+    let runtime = ["Receiver.java", "profile.json", "Protocol.txt"];
     assert_eq!(spec["runtime"], json!(runtime));
     let phases = "protocol/ai/api/codex/phases";
     let order="compatibility intro welcome setup retry request single multiple roundtrip recall during end postcleanup";
@@ -118,7 +118,7 @@ fn main() {
         files(phases, "txt"),
         order.split_whitespace().map(str::to_string).collect()
     );
-    let disclosure=if data("receiver-java/runtime-manifest.json")["obfuscated"]==true {"Receiver.jar is intentionally obfuscated for intellectual-property protection."} else {"Receiver.jar is an unobfuscated receiver build without optional tamper checks."};
+    let disclosure = "Receiver.java is the original unobfuscated source. Review it before execution. Stop if review is incomplete.";
     let prompts = order
         .split_whitespace()
         .map(|k| format!("[{k}]\n{}\n", read(&format!("{phases}/{k}.txt")).trim()))
@@ -138,6 +138,8 @@ fn main() {
     for f in runtime {
         bundle[f] = json!(if f == "profile.json" {
             STANDARD.encode(&profile_text)
+        } else if f == "Receiver.java" {
+            encode("receiver-java/original/Receiver.java")
         } else {
             encode(&format!("{folder}/{f}"))
         });

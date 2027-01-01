@@ -122,7 +122,7 @@ In the hosted test the model launches prescribed commands. Java generates the en
 
 ## How the live test works
 
-1. The sender creates disposable session keys. Only the invitation, public metadata, storage profile, receiver JAR and test supervisor enter the setup ZIP. The API key stays with the local API client.
+1. The sender creates disposable session keys. Only the invitation, public metadata, storage profile, original Receiver.java and test supervisor enter the setup ZIP. The API key stays with the local API client.
 2. HostedReceiver creates one 1 GB container and saves the returned ID privately. Every upload, shell call, file listing, download and deletion uses that ID. A model message cannot select a different container.
 3. The sender uploads a short Bash setup script that extracts the validated upload path. The model invokes the script to launch the supervisor and Java in test pair mode. The supervisor keeps the same Java process and its input and output pipes alive. It waits up to 180 seconds between test turns.
 4. The client lists container files using a limit of 100. It stops if more pages exist. Each requested file must have a unique exact path and matching container ID. The client fetches the original pairing JSON and fingerprint through separate file content requests. It ignores conversational text.
@@ -134,7 +134,7 @@ The container ID is a routing and consistency check. The proof itself does not a
 
 Run `bash tests/api/red-green.sh` after building the test tools to verify that seven deliberate regressions fail in temporary copies. The script never makes paid calls.
 
-Use Node 22 or later, zip, unzip, a supported Java runtime and writable Linux tmpfs at /dev/shm. Run from the project root. The default checks are offline.
+Use Node 22 or later, zip, unzip, Java 11+ with source-file support and writable Linux tmpfs at /dev/shm. Run from the project root. The default checks are offline.
 
     node --test tests/api/session.test.js
     node tests/api/session.js

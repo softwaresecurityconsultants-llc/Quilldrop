@@ -1,0 +1,101 @@
+// SPDX-License-Identifier: MIT
+import java.math.BigInteger;
+import java.security.*;
+import java.security.interfaces.ECPublicKey;
+import java.security.spec.*;
+import java.util.Arrays;
+import static java.nio.charset.StandardCharsets.UTF_8;
+
+// Offline reference model for the retry instructions. No archive is ever extracted.
+class SetupVerifier {
+    // DECODER
+
+    enum Fault { WRAPPER, COMPILER, TOOL, NONE }
+    static byte[] signedBytes(byte[] input) throws Exception {
+        byte[] hash = MessageDigest.getInstance("SHA-256").digest(input);
+        return ("Quilldrop setup ZIP v1\n" + String.format("%064x", new BigInteger(1, hash))).getBytes(UTF_8);
+    }
+    static void check(boolean ok) {
+        if (!ok) throw new AssertionError();
+    }
+    static byte[] changed(byte[] b, int index) {
+        byte[] copy = b.clone();
+        copy[index] ^= 1;
+        return copy;
+    }
+    static void exercise(int attempts, boolean accepted, byte[] input, byte[] expected,
+                         byte[] point, byte[] sig, Fault... faults) throws Exception {
+        byte[] original = input.clone();
+        boolean transientUsed = false;
+        int runs = 0;
+        boolean verified = false;
+        while (runs < 3) {
+            Fault fault = runs < faults.length ? faults[runs] : Fault.NONE;
+            runs++;
+            check(Arrays.equals(input, original));
+            byte[] message = signedBytes(input);
+            if (!Arrays.equals(message, expected)) break;
+            if (fault == Fault.COMPILER) continue;
+            if (fault == Fault.TOOL) {
+                if (transientUsed) break;
+                transientUsed = true;
+                continue;
+            }
+            if (fault == Fault.WRAPPER) {
+                // Deliberately broken local DER length around a complete valid point.
+                byte[] der = decode(point).getEncoded();
+                der[1]++;
+                try {
+                    KeyFactory.getInstance("EC").generatePublic(new X509EncodedKeySpec(der));
+                    throw new AssertionError("bad wrapper accepted");
+                } catch (InvalidKeySpecException knownFixture) {
+                    continue;
+                }
+            }
+            try {
+                Signature verifier = Signature.getInstance("SHA256withECDSA");
+                verifier.initVerify(decode(point));
+                verifier.update(message);
+                verified = verifier.verify(sig);
+            } catch (InvalidKeyException | SignatureException rejected) {
+                verified = false;
+            }
+            break;
+        }
+        check(runs == attempts && verified == accepted);
+    }
+    public static void main(String[] args) throws Exception {
+        KeyPairGenerator generator = KeyPairGenerator.getInstance("EC");
+        generator.initialize(new ECGenParameterSpec("secp256r1"));
+        KeyPair pair = generator.generateKeyPair();
+        ECPoint w = ((ECPublicKey)pair.getPublic()).getW();
+        byte[] key = new byte[65];
+        key[0] = 4;
+        byte[] x = w.getAffineX().toByteArray(), y = w.getAffineY().toByteArray();
+        System.arraycopy(x, Math.max(0,x.length-32), key, Math.max(1,33-x.length), Math.min(32,x.length));
+        System.arraycopy(y, Math.max(0,y.length-32), key, Math.max(33,65-y.length), Math.min(32,y.length));
+        check(decode(key).equals(pair.getPublic()));
+        byte[] input = "synthetic setup".getBytes(UTF_8);
+        byte[] expected = signedBytes(input);
+        Signature signer = Signature.getInstance("SHA256withECDSA");
+        signer.initSign(pair.getPrivate());
+        signer.update(expected);
+        byte[] sig = signer.sign();
+        exercise(1,true,input,expected,key,sig);
+        exercise(2,true,input,expected,key,sig,Fault.WRAPPER);
+        exercise(3,true,input,expected,key,sig,Fault.COMPILER,Fault.TOOL);
+        exercise(3,false,input,expected,key,sig,Fault.COMPILER,Fault.COMPILER,Fault.COMPILER);
+        exercise(2,false,input,expected,key,sig,Fault.TOOL,Fault.TOOL);
+        exercise(1,false,changed(input,0),expected,key,sig);
+        exercise(1,false,input,expected,key,changed(sig,sig.length-1));
+        exercise(1,false,input,expected,Arrays.copyOf(key,64),sig);
+        exercise(1,false,input,expected,changed(key,0),sig);
+        exercise(1,false,input,expected,key,new byte[0]);
+        byte[] invalid = new byte[65];
+        invalid[0] = 4;
+        exercise(1,false,input,expected,invalid,sig);
+        Arrays.fill(invalid,1,33,(byte)0xff);
+        exercise(1,false,input,expected,invalid,sig);
+        System.out.println("PASS shipped SEC1 decoder, broken wrapper, bounded retry model and rejection cases");
+    }
+}

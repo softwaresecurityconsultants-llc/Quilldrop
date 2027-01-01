@@ -1,8 +1,8 @@
 # Codex Cloud receiver and trust
 
-Quilldrop uses one compiled Java receiver. The remote Linux workspace needs Java 11+ JAR execution, a real CODEX_THREAD_ID, a private authenticated preview on port 3000, persistent terminal input, uploads, downloads and writable tmpfs. No standalone javac, Node bridge or third-party JAR is required. The optional single paste uses the RFC 1924 Base85 alphabet. See the [phase contract](../protocol/ai/api/codex/README.md) and [manual pairing](Browser-Verification.md).
+Quilldrop uses the original Java receiver source. The remote Linux workspace needs Java 11+ source-file execution, a real CODEX_THREAD_ID, a private authenticated preview on port 3000, persistent terminal input, uploads, downloads and writable tmpfs. No standalone javac, Node bridge or third-party JAR is required. The optional single paste uses the RFC 1924 Base85 alphabet. See the [phase contract](../protocol/ai/api/codex/README.md) and [manual pairing](Browser-Verification.md).
 
-After verification, run java -jar Receiver.jar check in the verified directory. Require QD_READY_1 and all additional workspace checks before starting the bridge per README.txt. The JDK HTTP server closes after a signed acknowledgment or ten minutes. The receiver continues in the same JVM until a verified end, terminal closure or process termination.
+After verification and review, run java Receiver.java check in the verified directory. Require QD_READY_1 and all additional workspace checks before starting the bridge per README.txt. The JDK HTTP server closes after a signed acknowledgment or ten minutes. The receiver continues in the same JVM until a verified end, terminal closure or process termination.
 
 ## Signed ZIP and optional single paste
 
@@ -35,3 +35,9 @@ The update applies to fresh bridge sessions. A receiver started directly without
 From a trusted checkout, run `bash scripts/verify_setup.sh ZIP DIGEST PUBLIC SIGNATURE` with the four values supplied in the introduction. The Rust verifier checks the signature, manifest paths, CRCs and invitation key before writing into a fresh private directory under the calling directory. Without an independent QUILLDROP_MAC_PUBLIC pin, a valid signature establishes only that the supplied key signed this archive.
 
 <!-- Copyright (c) 2026 Software Security Consultants, LLC. | SPDX-License-Identifier: MIT -->
+
+## Setup verification and recovery
+
+The introduction includes a Java decoder for the 65-byte uncompressed P-256 point. Never treat those bytes as a DER wrapper. Verify the digest and signature before opening the archive. Validate the pin when configured, invitation identity, session fingerprint and member safety before extraction. Read README.txt and review Receiver.java before executing it. Stop if the review cannot be completed.
+
+Only a demonstrated local implementation or compilation mistake or a transient tool error before extraction qualifies for automatic recovery. Restart all checks with identical inputs. Allow at most two retries total and at most one transient retry. A failed check, malformed input or uncertain diagnosis always stops the attempt. The desktop cannot enforce the remote agent's retry count.

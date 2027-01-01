@@ -149,3 +149,15 @@ for(const width of [390,800])for(const linked of [false,true]){
   }
  });
 }
+
+test('Old JAR setup overrides fall back to reviewable source instructions',async()=>{
+ const session=await createSession();
+ try{
+  const dir='protocol/receivers/'+session.method+'/';
+  const legacy=(await read(dir+'Prompts.txt','utf8')).replaceAll('java Receiver.java','java -jar Receiver.jar');
+  const kit=await loadPackage(session,{readPrompts:async()=>legacy});
+  const {instructions}=await kit.prompt('setup');
+  assert.ok(instructions.includes('java Receiver.java bridge HOST'));
+  assert.ok(!instructions.includes('Receiver.jar'));
+ }finally{session.dispose()}
+});

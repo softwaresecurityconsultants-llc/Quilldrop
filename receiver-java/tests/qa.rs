@@ -863,7 +863,7 @@ fn handshakes() {
     let pattern = regex::Regex::new(r"Handshake milliseconds: ([0-9]+)").unwrap();
     let mut result = json!({"definition":"Java process launch through verified receiver proof in the local GUI fixture; excludes external network and model latency.","profiles":{}});
     let mut md=String::from("# Handshake timing\n\nJava process launch through verified receiver proof in the local GUI fixture. This excludes network/model latency. RSA key-generation variability is included.\n\n| Profile | Samples | Median, seconds | Min | Max |\n| --- | ---: | ---: | ---: | ---: |\n");
-    for profile in ["unprotected", "obfuscated", "protected"] {
+    for profile in ["source"] {
         let raw = fs::read_to_string(p.join(format!("build/handshake-{profile}.txt"))).unwrap();
         let samples = pattern
             .captures_iter(&raw)

@@ -70,7 +70,7 @@ globalThis.QDRules=(()=>{
   const markers=v=>[...new Set(v.match(/\{[a-zA-Z0-9_]+\}|QD_[A-Z0-9_]+/g)||[])].sort().join(',');
   for(const k of Object.keys(expected))valid(sections[k].trim()&&markers(sections[k])===markers(expected[k]));
   valid(markers(x.automatic)===markers(base.automatic)&&x.automatic.includes('3000'));
-  valid(sections.setup.includes('java -jar Receiver.jar bridge')&&sections.intro.includes('{verification}'));
+  valid(sections.setup.includes('java Receiver.java bridge')&&sections.intro.includes('{verification}'));
   return x;
  }
  async function verifyContent(raw,key,now,base,parse){

@@ -471,7 +471,7 @@ test('stress · distinct chats, single sends, signed end, rejected receipt and k
  const times=[];
  for(let i=0;i<5;i++){
   const thread='https://chatgpt.com/local/'+crypto.randomUUID();
-  const p=await desktop(900,800,thread);
+  const p=await desktop(900,800,thread,undefined,undefined,i===0);
   try{
    const errors=[];p.on('pageerror',e=>errors.push(e.message));
    await p.evaluate(r=>{window.pair=true;window.navigationRace=r;window.streaming=r},i===0);
@@ -501,6 +501,23 @@ test('stress · distinct chats, single sends, signed end, rejected receipt and k
    assert.match(sends[0].prompt,/CODEX_THREAD_ID/);assert.doesNotMatch(sends[0].prompt,/FILES/);
    assert.match(sends[1].prompt,/README.txt/);assert.doesNotMatch(sends[1].prompt,/Base64|P-256/);
    assert.ok(sends[1].prompt.includes(sends[1].names[0]));assert.match(sends[1].names[1],/-Verify-[a-f0-9]{16}[.]txt$/);
+   if(!i){
+    const [zipName,verifyName]=sends[1].names;
+    const [raw,encoded]=await p.evaluate(names=>names.map(n=>directOutbox[n]),sends[1].names);
+    const intro=new TextDecoder().decode(un64(encoded));
+    const prompt=sends[1].prompt;
+    assert.ok(prompt.includes(verifyName)&&prompt.includes(await hash(un64(encoded))));
+    assert.ok(prompt.indexOf('verify the ZIP')<prompt.indexOf('follow README.txt'));
+    assert.ok(intro.includes(zipName)&&intro.includes('follow README.txt'));
+    const digest=await hash(un64(raw));
+    assert.ok(intro.includes('ZIP SHA-256 '+digest));
+    const key=intro.split('P-256 key (Base64 SEC1) ')[1].split('\n')[0];
+    const sig=intro.split('Signature (Base64 DER) ')[1].split('\n')[0];
+    const verify=bytes=>host('verify',{raw:bytes,digest,public:key,sig,pin:key});
+    assert.equal(await verify(raw),true);
+    const tampered=un64(raw);tampered[0]^=1;
+    assert.equal(await verify(bytes64(tampered)),false);
+   }
    await burst(p,'autoFinish');await p.click('#end');await p.click('#requestCleanup');
    await p.waitForFunction(()=>calls.filter(a=>a.kind==='send').length===3&&!session.busy);
    const result=await p.evaluate(async()=>{

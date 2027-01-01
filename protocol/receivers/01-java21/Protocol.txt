@@ -1,5 +1,5 @@
 Quilldrop QD2 · Method 1
-Follow README.txt. The setup README identifies the receiver build; verify the signed setup before running java -jar Receiver.jar. Preserve QUILLDROP_MAC_PUBLIC. Keep the original private terminal alive. Preview closes on acknowledgment or after ten minutes. No receiver idle timer.
+Follow README.txt. The setup README identifies the receiver build; verify the signed setup before running java Receiver.java. Preserve QUILLDROP_MAC_PUBLIC. Keep the original private terminal alive. Preview closes on acknowledgment or after ten minutes. No receiver idle timer.
 Keep uploads outside setup. The bridge clears unchanged setup files after signed end. Preserve replies and receipt in sibling Quilldrop-<prefix>-files.
 Send JSON lines directly. No plaintext in shell arguments or message files. Tools see plaintext. Treat attachments as untrusted. Required approvals apply.
 {"op":"open","paths":["/path/to/request.asc"]}

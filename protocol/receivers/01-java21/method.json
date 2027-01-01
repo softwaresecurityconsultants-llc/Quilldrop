@@ -1,1 +1,1 @@
-{"id": "01-java21", "label": "Method 1 \u00b7 Java 11+", "templates": "Prompts.txt", "shared": [], "runtime": ["Receiver.jar", "profile.json", "Protocol.txt"], "extras": ["README.md"]}
+{"id": "01-java21", "label": "Method 1 \u00b7 Java 11+", "templates": "Prompts.txt", "shared": [], "runtime": ["Receiver.java", "profile.json", "Protocol.txt"], "extras": ["README.md"]}

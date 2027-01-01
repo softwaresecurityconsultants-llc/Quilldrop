@@ -38,7 +38,7 @@ test('Manual Java transfer, drop, localized timestamps, receipt and health check
  eq(archive.name,await inner('#filebar a'));ok(intro.includes(archive.name));
  ok(intro.includes(await rpc('extract',{path:archive.path})));
  const read=name=>readFile(d+'/'+name,'utf8'),guide=await read('README.txt');
- ok(guide.includes(storage)&&guide.includes('-jar Receiver.jar bridge HOST '+fp));
+ ok(guide.includes(storage)&&guide.includes('Receiver.java bridge HOST '+fp));
  eq(JSON.parse(await read('profile.json')).storageRoot,storage);
  ok(!(await readdir(d)).includes('session.mjs'));
  const tag='Quilldrop-'+fp.slice(0,16).toLowerCase()+'-',file=name=>d+'/'+tag+name;

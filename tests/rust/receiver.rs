@@ -61,6 +61,7 @@ impl Session {
                 let mut config = json!({"storage":dir.path(),"drag":env::var("QD_DRAG_TEST").as_deref()==Ok("private-xvfb")&&env::var("DISPLAY").is_ok()&&env::var("QD_DRAG_DISPLAY")==env::var("DISPLAY")});
                 self.storage = Some(dir);
                 for k in [
+                    "QD_LOCAL_JAR",
                     "QD_STRESS_BYTES",
                     "QD_PART_SIZE",
                     "QD_DRAIN_ALL",
@@ -116,19 +117,42 @@ impl Session {
             "link" => json!(fs::read_link(path()).unwrap()),
             "extract" => {
                 let b = fs::read(path()).unwrap();
-                let entries = setup::unpack(&b).unwrap();
+                assert!(!cwd.exists());
+                let entries = if s("digest").is_empty() {
+                    // Unsigned browser-only methods fixture.
+                    setup::unpack(&b).unwrap()
+                } else {
+                    let Some(files) = setup::verified(&b, s("digest"), s("key"), s("sig"), Some(s("pin"))) else {
+                        return json!(false);
+                    };
+                    let invite: Value = serde_json::from_slice(&files["invitation.json"]).unwrap();
+                    let key = invite["key"].as_str().unwrap();
+                    if !sha(format!("Quilldrop keys v2\n{key}").as_bytes()).eq_ignore_ascii_case(s("fp")) {
+                        return json!(false);
+                    }
+                    files
+                };
+                let jar = env::var("QD_LOCAL_JAR").as_deref() == Ok("1");
+                let (name, file) = if jar {
+                    ("Receiver.jar", "protocol/receivers/01-java21/Receiver.jar")
+                } else {
+                    ("Receiver.java", "receiver-java/original/Receiver.java")
+                };
+                assert_eq!(entries.contains_key("Receiver.java"), !jar);
+                assert_eq!(entries.contains_key("Receiver.jar"), jar);
+                assert_eq!(entries[name], fs::read(file).unwrap());
                 setup::extract(&entries, &cwd);
-                assert_eq!(
-                    fs::read(cwd.join("Receiver.jar")).unwrap(),
-                    fs::read("protocol/receivers/01-java21/Receiver.jar").unwrap()
-                );
                 json!(sha(&b))
             }
             "launch" => {
                 let java = |id: &str| {
                     let mut c = Command::new("java");
-                    c.arg("-jar").arg("Receiver.jar")
-                        .current_dir(&cwd)
+                    if env::var("QD_LOCAL_JAR").as_deref() == Ok("1") {
+                        c.args(["-jar", "Receiver.jar"]);
+                    } else {
+                        c.arg("Receiver.java");
+                    }
+                    c.current_dir(&cwd)
                         .env_remove("ACTIONS_ID_TOKEN_REQUEST_TOKEN")
                         .env_remove("ACTIONS_ID_TOKEN_REQUEST_URL")
                         .env_remove("QUILLDROP_MAC_PUBLIC")

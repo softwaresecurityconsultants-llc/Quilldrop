@@ -35,10 +35,11 @@ async function run(kind,data={},policy=rules){
  return run('fill',data);
 }
 const expect=async(kind,state,data)=>assert.equal((await run(kind,data)).state,state);
-async function desktop(width=660,height=800,thread=url,recipient,block){
+async function desktop(width=660,height=800,thread=url,recipient,block,captureSetup=false){
  const p=await browser.newPage({viewport:{width,height}});
  await p.addInitScript('const bytes64='+bytes64+';const signer='+signer+';const localIdentity=signer();async function signed(t){return (await localIdentity).signed(t)}');
- await p.addInitScript(({url,line,block})=>{
+ await p.addInitScript(({url,line,block,captureSetup})=>{
+  if(captureSetup)window.directOutbox={};
   window.block=block;window.nativeLog=[];window.calls=[];window.pre='QD_READY_1';
   window.__TAURI__={core:{Channel:class{},invoke:async(cmd,args)=>{
    nativeLog.push(cmd);
@@ -115,7 +116,7 @@ async function desktop(width=660,height=800,thread=url,recipient,block){
    if(a.kind==='closed')return !!window.finished;
    throw new Error(a.kind)
   }}};
- },{url:thread,line,block});
+ },{url:thread,line,block,captureSetup});
  const site='http://127.0.0.1:18766/';
  await host('route',{url:site,desktop:true,recipient:recipient===undefined?undefined:'recipient('+JSON.stringify(recipient)+').catch'});
  await p.goto(site);if(block){await p.waitForSelector("#keyRetry:enabled");return p}await p.waitForFunction(()=>!session.busy&&session.last?.prompt);

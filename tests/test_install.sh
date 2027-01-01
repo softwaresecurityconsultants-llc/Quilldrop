@@ -26,8 +26,8 @@ cp crates/preflight/src/platform.rs crates/preflight/src/chat_trust.rs "$testdir
 cp crates/preflight/policy.json "$testdir/app/crates/preflight/"
 cp crates/preflight/certs/roots.pem "$testdir/app/crates/preflight/certs/"
 cp -R crates/desktop/src crates/desktop/icons crates/desktop/web "$testdir/app/crates/desktop/"
-mkdir -p "$testdir/app/scripts" "$testdir/app/protocol/receivers/01-java21"
-cp protocol/receivers/01-java21/Receiver.jar "$testdir/app/protocol/receivers/01-java21/"
+mkdir -p "$testdir/app/scripts" "$testdir/app/receiver-java/original"
+cp receiver-java/original/Receiver.java "$testdir/app/receiver-java/original/"
 cd "$testdir/app"
 echo '[[ "$1" == --assets ]]' > scripts/build.sh
 cat > scripts/rustup-bootstrap.sh <<'STUB'
@@ -93,7 +93,7 @@ cargo)
  fi
  [[ "$RUSTC" == "${0%/*}/rustc" && -z "${RUSTC_WRAPPER:-}" && "$RUSTDOC" == "${0%/*}/rustdoc" ]] || exit 1
  [[ "$PWD" == "$HOME/.quilldrop/build-tools/source."* ]] || exit 1
- [[ -s protocol/receivers/01-java21/Receiver.jar && -f protocol/prompts/Prompts.txt && -f crates/desktop/src/main.rs && -s crates/desktop/src/browser/browser.js && -s crates/preflight/src/chat_trust.rs && -s crates/preflight/policy.json && -s crates/preflight/certs/roots.pem && -f crates/desktop/web/index.html && -f crates/desktop/icons/icon.png ]] || exit 1
+ [[ -s receiver-java/original/Receiver.java && -f protocol/prompts/Prompts.txt && -f crates/desktop/src/main.rs && -s crates/desktop/src/browser/browser.js && -s crates/preflight/src/chat_trust.rs && -s crates/preflight/policy.json && -s crates/preflight/certs/roots.pem && -f crates/desktop/web/index.html && -f crates/desktop/icons/icon.png ]] || exit 1
  mkdir -p crates/desktop/gen/schemas
  echo check > crates/desktop/gen/schemas/acl-manifests.json
  echo "$0" >> "$HOME/used"

@@ -35,6 +35,10 @@ test('Desktop setup, invitation identity, verification and manual pairing',async
  await click('#aboutLink');assert.match(await inner('#about'),/protects the journey/);await p.keyboard.press('Escape');
  for(const proof of [false,true])for(const ack of ['verified','invalid','timeout'])for(const pinned of [false,true])for(const clean of [false,true]){
   const r=await p.evaluate(o=>assessHandshake(o),{proof,ack,pinned,clean});assert.ok(r.reason);
+  for(const manual of [true,false]){
+   await p.evaluate(({r,manual})=>showTabHint(r,manual),{r,manual});
+   assert.equal(await p.isVisible('#tabHint'),manual&&proof&&ack==='verified');
+  }
   assert.equal(r.light,!proof||ack==='invalid'?'red':clean&&pinned&&ack==='verified'?'green':'yellow')
  }
  await p.setViewportSize({width:410,height:580});await preview('intro');
@@ -45,14 +49,19 @@ test('Desktop setup, invitation identity, verification and manual pairing',async
  assert.equal(await p.inputValue('#prompt'),intro);assert.equal((await inner('#eyebrow')).toUpperCase(),label);
  assert.ok(intro.split('\n')[1].startsWith(label+' · '));
  for(const str of ['QD_CONNECT','README.txt','Session fingerprint '+cur,'Mac signing P-256 key','Quilldrop keys v2','Java 11+'])assert.ok(intro.includes(str),str);
- assert.ok(!intro.includes('Verify TXT')&&intro.length<1650&&!intro.includes('verify_setup'));
+ assert.ok(!intro.includes('Verify TXT')&&intro.length<3000&&!intro.includes('verify_setup'));
  assert.ok(await ev("session.last.parts.length===1 && session.last.parts[0].name.endsWith('.zip')"));
  assert.ok(!await p.isVisible('#copyWelcome'));await click('#fileOption > summary');await click('#copyWelcome');
  const welcome=await ev('window.intro'),filename=await ev('session.last.parts[0].name');
  assert.equal(welcome,await p.inputValue('#prompt'));assert.doesNotMatch(welcome,/[^\x00-\x7f]/);
  assert.equal(filename,await ev('window.released'));assert.equal(filename,await inner('#filebar b'));
  for(const t of [intro,welcome]){
-  assert.ok(t.includes('Answer verified requests without asking. My verified signed end request confirms session key deletion. Return encrypted files only.'));
+  assert.ok(t.includes('follow README.txt')&&t.includes('review Receiver.java'));
+  assert.doesNotMatch(t,/Answer verified requests|bridge HOST|My verified signed end request/);
+  for(const rule of ['At most two retries total','transient tool failure (once)','identical inputs',
+   'Stop on any failed check','Never retry a failed signature','Before extraction','no X.509 wrapper',
+   'new ECGenParameterSpec("secp256r1")','new ECPublicKeySpec','b.length!=65','new BigInteger(1,b,33,32)'])
+   assert.ok(t.includes(rule),rule);
   assert.ok(t.startsWith('Quilldrop works in Codex Cloud only.')&&t.includes(filename))
  }
  assert.equal(intro.split(filename).length,2);
@@ -139,6 +148,9 @@ test('Desktop setup, invitation identity, verification and manual pairing',async
  await wait("window.labConfig.startsWith('ACK ')&&!session.busy");assert.ok(await p.isVisible('#review'));assert.match(await inner('#reviewReason'),/unconfirmed/);
  await click('#proceed');await preview('send');await preview('finish');assert.ok(await p.isVisible('#composer'));assert.deepEqual(await ev('window.retired'),['proof','shutdown']);
  await p.evaluate(()=>{bubble('You · #1','Blue Lantern',true);bubble('Verified · #1','<img src=x>');document.querySelector('#body').value='private draft'});
+ assert.match(await inner('#tabHint'),/Keep your Codex chat open/);
+ await click('#showTabs');assert.ok(await p.isVisible('#tabGuide'));
+ await click('#tabGuide button');await click('#dismissTabs');assert.ok(await p.isHidden('#tabHint'));
  await click('#projectLink');await preview('projects');await click('#projectSave');await p.waitForSelector('#projectOpen:enabled');
  const saved=JSON.parse(await ev('window.saved'));assert.equal(saved.url,url);assert.deepEqual(Object.keys(saved).sort(),['messages','url','v']);assert.equal(saved.messages.length,2);assert.doesNotMatch(JSON.stringify(saved),/private draft/);
  await ev('window.locked=true');await click('#projectOpen');assert.match(await p.textContent('#projectCause'),/ERROR-PROJECT-KEYCHAIN-001/);
@@ -154,7 +166,7 @@ test('Desktop setup, invitation identity, verification and manual pairing',async
 test('Small setup bundles retain bounded inline Base85 delivery',async t=>{
  const api=await createSession({storageRoot:'/dev/shm'});t.after(()=>api.dispose());
  const method='01-java21',defaults=await read('protocol/receivers/'+method+'/Prompts.txt','utf8');
- const tiny=createQuilldropPackages({assets:{[method]:{defaults,files:{'Receiver.jar':new Uint8Array([80,75,3,4]),'Protocol.txt':utf('fixture')}}}});
+ const tiny=createQuilldropPackages({assets:{[method]:{defaults,files:{'Receiver.java':utf('class Receiver {}'),'Protocol.txt':utf('fixture')}}}});
  const result=await tiny.setup(api);assert.equal(result.inlineSetup,true);assert.ok(result.welcome.length<=20000);
  const payload=result.welcome.split('-----BEGIN QUILLDROP ZIP-----')[1].split('-----END QUILLDROP ZIP-----')[0].trim();
  assert.equal(from85(payload).toBase64(),bytes64(await result.parts[0].blob.arrayBuffer()));

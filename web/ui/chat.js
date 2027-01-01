@@ -23,6 +23,11 @@ $('aboutLink').onclick=()=>{
  $('aboutYears').textContent=copyrightYears(new Date().getFullYear());
  $('about').showModal();
 };
+function showTabHint(check,manual){
+ $('tabHint').hidden=!(manual&&check.verified);
+}
+$('showTabs').onclick=()=>$('tabGuide').showModal();
+$('dismissTabs').onclick=()=>{$('tabHint').hidden=true;$('body').focus()};
 function assessHandshake({proof,ack,pinned,clean}){
  if(!proof)return {light:'red',reason:'Receiver proof failed. Check the invitation and chat address.'};
  if(ack!=='verified'&&ack!=='timeout')return {light:'red',reason:'The acknowledgment or shutdown receipt failed verification. End this session and start again.'};
@@ -30,7 +35,7 @@ function assessHandshake({proof,ack,pinned,clean}){
  if(ack==='timeout')reasons.push('No shutdown receipt arrived. Check that the pairing listener closed.');
  if(!pinned)reasons.push('No independent receiver pin was configured. Receiver identity is unconfirmed.');
  if(!clean)reasons.push('Check Downloads for a remaining pairing file.');
- return {light:reasons.length?'yellow':'green',reason:(ack==='verified'?'Receiver proof, signed acknowledgment and shutdown receipt verified. ':'Receiver proof verified. ')+reasons.join(' ')};
+ return {verified:ack==='verified',light:reasons.length?'yellow':'green',reason:(ack==='verified'?'Receiver proof, signed acknowledgment and shutdown receipt verified. ':'Receiver proof verified. ')+reasons.join(' ')};
 }
 function resetPairHelp(){
  $('chromeResult').disabled=true;
@@ -281,6 +286,7 @@ $('challengeRun').onclick=async()=>{
   await protectSession(true);
   if(s!==session)return;
   notice(check.reason,check.light!=='green');
+  showTabHint(check,provider===manualBrowserProvider);
   if(check.light!=='green'){
    showPairHelp(s,check);
    $('reviewTitle').dataset.light=check.light;
@@ -359,6 +365,8 @@ function notice(text,error=false){$('note').textContent=text;$('note').classList
 function transition(state){
  if(state!==State.CHAT)resetPairHelp();
  session.state=state;
+ $('tabHint').hidden=true;
+ if($('tabGuide').open)$('tabGuide').close();
  $('endDrag').hidden=state!==State.CHAT||!invoke;
  disableDrag($('endDrag'));
  if(state===State.CHAT&&invoke)enableDrag($('endDrag'),session,{kind:'end',parts:[{name:session.tag+'-end.asc'}]});

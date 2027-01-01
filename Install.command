@@ -38,7 +38,7 @@ requirement(){ printf 'identifier "%s" and certificate leaf = H"%s"' "${1:-$bund
 verify_app(){ codesign --verify --strict -R="$(requirement "${2:-$bundle}")" "$1"; }
 bash scripts/build.sh --assets || fail "Could not prepare build inputs."
 # Record the actual build inputs inside the signed app. User overrides stay external.
-inputs=(protocol/receivers/01-java21/Receiver.jar Cargo.toml Cargo.lock rust-toolchain.toml crates/{desktop,preflight,publisher}/Cargo.toml
+inputs=(receiver-java/original/Receiver.java Cargo.toml Cargo.lock rust-toolchain.toml crates/{desktop,preflight,publisher}/Cargo.toml
   crates/{preflight,publisher}/src/main.rs crates/preflight/src/chat_trust.rs crates/preflight/src/platform.rs crates/preflight/policy.json crates/preflight/certs/roots.pem
   packaging/macos/Info.plist protocol/prompts/Prompts.txt protocol/prompts/JavaPrompts.txt crates/desktop/build.rs crates/desktop/tauri.conf.json
   crates/desktop/src/*.rs crates/desktop/src/*/*.rs crates/desktop/src/browser/browser.js crates/desktop/src/preview/preview.pem crates/desktop/icons/* crates/desktop/web/index.html)

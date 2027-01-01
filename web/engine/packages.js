@@ -98,7 +98,7 @@ async function promptFor(s,kind,{number,reason,count=1}={}){
  }
  if(kind==='setup'){
   const defaults=parsePrompts(assets[s.method].defaults);
-  if(!prompts.setup.includes("java -jar Receiver.jar bridge")||!prompts.intro?.includes("Session fingerprint"))Object.assign(prompts,defaults);
+  if(!prompts.setup.includes("java Receiver.java bridge")||!prompts.intro?.includes("Session fingerprint"))Object.assign(prompts,defaults);
   const intro=prompts.intro?.includes('{verification}')&&prompts.intro.includes('{packageName}')?prompts.intro:defaults.intro;
   return {
   intro:(verification,packageName)=>{values.packageName=packageName;values.verification=verification;return expand(intro)},
@@ -108,6 +108,21 @@ async function promptFor(s,kind,{number,reason,count=1}={}){
  }
  return expand(prompts[kind]??parsePrompts(assets[s.method].defaults)[kind]);
 }
+// This exact Java 11 fragment is compiled by tests/setup-verifier.sh.
+const sec1Example=`static PublicKey decode(byte[] b) throws GeneralSecurityException {
+ if(b.length!=65 || b[0]!=4) throw new InvalidKeyException();
+ var params=AlgorithmParameters.getInstance("EC");
+ params.init(new ECGenParameterSpec("secp256r1"));
+ var spec=params.getParameterSpec(ECParameterSpec.class);
+ var x=new BigInteger(1,b,1,32);
+ var y=new BigInteger(1,b,33,32);
+ var c=spec.getCurve();
+ var p=((ECFieldFp)c.getField()).getP();
+ if(x.compareTo(p)>=0 || y.compareTo(p)>=0 ||
+    !y.pow(2).subtract(x.pow(3).add(c.getA().multiply(x)).add(c.getB())).mod(p).equals(BigInteger.ZERO))
+  throw new InvalidKeyException();
+ return KeyFactory.getInstance("EC").generatePublic(new ECPublicKeySpec(new ECPoint(x,y),spec));
+}`;
 async function signedIntro(s,file,digest){
  if(!s.mac)return '';
  if(file.proof?.digest!==digest){
@@ -120,7 +135,10 @@ async function signedIntro(s,file,digest){
   'ZIP SHA-256 '+digest,
   'Mac signing P-256 key (Base64 SEC1) '+s.mac,
   'Signature (Base64 DER) '+file.proof.signature,
-  'Use '+'Java 11+ source launcher'+' before opening the ZIP. Match SHA-256, then verify ECDSA-SHA256 over UTF-8 "Quilldrop setup ZIP v1" + LF + lowercase hex digest (no final LF). Enforce QUILLDROP_MAC_PUBLIC if set, otherwise identity is unconfirmed. Stop on any failure. From those same bytes, require invitation.json identity.public to match the key. Extract only unique safe files (64 max, 2 MiB total) into a fresh folder.'
+  'Use '+'Java 11+ source launcher'+' before opening the ZIP. Match SHA-256, then verify ECDSA-SHA256 over UTF-8 "Quilldrop setup ZIP v1" + LF + lowercase hex digest (no final LF). Enforce QUILLDROP_MAC_PUBLIC if set, otherwise identity is unconfirmed. Before extraction, check invitation.json identity.public against the key and verify the session fingerprint from the same bytes. Extract only unique safe files (64 max, 2 MiB total) into a fresh folder.',
+  'Stop on any failed check, invalid input or uncertain cause. Only before extraction, automatically correct proven local verifier implementation or compiler errors, or retry a transient tool failure (once). At most two retries total. Restart all checks with identical inputs. Never retry a failed signature or change verification rules.',
+  'Use this decoder on Base64-decoded uncompressed SEC1 bytes (no X.509 wrapper). Import java.security.*, java.security.spec.* and java.math.BigInteger.',
+  sec1Example
  ].join('\n')+'\n';
 }
 const cache=new WeakMap();
