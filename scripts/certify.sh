@@ -3,6 +3,8 @@
 # SPDX-License-Identifier: MIT
 # Local certification only. No live chats, production credentials or publishing.
 set -euo pipefail
+# Include Rust panic locations in certification logs unless the caller opts out.
+export RUST_BACKTRACE="${RUST_BACKTRACE:-1}"
 cd "$(dirname "$0")/.."
 manual="setup methods drag"
 automatic="automatic-ui contract watcher cdp profiles pipe codex chat legacy"

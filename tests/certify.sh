@@ -49,6 +49,7 @@ export PATH="$PWD/bin:$PATH" CARGO_TARGET_DIR="$PWD" QD_CHROME="$PWD/bin/chrome"
 mkdir debug
 cat >debug/qd-test <<'EOF'
 #!/bin/bash
+echo "$RUST_BACKTRACE" >backtrace-setting
 echo "$*" >>calls
 exit "${FAKE_STATUS:-0}"
 EOF
@@ -150,8 +151,14 @@ if [[ $(uname -s) == Linux && -w /dev/shm ]]; then
  [[ $(cat calls) == "$(printf 'scripts/build.sh\nsetup\nmethods\ntests/linux-drag.sh direct')" ]]
  : >calls
 fi
-bash scripts/certify.sh --only-setup --only setup
+(unset RUST_BACKTRACE; bash scripts/certify.sh --only-setup --only setup)
+[[ $(cat backtrace-setting) == 1 ]]
 [[ $(cat calls) == "$(printf 'scripts/build.sh\nsetup')" ]]
+for setting in 0 full; do
+ RUST_BACKTRACE="$setting" bash scripts/certify.sh --only-watcher >/dev/null
+ [[ $(cat backtrace-setting) == "$setting" ]]
+done
+echo "PASS certification backtrace default and caller overrides"
 : >calls
 status=0
 FAKE_STATUS=9 bash scripts/certify.sh --watcher --chrome --package >/dev/null 2>&1 || status=$?
