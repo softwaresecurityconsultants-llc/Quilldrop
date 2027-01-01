@@ -205,7 +205,7 @@ fn main() {
     }
     let mut films = json!({});
     for name in
-        "tls pairing automatic login intro zip url line send finish projects all".split_whitespace()
+        "tls pairing approval automatic login intro zip url line send finish projects all".split_whitespace()
     {
         let path = format!("docs/video/{name}.mp4");
         if Path::new(&path).is_file() {

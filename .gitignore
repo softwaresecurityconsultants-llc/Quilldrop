@@ -27,6 +27,7 @@ dist/
 !web/ui/ssc.png
 *.ico
 *.mp4
+!docs/video/approval.mp4
 *.gif
 *.zip
 *.dmg

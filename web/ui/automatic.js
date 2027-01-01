@@ -57,11 +57,6 @@ if(invoke)window.autoUI=(()=>{
   downloads:'Check access to Downloads and retry.'
  };
  let active=false,run=null;
- $('autoRetry').onclick=()=>{
-  if(run||!active||$('autoRetry').hidden)return;
-  $('autoRetry').hidden=$('autoRetry').disabled=true;
-  startBrowser(false,false);
- };
  $('autoExplain').onclick=()=>$('autoHelp').showModal();
  const browser=newTransport();
  const presenter=createCheckPresenter(catalogs,navigator.language,async locale=>pinnedBuild?null:browser.step({kind:"catalog",locale}));
@@ -128,7 +123,6 @@ if(invoke)window.autoUI=(()=>{
   $('retryProof').hidden=$('retryProof').disabled=true;
   $('autoRecovery').hidden=!error||!active;
   $('autoPreviewHelp').hidden=true;
-  $('autoRetry').hidden=$('autoRetry').disabled=true;
   if(error)explain(text,code);
   const status=$('autoStatus');
   if(status.textContent!==text)status.textContent=text;
@@ -149,7 +143,7 @@ if(invoke)window.autoUI=(()=>{
   'The private preview connects Chrome to the receiver in this chat. Quilldrop checks the certificate and a signed proof tied to this invitation, chat and host. A second download confirms listener shutdown. Leave Chrome open and inspect any warnings.',
   'Finish hides setup. Enter sends to the displayed chat. End Session requests signed cleanup. A receipt covers the session directory. Chat history, uploads and memory may remain.'
  ];
- for(const [id,title] of Object.entries({autoNext:'Review this chat without sending',autoPrevious:'Go back before sending',autoFinish:'Hide setup and keep the connection open',autoStart:guidance[2],autoChat:guidance[1],autoURL:'Paste the chat address or thread ID',autoStop:'Stop scheduling actions. Check Chrome for any pending send.',autoTest:'Walk through login and confirm that the second window can reach Codex',retryDownload:'Request the missing file again in this chat',autoRetry:'Review this chat again before sending a new check'}))$(id).title=title;
+ for(const [id,title] of Object.entries({autoNext:'Review this chat without sending',autoPrevious:'Go back before sending',autoFinish:'Hide setup and keep the connection open',autoStart:guidance[2],autoChat:guidance[1],autoURL:'Paste the chat address or thread ID',autoStop:'Stop scheduling actions. Check Chrome for any pending send.',autoTest:'Walk through login and confirm that the second window can reach Codex',retryDownload:'Request the missing file again in this chat'}))$(id).title=title;
  $('autoWhy').onclick=()=>{
   const dialog=$('stepHelp');
   dialog.querySelector('h2').textContent=pages[current-1][0];
@@ -167,14 +161,14 @@ if(invoke)window.autoUI=(()=>{
   field.hidden=!threadPattern.test(url||'');
   field.textContent=field.hidden?'':'Chat · '+url;
   const name=$('autoChatName');
-  name.hidden=field.hidden;
-  const route=run?.review&&!run.review.value?'new chat':'existing chat';
-  name.textContent=field.hidden?'':title?title+' ('+route+')':route==='new chat'?'New chat':'Existing chat';
+  const route=(run?.review?run.review.value:url||picker.value)?'existing chat':'new chat';
+  name.textContent=title?title+' ('+route+')':route==='new chat'?'New chat':'Existing chat';
  }
  let current=0;
  function wizard(n,waiting=false){
   current=n;
   $('autoWhy').textContent=n===4?'Why is this here?':'What is this?';
+  $('approvalFilm').hidden=n!==3&&n!==4;
   $('pairFilm').hidden=n!==4;
   $('autoPackage').hidden=n!==4||!!session?.projectURL;
   $('autoPackage').textContent='Setup ZIP pending · Checking prerequisites';
@@ -351,7 +345,12 @@ if(invoke)window.autoUI=(()=>{
  $('modeSwitch').hidden=false;
  basic.onclick=()=>select(false);automatic.onclick=()=>select(true);
  pause.onclick=()=>stop('Paused. Inspect any pending send in Chrome. Manual keeps your session.');
- picker.onchange=()=>{$('autoURL').hidden=picker.value!=='paste'};
+ function selection(){
+  const value=picker.value==='paste'?$('autoURL').value.trim():picker.value;
+  return value&&!value.includes('/')?'https://chatgpt.com/local/'+value:value;
+ }
+ picker.onchange=()=>{$('autoURL').hidden=picker.value!=='paste';bound()};
+ $('autoURL').oninput=()=>bound();
  function check(c){if(c!==run||c.s!==session)throw 'cancelled'}
  // Only replies bound to a setup question can supply free text. No drafts or chat history.
  const events=[];
@@ -564,12 +563,17 @@ if(invoke)window.autoUI=(()=>{
    const urls=pages.map(p=>p.url);
    if(page.url)c.url=page.url;
    let r;
-   try{ r=await call(c,'probe');c.transitions=0 }
+   const selected=selection();
+   try{ r=await call(c,'probe',threadPattern.test(selected)?{selectedChat:selected}:{});c.transitions=0 }
    catch(e){if(c.chosen)return true;choose(c,false);if(e==='changed'&&(c.transitions=(c.transitions||0)+1)<10){show('Waiting for Codex navigation…');return false}throw e}
    if(c.chosen)return true;
    if(r.state==='network')throw 'network';
    if(r.state==='ambiguous')throw 'ambiguous';
    choices(urls.concat(r.history||[]));
+   if(r.state==='ready'&&r.selectedTitle&&selected===selection()){
+    c.selection={url:selected,title:r.selectedTitle};
+    $('autoChatName').textContent=r.selectedTitle+' (existing chat)';
+   }
    if(r.state!=='ready'||(!c.review&&!c.invalid))show(r.state==='ready'?'Certificate verified. Codex detected. Keep Chrome open. Choose a chat and check prerequisites.':messages[r.state]||'Waiting for Codex Cloud…');
    if(current===1&&r.state==='ready'){outcome('TEST-BROWSER-SESSION-001','PASS');completed(c,'Chrome and Codex check',c.started,'Browser')}
    if(current!==1&&r.state!=='ready')outcome('TEST-BROWSER-SESSION-001','UNKNOWN');
@@ -770,10 +774,10 @@ if(invoke)window.autoUI=(()=>{
    show('Waiting for the selected Cloud chat…');
    const start=performance.now();
    await destination(c,value);completed(c,'Chat selection',start,'Page');
-   bound(c.url);
+   bound(c.url,c.selection?.url===c.url?c.selection.title:'');
    outcome('TEST-BROWSER-CHAT-001','PASS');
    const marker=newReference();
-   await transfer(c,{parts:[],requestId:marker,prompt:'Quilldrop. Require a real Codex Cloud CODEX_THREAD_ID UUID (keep private) or stop with QD_BLOCKED_1 CODEX.\n'+agentContent.automatic.replaceAll('{storageRoot}',s.storageRoot)});
+   await transfer(c,{parts:[],requestId:marker,prompt:'Quilldrop. Require a real Codex Cloud CODEX_THREAD_ID UUID (keep private) or stop with QD_BLOCKED_1 CODEX.\nGroup related read-only checks when practical. Avoid redundant commands. Keep both stdin calls separate. Respect all approval requests and wait for the user when required.\n'+agentContent.automatic.replaceAll('{storageRoot}',s.storageRoot)});
    const result=await response(c,'preflight',marker);
    const parsed=codex.parseStatus(result.line);
    s.reportedVersions=parsed?.reportedVersions;
@@ -868,7 +872,7 @@ if(invoke)window.autoUI=(()=>{
     stop(codex.reasons[e]+(c.preflightBlocked?' Setup ZIP not sent.':''),true,e);
    }else fail(c,e);
    if(!run&&active&&c.s===session&&c.preflightBlocked&&threadPattern.test(c.url)){
-    choices([c.url]);picker.value=c.url;picker.onchange();$('autoRetry').hidden=$('autoRetry').disabled=false;
+    choices([c.url]);picker.value=c.url;$('autoURL').hidden=true;
    }
   }
  };

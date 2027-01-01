@@ -139,11 +139,10 @@ $('connectView').onclick=$('toConnect').onclick=()=>viewPairing(true);
 $('inviteView').onclick=()=>viewPairing(false);
 $('pairHelp').onclick=()=>$('helpDialog').showModal();
 const movie=$('stepMovie'),lesson=$('lesson'),films=/*films*/{};
-const topics={tls:'Why did this happen?',pairing:'What happens during pairing?',automatic:'Automatic setup',login:"Chrome sign-in and restart",send:'Send and receive',finish:'End the session',projects:'Saved projects',intro:'Copy the introduction',zip:'Attach the setup ZIP',url:'Copy the conversation address',line:'Paste the complete connection line',all:'Quilldrop walkthrough'};
+const topics={approval:'Review Codex commands',tls:'Why did this happen?',pairing:'What happens during pairing?',automatic:'Automatic setup',login:"Chrome sign-in and restart",send:'Send and receive',finish:'End the session',projects:'Saved projects',intro:'Copy the introduction',zip:'Attach the setup ZIP',url:'Copy the conversation address',line:'Paste the complete connection line',all:'Quilldrop walkthrough'};
 function playMovie(key){
  $('movieTitle').textContent=topics[key];
- $('approvalExample').hidden=key!=='pairing';
- $('movieCaption').textContent=({tls:'A company can use its own certificates for internal sites or to inspect traffic. Choose Advanced → Strict mode to connect only when your device and Quilldrop agree.',pairing:'Expand any Codex command and review it. Choose Allow once only for an expected setup command. Quilldrop keeps checking. Approve for me may allow commands without individual review and is optional.',automatic:'Quilldrop clicks Send. Keep Chrome open and leave its draft unchanged.',login:"Quit twice for the Chrome sign-in test. During transfers, leave the second window open.",finish:'Save attachments before clearing the conversation.',send:'Press Enter in Quilldrop to prepare. Press Send in the paired chat.',projects:'Each saved copy has its own Keychain key.'})[key]||'Stop if the chat reports QD_BLOCKED.';
+ $('movieCaption').textContent=({tls:'A company can use its own certificates for internal sites or to inspect traffic. Choose Advanced → Strict mode to connect only when your device and Quilldrop agree.',approval:'Commands can vary during the handshake. Expand each request. Choose Allow once only for an expected, verified step. Deny unexpected requests. Quilldrop keeps checking automatically.',pairing:'Expand any Codex command and review it. Choose Allow once only for an expected setup command. Quilldrop keeps checking. Approve for me may allow commands without individual review and is optional.',automatic:'Quilldrop clicks Send. Keep Chrome open and leave its draft unchanged.',login:"Quit twice for the Chrome sign-in test. During transfers, leave the second window open.",finish:'Save attachments before clearing the conversation.',send:'Press Enter in Quilldrop to prepare. Press Send in the paired chat.',projects:'Each saved copy has its own Keychain key.'})[key]||'Stop if the chat reports QD_BLOCKED.';
  lesson.hidden=!films[key];
  if(lesson.hidden){
    const steps={intro:'Copy the introduction into a new chat.',zip:'Attach the setup ZIP to that same chat before sending.',url:'Copy the address of this conversation from Chrome.',line:'Paste the entire QD_CONNECT line, including its prefix.',all:'Select Automatic and Chrome. Sign in, select a cloud workspace and follow the pairing prompts. Send a sample and end the session when finished.'};
@@ -155,7 +154,7 @@ function playMovie(key){
  movie.showModal();
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)lesson.play().catch(()=>{});
 }
-lesson.onerror=()=>{if(lesson.hasAttribute('src')&&$('movieTitle').textContent!==topics.tls)$('movieCaption').textContent='Video unavailable. See the written steps in Pairing help.'};
+lesson.onerror=()=>{if(lesson.hasAttribute('src')&&![topics.tls,topics.approval].includes($('movieTitle').textContent))$('movieCaption').textContent='Video unavailable. See the written steps in Pairing help.'};
 movie.onclose=()=>{
  lesson.pause();URL.revokeObjectURL(lesson.src);lesson.removeAttribute('src');lesson.load();
 };

@@ -127,6 +127,8 @@ test('successful proof, user review, encrypted send, cleanup and no plaintext br
  await p.evaluate(()=>{window.notices=[];new MutationObserver(()=>notices.push(document.querySelector('#note').textContent)).observe(document.querySelector('#note'),{childList:true,subtree:true})});
  assert.equal(await p.innerText('#chromeResult'),'⚠ Paired · Identity unconfirmed');assert.equal(await p.evaluate(()=>session.degraded),false);
  await p.click('#autoFinish');assert.ok(!await p.isVisible('#autoWizard'));
+ assert.ok(await p.isVisible('#autoBrowserVersion')&&await p.isVisible('#autoChatName'));
+ assert.equal(await p.innerText('#autoChatName'),'Sample thread (new chat)');
  const trust=()=>p.evaluate(()=>[session.engine.requiresPin,session.engine.status().peerFingerprint,session.degraded]);
  const before=await trust();
  await p.press('#chromeResult','Enter');await p.waitForSelector('#pairInfo[open]');
@@ -445,7 +447,7 @@ test('live markup · setup answers require the right visible reference and never
  await page.evaluate(()=>document.body.lastChild.hidden=true);
  assert.equal((await run('preflight',opts)).answer,undefined);
 });
-test('wizard · navigation, help, timings, category filter and explicit retry',async()=>{
+test('wizard · navigation, help, timings, category filter and blocked prerequisite',async()=>{
  const p=await desktop(940,830);
  const step=async n=>assert.match(await p.innerText('#autoSteps [aria-current]'),new RegExp('step '+n,'i'));
  await step(1);assert.equal(await p.innerText('#autoBrowserVersion'),'Chrome · Not connected');
@@ -453,12 +455,14 @@ test('wizard · navigation, help, timings, category filter and explicit retry',a
  const version=async()=>assert.equal(await p.innerText('#autoBrowserVersion'),'Chrome 159.0.8154.113');
  await version();
  await p.selectOption('#autoChat',url);await p.click('#autoNext');await step(3);await version();
+ await p.waitForFunction(()=>document.querySelector('#autoChatName').textContent==='Sample thread (existing chat)');
+ assert.ok(!await p.evaluate(()=>document.getElementById('autoRetry')));
  assert.equal(await p.innerText('#autoStart'),'Start secure pairing');
  await p.click('#autoPrevious');await step(2);assert.equal(await p.inputValue('#autoChat'),url);
  await p.click('#autoNext');assert.equal(await p.innerText('#autoSummary'),'Existing chat · '+url);
  await p.evaluate(()=>window.pre='QD_BLOCKED_1 PROCESS');
  await p.click('#autoStart');await step(4);await version();assert.ok(await p.isVisible('#autoProgress'));
- await p.waitForSelector('#autoRetry');await p.click('#autoExplain');
+ await p.waitForSelector('#autoLaunch');await p.click('#autoExplain');
  assert.equal(await p.innerText('#errorId'),'ERROR-WORKSPACE-PROCESS-001');
  assert.match(await p.innerText('#cause'),/receiver/);assert.match(await p.innerText('#remedy'),/foreground/);
  await p.click('#autoHelp button');
@@ -469,7 +473,7 @@ test('wizard · navigation, help, timings, category filter and explicit retry',a
  await p.selectOption('#autoFilter','Send');assert.match(await p.innerText('#autoStats'),/Send \d+/);
  assert.doesNotMatch(await p.innerText('#autoLog'),/PROCESS/);
  await p.click('#autoClear');assert.equal(await p.innerText('#autoLog'),'');
- await p.click('#autoRetry');await p.waitForSelector('#autoNext');
+ await p.click('#autoLaunch');await p.waitForSelector('#autoNext');
  assert.equal(await p.inputValue('#autoChat'),url);
  assert.equal(await p.evaluate(()=>calls.filter(a=>a.kind==='send').length),1);
  await p.click('#autoPrevious');await step(1);await p.close();
@@ -589,7 +593,7 @@ test('question interrupts the wizard until Resume and never resends',async()=>{
   await p.click('#autoLaunch');await p.click('#autoNext');await p.click('#autoStart');
   await p.waitForSelector('#autoResume');
   assert.equal(await p.evaluate(()=>calls.filter(a=>a.kind==='send').length),1);
-  await burst(p,'autoResume');await p.waitForSelector('#autoRetry');
+  await burst(p,'autoResume');await p.waitForSelector('#autoLaunch');
   assert.equal(await p.evaluate(()=>calls.filter(a=>a.kind==='send').length),1);
   assert.ok(await p.evaluate(()=>calls.some(a=>a.kind==='focus')));
  }finally{await p.close()}
@@ -1048,8 +1052,10 @@ test('approval continues automatically without repeating the prerequisite',async
   await p.click('#autoLaunch');await p.click('#autoNext');await p.click('#autoStart');
   await p.waitForFunction(()=>document.getElementById('autoStatus').textContent.includes('Codex needs approval'));
   assert.ok(!await p.isVisible('#autoResume'));
-  await p.click('#pairFilm button');
-  assert.ok(await p.isVisible('#approvalExample'));
+  await p.click('#approvalFilm button');
+  assert.match(await p.innerText('#movieCaption'),/Commands can vary/);
+  assert.ok(await p.evaluate(()=>films.approval&&lesson.src.startsWith('blob:')));
+  assert.match(await p.evaluate(()=>calls.find(a=>a.kind==='stage').prompt),/Respect all approval requests/);
   await p.click('#stepMovie button');
   await p.evaluate(()=>window.approval=false);
   await p.waitForFunction(()=>window.challenge);
@@ -1073,4 +1079,34 @@ test('selected title is opt-in and a pending command never triggers a click',asy
   assert.equal((await run('preflight',{displayTitle:true})).chatTitle,'Sample thread');
   assert.ok(!await page.evaluate(()=>window.clicked));
  }finally{await page.evaluate(()=>document.querySelector('#permission').remove())}
+});
+test('selected history title stays local to one unambiguous selection',async()=>{
+ await page.reload();
+ const frameId=(await cdp.send('Page.getFrameTree')).frameTree.frame.id;
+ contextId=(await cdp.send('Page.createIsolatedWorld',{frameId,worldName:'Quilldrop'})).executionContextId;
+ await reset();
+ await page.evaluate(u=>{
+  const link=document.createElement('a');link.href=u;link.textContent='Chosen thread';
+  document.querySelector('aside').prepend(link);
+ },url);
+ const selected={displayTitle:true,selectedChat:url};
+ assert.equal((await run('probe',{selectedChat:url})).selectedTitle,undefined);
+ assert.equal((await run('probe',selected)).selectedTitle,'Chosen thread');
+ assert.equal((await run('probe',{...selected,selectedChat:url.slice(0,-1)+'d'})).selectedTitle,undefined);
+ await page.evaluate(()=>{const a=document.querySelector('aside a');a.after(a.cloneNode(true))});
+ assert.equal((await run('probe',selected)).selectedTitle,undefined);
+});
+test('Manual back to Automatic shows Start without Previous or a send',async()=>{
+ const p=await desktop();
+ try{
+  await p.click('#autoLaunch');await p.selectOption('#autoChat',url);await p.click('#autoNext');
+  await p.waitForSelector('#autoStart');
+  await p.click('#basicMode');await p.click('#autoMode');
+  assert.equal(await p.innerText('#autoLaunch'),'Start');
+  assert.ok(await p.isHidden('#autoPrevious'));
+  assert.equal(await p.innerText('#autoBrowserVersion'),'Chrome · Not connected');
+  await p.click('#autoLaunch');await p.waitForSelector('#autoNext');
+  assert.equal(await p.inputValue('#autoChat'),url);
+  assert.equal(await p.evaluate(()=>calls.filter(a=>a.kind==='send').length),0);
+ }finally{await p.close()}
 });

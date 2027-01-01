@@ -102,7 +102,7 @@ async function desktop(width=660,height=800,thread=url,recipient,block,captureSe
    if(a.kind==='rules')return window.localOverride||null;
    if(a.kind==='launch'){if(window.fail)throw window.fail;return {target:'tab',product:window.testProduct||'Chrome/159.0.8154.113'}}
    if(a.kind==='pages')return [{id:'tab',url:'https://chatgpt.com/codex/cloud'},{id:'existing',url}];
-   if(a.kind==='probe')return {state:window.login?'login':window.probeState||'ready'};
+   if(a.kind==='probe')return {selectedTitle:a.selectedChat===url?'Sample thread':'',state:window.login?'login':window.probeState||'ready'};
    if(a.kind==='stage')return {state:'staged'};
    if(a.kind==='send')return {state:'submitted'};
    if(a.kind==='bind')return {state:'bound'};

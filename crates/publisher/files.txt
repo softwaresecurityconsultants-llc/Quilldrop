@@ -105,6 +105,7 @@ docs/Trust-Walkthrough.html
 docs/Where-decryption-happens.md
 docs/privacy.txt
 docs/testing/session-lifecycle.md
+docs/video/approval.mp4
 docs/video/playlist.txt
 experiments/thread/README.md
 experiments/thread/lab.rs

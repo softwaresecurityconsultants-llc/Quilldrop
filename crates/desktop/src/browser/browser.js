@@ -192,7 +192,14 @@ function observe(a,rules){
  const inputs=Array.from(box.querySelectorAll(rules.selectors.file)).filter(i=>i instanceof HTMLInputElement&&i.type==='file'&&!i.disabled&&!i.accept.startsWith('image'))
  if(all('busy').length)return state('working')
  if(all('error',box).length)return state('uploadError')
- if(kind==='probe')return state('ready',{history:history()})
+ if(kind==='probe'){
+  const result={history:history()}
+  if(a.displayTitle===true&&thread(a.selectedChat)&&result.history.includes(a.selectedChat)){
+   const links=all('history').filter(e=>e.href===a.selectedChat)
+   if(links.length===1)result.selectedTitle=text(links[0]).replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g,' ').trim().slice(0,120)
+  }
+  return state('ready',result)
+ }
  if(!prompt.trim()||!names.every(n=>n.startsWith(tag+'-')))return state('wrong')
  if(kind==='stage'){
   if(inputs.length>1)return state('ambiguous')

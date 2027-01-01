@@ -2,6 +2,8 @@
 
 **Manual** is the default. Use the existing introduction, drag rows, Connect panel and Downloads inbox there. **Automatic** shares the invitation, verifier, composer and inbox. No Chrome process starts just because you switch tabs.
 
+Switching to Manual stops automatic actions. When you return to Automatic, choose **Start** or **Reconnect Chrome** for a saved project. **Previous** is only available in Chat and Review. If you already sent setup files, check the original chat before starting again.
+
 ## First connection
 
 1. Choose **Automatic (experimental) → Chrome → Start**. Quilldrop looks for Google Chrome or Chromium in standard Linux and macOS locations. An ordinary Chrome window can stay open. Quilldrop uses its own persistent profile in the app data folder under `Automatic Chrome`. It never imports a profile or reads browser cookies. Anyone with access to this profile may be able to use its signed-in session. Sign out in Chrome when appropriate.
@@ -10,7 +12,7 @@
 
    The wizard shows the version reported by the connected Chrome instance. The rules revision is separate. During pairing, check the displayed address. The tab title, when available, is a local label and does not establish identity.
 
-   If Codex asks for permission, expand the command and choose **Allow once** only if it matches the expected setup step. If you are unsure, stop and review it.
+   [Watch the approval walkthrough](video/approval.mp4). The handshake requests grouped read-only checks where practical. Commands can vary. If Codex asks for permission, expand the command and choose **Allow once** only if it matches the expected setup step. If you are unsure, stop and review it.
 
 4. **Start secure pairing** sends a prerequisite question. Quilldrop waits for the matching user turn, then an exact `QD_READY_1`. A `QD_BLOCKED_1` reply explains the missing capability. The prerequisite report is advisory. The next turn sends the setup ZIP and a separate Verify text file. A short message identifies README.txt and carries the hash of the verification instructions. Automatic detects the conversation URL and a single valid `QD_CONNECT` line. It uses the existing native verifier to construct proof and confirmation URLs and opens them in the same profile. Review warnings before proceeding. Red blocks messaging.
    Switch to Chrome and look for the new preview tab. Keep the original Codex chat open. Sign in only if prompted, with the same OpenAI account and workspace. If the download times out, choose **Retry verification** to request a fresh proof without resending setup files.
@@ -24,7 +26,7 @@ Watch the Automatic walkthrough (optional media) from any setup step. Keep the s
 
 The progress bar indicates ongoing work. Elapsed time and the limit apply to the current check. Quilldrop polls about once a second. It waits up to 15 minutes for discovery, 45 seconds for the prerequisite Send button, three minutes for attachments and ten minutes for a setup answer. It stops sooner if the chat reference cannot be matched or an unexpected prerequisite answer persists. It will not click an ambiguous Send control or repeat an uncertain submission.
 
-Choose **Why did this happen?** for an explanation and a suggested fix. **Retry check** reopens discovery with the same destination selected. Review the destination and choose **Start secure pairing** to send a fresh check. A blocked reply cannot authorize setup.
+Choose **Why did this happen?** for an explanation and a suggested fix. **Start** reopens discovery with the same destination selected. Review the destination and choose **Start secure pairing** to send a fresh check. A blocked reply cannot authorize setup.
 
 **Diagnostics** shows UTC timestamps, elapsed milliseconds since Start, individual call durations, grouped polls, matched control counts, stable IDs and visible answers linked to Quilldrop requests. The category filter shows summed call times for the retained events. These exclude time between polls. Up to 500 events are held in memory, with each answer limited to 8,192 characters. Truncated answers are marked. Free text is displayed as plain text and never authorizes a transfer. Diagnostics can include private setup replies and connection details. Review before sharing and use **Clear log** to discard entries. Streaming excerpts are limited to 350 characters. User drafts, file contents and unrelated chat history are excluded. A matched answer can still include sensitive text. A personal follow-up suspends free-text capture for that reference.
 
