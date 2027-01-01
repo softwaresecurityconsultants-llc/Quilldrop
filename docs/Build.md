@@ -4,6 +4,57 @@
 
 The build needs a writable checkout, a full JDK 11 or newer (21 recommended), a C compiler, curl and internet access on first use. For macOS, finish installing the Apple Command Line Tools before building. If Java detection fails, set JAVA_HOME to your JDK home. Install Google Chrome for the browser checks. Homebrew can supply OpenJDK 21 and OpenSSL 3.
 
+## Clean source build on GitHub
+
+Batch related changes on a feature branch. Run `bash certify.sh` locally before
+opening a PR against `main`. Pushes to feature branches alone receive no automatic
+build. Opening, reopening or updating a PR targeting `main` runs one workflow with
+both desktop jobs. The PR tests GitHub’s proposed merge. A push to `main`,
+including a merge, checks the integrated commit again. Tag pushes are excluded.
+
+For an independent build after this workflow lands on the default branch, use
+**Actions → Clean source build → Run workflow**, select the branch and confirm.
+With write access, the equivalent command for the current branch is
+
+```bash
+gh workflow run clean-build.yml --ref "$(git branch --show-current)"
+```
+
+A dispatch starts an additional run. Keep one PR per related batch, record each
+issue’s tests separately and check both platform results before merging.
+
+### Verify the event policy (QD-31, #32)
+
+Run `bash certify.sh --only runner` for the policy regression check. Run
+`actionlint .github/workflows/clean-build.yml` for YAML and Actions validation.
+Check the branch rules before rollout. Keep the existing desktop check names.
+If a merge queue is enabled later, add and test the `merge_group` trigger first.
+
+| Event | Expected runs | Desktop jobs |
+| --- | ---: | ---: |
+| Feature push without a PR, tag push or PR targeting another branch | 0 | 0 |
+| PR opened or updated against main | 1 | 2 |
+| Main push or manual dispatch | 1 | 2 |
+
+For a live check, push a temporary branch containing this policy, open a draft
+PR and push a second commit. For each SHA, inspect events and link the runs in
+the issue. After merge, check the main push and dispatch once on main.
+
+```bash
+gh run list --workflow clean-build.yml --commit "$(git rev-parse HEAD)" --json event,status,conclusion,url
+```
+
+On a disposable protected test branch with equivalent checks, verify a failing
+required job prevents merging, then restore it. Record skips explicitly. At
+review time main was unprotected with no required contexts or merge queue.
+A failing job alone cannot enforce a merge block under those settings.
+
+PR #28 at `efe2ff3` used four jobs. The [push run](https://github.com/softwaresecurityconsultants-llc/Quilldrop/actions/runs/53164588099)
+used 15m47s and the [PR run](https://github.com/softwaresecurityconsultants-llc/Quilldrop/actions/runs/53164592334)
+used 18m04s, summed across jobs. The new policy would retain the two PR jobs
+for that update. Compare actual job durations on the next update, excluding
+queue time. These figures measure runner usage, not wall time or billing.
+
 ## Developer commands
 
 | From the repository root | Result |
