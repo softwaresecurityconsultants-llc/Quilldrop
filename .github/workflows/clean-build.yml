@@ -18,7 +18,7 @@ jobs:
           persist-credentials: false
       - run: bash tests/bootstrap.sh
       - run: bash scripts/build.sh
-      - name: Check sandboxed Google Chrome on Ubuntu
+      - name: Check Chrome and certify Manual transfers and notices on Ubuntu
         if: runner.os == 'Linux'
         shell: bash
         run: |
@@ -30,10 +30,11 @@ jobs:
           timeout 30s "$chrome" --headless=new --disable-gpu --no-first-run \
             --disable-background-networking --user-data-dir="$profile" \
             --dump-dom 'data:text/html,<title>Quilldrop</title>' | grep -F '<title>Quilldrop</title>'
+          QD_CHROME="$chrome" bash certify.sh --only methods
           echo "QD_CHROME=$chrome" >> "$GITHUB_ENV"
       - run: bash certify.sh --only setup --only automatic-ui --only preflight --only installer
-      - name: Certify Manual Java transfers and packaged notices
+      - name: Verify private preview retries and expiration with a local receiver
         if: runner.os == 'Linux'
-        run: bash certify.sh --only methods
+        run: bash certify.sh --only direct --only thread
       - run: QD_OFFLINE=1 bash scripts/build.sh --assets
       - run: git diff --exit-code && test -z "$(git status --porcelain)"

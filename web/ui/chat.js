@@ -443,6 +443,7 @@ function queuedBatch(queue){
  }
  return files;
 }
+$('composer').append($('dragMotionSetting'));
 const dragMotion=$('dragMotion');
 const motionKey='quilldrop.dragMotion';
 try{dragMotion.checked=localStorage.getItem(motionKey)!=='off'}catch{}
