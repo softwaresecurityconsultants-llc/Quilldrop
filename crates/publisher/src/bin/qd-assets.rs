@@ -213,6 +213,7 @@ fn main() {
         }
     }
     html = html.replace("{{VERSION}}", version);
+    html = html.replace("{{SSC_LOGO}}", &encode("web/ui/ssc.png"));
     for (marker, value) in [
         ("/*assets*/{}", assets),
         ("/*sscRecipient*/null", recipient),
@@ -225,7 +226,10 @@ fn main() {
         ("/*films*/{}", films),
         (
             "/*notices*/{}",
-            json!({"nativeTerms":format!("{}\n{}",read("LICENSE"),read("docs/Native-Notices.txt"))}),
+            json!({
+                "quilldropTerms": read("LICENSE"),
+                "nativeTerms": read("docs/Native-Notices.txt")
+            }),
         ),
         ("/*defaults*/null", json!(prompts)),
     ] {

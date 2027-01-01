@@ -380,6 +380,7 @@ function transition(state){
  const waiting=state===State.WAIT||state===State.CHECK;
  $('compatibility').hidden=state!==State.WAIT;
  $('endHelp').hidden=!chat;
+ $('dragMotionSetting').hidden=!chat||!invoke||!!session.connection?.interactive;
  $('guide').hidden=chat;$('thread').hidden=$('composer').hidden=!chat;
  $('steps').hidden=!waiting;$('end').hidden=state===State.START;
  $('hint').hidden=!chat&&!!invoke;
@@ -499,7 +500,15 @@ function queuedBatch(queue){
  }
  return files;
 }
-function drawQueue(s,copy=false){
+$('composer').append($('dragMotionSetting'));
+const dragMotion=$('dragMotion');
+const motionKey='quilldrop.dragMotion';
+try{dragMotion.checked=localStorage.getItem(motionKey)!=='off'}catch{}
+dragMotion.onchange=()=>{
+ if(!dragMotion.checked)$('filebar').querySelector('.dragCue')?.classList.remove('pulse');
+ try{localStorage.setItem(motionKey,dragMotion.checked?'on':'off')}catch{}
+};
+function drawQueue(s,copy=false,prepared=null){
  if(!invoke||s!==session||s.state!==State.CHAT)return;
  const bar=$('filebar'),files=queuedBatch(s.queue);
  disableDrag(bar);bar.replaceChildren();
@@ -507,7 +516,13 @@ function drawQueue(s,copy=false){
  const names=files.flatMap(f=>f.parts.map(p=>p.name));
  const title=document.createElement('b'),hint=document.createElement('small');
  title.textContent=files.length===1?'Message #'+files[0].number:files.length+' messages';
- hint.textContent='Drag '+names.length+' file'+(names.length===1?'':'s')+(files.length<s.queue.length?' · '+(s.queue.length-files.length)+' more queued':names.length>1?' together':'');
+ hint.textContent='Drag '+names.length+' file'+(names.length===1?'':'s')+(names.length>1?' together':'');
+ if(!window.autoUI?.connected()){
+  hint.textContent+=' to chat';
+  hint.classList.add('dragCue');
+  if(dragMotion.checked&&files.includes(prepared))hint.classList.add('pulse');
+ }
+ if(files.length<s.queue.length)hint.textContent+=' · '+(s.queue.length-files.length)+' more queued';
  bar.append(title,hint);
  const text=files.map(f=>f.prompt).join('\n\n');
  $('prompt').value=text;$('fallback').hidden=false;
@@ -611,7 +626,7 @@ async function present(s,file,reveal=false){
     file.prompt=text;
     enableDrag(file.div.querySelector('.dragHint'),s,file);
     if(!file.answered&&!s.queue.includes(file))s.queue.push(file);
-    drawQueue(s,true);
+    drawQueue(s,true,reveal?null:file);
     if(s.queue.length>1&&!window.autoUI?.connected())notice('Drag the batch below or an encrypted file row above.');
    }else{enableDrag(bar,s,file);if(file.kind==='setup')$('copyIntro').disabled=false}
   }
@@ -900,11 +915,17 @@ async function start(apply=false,localConfirmed=false){
   if(s===session){if(s.trustPending){s.engine?.dispose();s.engine=null;s.last=null;s.tag=null;signingGate(true)}else signingReady();transition(State.FAIL);notice(s.trustPending?'Check Keychain access and the Trust folder. Signing stopped. No replacement key was requested for a saved identity.':'Check Web Crypto support and use New Chat to retry.',true)}
  }finally{s.busy=false;if(s===session){lockSettings(false);refreshChallenge()}}
 }
+function localTimeDetails(d){
+ const minutes=-d.getTimezoneOffset(),pad=n=>String(n).padStart(2,'0');
+ const offset='UTC'+(minutes<0?'-':'+')+pad(Math.floor(Math.abs(minutes)/60))+':'+pad(Math.abs(minutes)%60);
+ const zone=Intl.DateTimeFormat().resolvedOptions().timeZone;
+ return [d.toLocaleString(undefined,{dateStyle:'full',timeStyle:'long'}),zone,offset].filter(Boolean).join(' · ');
+}
 function stampTime(time,event){
  const d=new Date();
  time.dateTime=d.toISOString();
  time.textContent=event+' '+d.toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
- time.title=event+' · '+d.toLocaleString(undefined,{dateStyle:'full',timeStyle:'long'});
+ time.title=event+' · '+localTimeDetails(d);
 }
 function bubble(label,text,mine=false){
  if(session.projectURL)(session.transcript??=[]).push({label,text,time:Date.now()});
@@ -912,7 +933,16 @@ function bubble(label,text,mine=false){
  div.className=mine?'bubble mine':'bubble';
  if(mine)div.addEventListener('dragstart',event=>event.preventDefault());
  const time=document.createElement('time');
- tag.append(document.createTextNode(label+' · '),time);
+ const showTime=document.createElement('button');
+ showTime.type='button';showTime.className='showTime';
+ showTime.setAttribute('aria-haspopup','dialog');
+ showTime.title='Show date and time zone';
+ showTime.append(time);
+ showTime.onclick=()=>{
+  $('timeDetails').textContent=time.title;
+  $('messageTime').showModal();
+ };
+ tag.append(document.createTextNode(label+' · '),showTime);
  stampTime(time,mine?'Prepared':'Received');
  if(!mine&&text){
   const copy=document.createElement('button');

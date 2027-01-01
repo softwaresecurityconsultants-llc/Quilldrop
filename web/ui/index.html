@@ -17,6 +17,15 @@ code{display:block;overflow-wrap:anywhere;background:#edf3ec;padding:12px;letter
 textarea{resize:vertical;min-height:62px;max-height:25vh;border:none}#composer{background:white;border:1px solid #cad7cd;padding:8px;border-radius:16px}#composer .row{padding-left:6px}
 footer{margin-top:10px}footer button{font-size:13px}#note{font-size:14px;color:#8c421e;overflow-wrap:anywhere;max-height:14vh;overflow:auto}#note:not(:empty){padding:8px}
 #filebar:not(:empty){display:flex;align-items:center;gap:9px;padding:10px 12px;background:#e1ece4;border-radius:12px;margin:8px 0;flex-wrap:wrap;font-size:13px}#filebar b{flex:1;overflow-wrap:anywhere}
+#dragMotionSetting{display:block;margin:5px 8px 0}
+#dragMotion{width:auto;accent-color:#176654;vertical-align:middle}
+body.automatic #dragMotionSetting{display:none}
+#filebar .dragCue{color:#155d50;font-weight:600}
+#filebar .dragCue::before{content:"←";display:inline-block;margin-right:8px}
+@media (prefers-reduced-motion:no-preference){
+ #filebar .dragCue.pulse::before{animation:pointToFile 900ms ease-in-out 1}
+ @keyframes pointToFile{45%{transform:translateX(-6px) scale(1.2)}}
+}
 #filebar button,#filebar a{padding:6px 10px;background:white;color:#165343}
 .bubble{background:white;padding:12px 16px;border-radius:18px 18px 18px 4px;margin:12px 0;width:fit-content;max-width:88%;overflow-wrap:anywhere;white-space:pre-wrap}
 .mine{margin-left:auto;background:#155d50;color:white;border-radius:18px 18px 4px 18px}.mine small{color:#c3e9d6}.bubble small{display:block;font-weight:600;margin-bottom:5px}.bubble a{display:block;margin:6px 0}
@@ -149,6 +158,9 @@ details{margin-top:14px}details textarea{background:#f1f4ee;font-size:13px}
 [data-transfer=ready]:is(:hover,:focus-visible){cursor:grab;outline:2px solid #478d7c;outline-offset:2px}
 #endDrag:is(:hover,:focus-visible){outline-color:#b95a23}
 [data-transfer=ready]:active{cursor:grabbing}
+.bubble .showTime{color:inherit;background:transparent;padding:2px 0;max-width:100%;text-decoration:underline dotted;text-underline-offset:3px}
+.bubble .showTime:focus-visible{outline:2px solid currentColor}
+#timeDetails{overflow-wrap:anywhere;line-height:1.6}
 time{font-size:12px;font-weight:500;opacity:.95}
 @media(max-width:520px){header{flex-wrap:wrap;gap:5px}#endDrag{font-size:12px;padding:5px 7px}header strong{font-size:18px}header svg{width:25px}}
 #advanced,#tests{padding:8px 0;font-size:14px;color:#235b4d}
@@ -221,6 +233,8 @@ button[data-movie]:is(:hover,:focus-visible){background:#166654;color:white}
 #about{width:440px;padding:20px 24px 24px;text-align:center}
 #about .row{justify-content:space-between;text-align:left;flex-wrap:nowrap}
 #about .row button{flex:none}
+#about .sscLogo{display:block;width:76px;height:76px;border-radius:16px;margin:16px auto 0}
+#about .sscLogo + strong{margin-top:10px}
 #about strong{display:block;margin:20px 0 4px;font:bold clamp(17px,4.3vw,20px)/1.3 Georgia,serif;letter-spacing:-.4px;text-wrap:balance}
 #about .tagline{font-size:14px;font-weight:600;color:#bb3039;text-wrap:balance}
 #about small{display:block;margin-top:12px;font-size:12px;line-height:1.6;color:#526b62;text-wrap:balance}
@@ -327,6 +341,9 @@ body.automatic #scroll{padding-top:4px}
  @keyframes closeExample{0%,60%{opacity:1;outline:2px solid #ad5719}100%{opacity:0}}
 }
 </style>
+<dialog id="messageTime" aria-labelledby="timeTitle" aria-describedby="timeDetails">
+<h2 id="timeTitle">Local date and time</h2><p id="timeDetails"></p>
+<form method="dialog"><button autofocus>Close</button></form></dialog>
 <div id="dragTip" role="tooltip" hidden></div>
 <dialog id="keyGate" aria-labelledby="keyTitle"><h2 id="keyTitle"></h2><p id="keyPending">Approve the system prompt if you recognize Quilldrop. The app will wait for both signatures.</p><div id="keyFailure" hidden><h3>Why did this happen?</h3><p id="keyReason"></p><h3>What to do</h3><p id="keyFix"></p><button id="keyRetry" disabled>Retry Keychain access</button></div></dialog>
 <main>
@@ -496,6 +513,7 @@ body.automatic #scroll{padding-top:4px}
 <form method="dialog"><button>Done</button></form></dialog>
 <div id="filebar"></div>
 <details id="fallback" hidden><summary>Show prompt</summary><textarea readonly rows="6" id="prompt" aria-label="Outgoing prompt"></textarea></details>
+<label id="dragMotionSetting" hidden><input type="checkbox" id="dragMotion" checked> Animate the drag reminder</label>
 <div hidden id="composer"><input id="uploads" type="file" multiple hidden><div id="staged"></div><small id="progress" role="status"></small><textarea id="body" rows="3" spellcheck="false" autocomplete="off" placeholder="Write a message, drop files or paste a screenshot…" aria-label="Message"></textarea><small><button type="button" data-movie="send" aria-haspopup="dialog" aria-label="How to send and receive messages" title="How to send and receive messages"></button> <span id="enterAction">Enter to prepare</span> · Shift + Enter for a new line · ⌘/Ctrl U for files</small></div>
 <dialog id="review" aria-labelledby="reviewTitle" aria-describedby="reviewReason">
 <h2 id="reviewTitle"></h2><p id="reviewReason"></p>
@@ -516,6 +534,7 @@ body.automatic #scroll{padding-top:4px}
 <p id="pairSummary"></p><div id="pairDetail"></div>
 <form method="dialog"><button autofocus>Close</button></form></dialog>
 <dialog id="about" aria-labelledby="aboutTitle"><form method="dialog"><div class="row"><b id="aboutTitle">About Quilldrop · {{VERSION}}</b><button autofocus class="plain">Close</button></div>
+<img class="sscLogo" alt="" width="76" height="76" src="data:image/png;base64,{{SSC_LOGO}}">
 <strong>Software Security Consultants, LLC.</strong>
 <div class="tagline">Protecting Your Most Valuable Assets</div>
 <small>© <span id="aboutYears">2026</span> Software Security Consultants, LLC.<br>MIT License</small>
@@ -549,6 +568,8 @@ body.automatic #scroll{padding-top:4px}
 <div class="row"><button class="light" value="cancel" autofocus>Keep waiting</button><button id="confirmNew" value="new">Start New Chat</button></div>
 </form></dialog>
 <dialog id="notices" aria-labelledby="creditsTitle"><form method="dialog"><div class="row"><b id="creditsTitle">Quilldrop {{VERSION}} · Open source notices</b><div class="spacer"></div><button autofocus>Close</button></div>
+<details><summary>Quilldrop · MIT License<br>© 2026 Software Security Consultants, LLC.</summary>
+<pre tabindex="0" aria-label="Quilldrop MIT License" id="quilldropTerms"></pre></details>
 <p>Encrypted projects use ring and the system key store. Messaging uses Web Crypto and Java 11+. The Linux receivers require no third-party packages.</p>
 <details><summary>Desktop · Tauri 2.13.1 and Rust libraries</summary><pre id="nativeTerms"></pre></details>
 <small>Source and additional notices are included in the release ZIP.</small></form></dialog>

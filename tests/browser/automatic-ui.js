@@ -940,6 +940,10 @@ test('About credits the authors and offers no software update',async()=>{
  const p=await desktop();
  await p.click('#aboutLink');
  assert.ok(await p.isVisible('#about'));
+ assert.ok(await p.evaluate(()=>{
+  const logo=document.querySelector('#about .sscLogo');
+  return logo.src.startsWith('data:image/png;base64,')&&logo.naturalWidth>0;
+ }));
  assert.deepEqual(await p.evaluate(()=>[2025,2026,2027,2030].map(copyrightYears)),['2026','2026','2026–2027','2026–2030']);
  assert.ok(await p.evaluate(()=>document.querySelector('#aboutYears').textContent===copyrightYears(new Date().getFullYear())));
  for(const width of [390,660]){

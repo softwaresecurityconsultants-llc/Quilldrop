@@ -24,6 +24,7 @@ dist/
 *.class
 *.der
 *.png
+!web/ui/ssc.png
 *.ico
 *.mp4
 *.gif

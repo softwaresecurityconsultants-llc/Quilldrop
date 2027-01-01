@@ -147,6 +147,18 @@ test('Desktop setup, invitation identity, verification and manual pairing',async
  }
  await wait("window.labConfig.startsWith('ACK ')&&!session.busy");assert.ok(await p.isVisible('#review'));assert.match(await inner('#reviewReason'),/unconfirmed/);
  await click('#proceed');await preview('send');await preview('finish');assert.ok(await p.isVisible('#composer'));assert.deepEqual(await ev('window.retired'),['proof','shutdown']);
+ await p.evaluate(()=>{
+  const file={number:'0001',parts:[{name:'example.asc'}],prompt:'sample'};
+  const queue=session.queue,enabled=dragMotion.checked;
+  try{
+   session.queue=[file];dragMotion.checked=true;drawQueue(session,false,file);
+   if(!$('filebar').querySelector('.dragCue.pulse'))throw Error('Missing drag cue');
+   dragMotion.checked=false;drawQueue(session,false,file);
+   if($('filebar').querySelector('.pulse')||!$('filebar').textContent.includes('Drag 1 file to chat'))throw Error('Static reminder');
+   dragMotion.checked=true;drawQueue(session);
+   if($('filebar').querySelector('.pulse'))throw Error('Repeated cue');
+  }finally{session.queue=queue;dragMotion.checked=enabled;drawQueue(session)}
+ });
  await p.evaluate(()=>{bubble('You · #1','Blue Lantern',true);bubble('Verified · #1','<img src=x>');document.querySelector('#body').value='private draft'});
  assert.match(await inner('#tabHint'),/Keep your Codex chat open/);
  await click('#showTabs');assert.ok(await p.isVisible('#tabGuide'));
