@@ -23,6 +23,11 @@ $('aboutLink').onclick=()=>{
  $('aboutYears').textContent=copyrightYears(new Date().getFullYear());
  $('about').showModal();
 };
+function showTabHint(check,manual){
+ $('tabHint').hidden=!(manual&&check.verified);
+}
+$('showTabs').onclick=()=>$('tabGuide').showModal();
+$('dismissTabs').onclick=()=>{$('tabHint').hidden=true;$('body').focus()};
 function assessHandshake({proof,ack,pinned,clean}){
  if(!proof)return {light:'red',reason:'Receiver proof failed. Check the invitation and chat address.'};
  if(ack!=='verified'&&ack!=='timeout')return {light:'red',reason:'The acknowledgment or shutdown receipt failed verification. End this session and start again.'};
@@ -32,11 +37,6 @@ function assessHandshake({proof,ack,pinned,clean}){
  if(!clean)reasons.push('Check Downloads for a remaining pairing file.');
  return {verified:ack==='verified',light:reasons.length?'yellow':'green',reason:(ack==='verified'?'Receiver proof, signed acknowledgment and shutdown receipt verified. ':'Receiver proof verified. ')+reasons.join(' ')};
 }
-function showTabHint(check,manual){
- $('tabHint').hidden=!(manual&&check.verified);
-}
-$('showTabs').onclick=()=>$('tabGuide').showModal();
-$('dismissTabs').onclick=()=>{$('tabHint').hidden=true;$('body').focus()};
 $('review').oncancel=e=>e.preventDefault();
 $('proceed').onclick=()=>{
  if(!$('review').open||session?.blocked||session?.state!==State.CHAT||$('reviewTitle').dataset.light!=='yellow')return;
@@ -315,9 +315,9 @@ $('roundtrip').onclick=()=>reviewSession('roundtrip');
 $('recall').onclick=()=>reviewSession('recall');
 function notice(text,error=false){$('note').textContent=text;$('note').classList.toggle('error',error)}
 function transition(state){
+ session.state=state;
  $('tabHint').hidden=true;
  if($('tabGuide').open)$('tabGuide').close();
- session.state=state;
  $('endDrag').hidden=state!==State.CHAT||!invoke;
  disableDrag($('endDrag'));
  if(state===State.CHAT&&invoke)enableDrag($('endDrag'),session,{kind:'end',parts:[{name:session.tag+'-end.asc'}]});

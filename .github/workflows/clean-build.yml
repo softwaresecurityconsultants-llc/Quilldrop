@@ -32,8 +32,8 @@ jobs:
             --dump-dom 'data:text/html,<title>Quilldrop</title>' | grep -F '<title>Quilldrop</title>'
           echo "QD_CHROME=$chrome" >> "$GITHUB_ENV"
       - run: bash certify.sh --only setup --only preflight --only installer
+      - run: QD_OFFLINE=1 bash scripts/build.sh --assets
       - name: Certify source and local receiver variants
         if: runner.os == 'Linux'
         run: bash tests/receiver-matrix.sh
-      - run: QD_OFFLINE=1 bash scripts/build.sh --assets
       - run: git diff --exit-code && test -z "$(git status --porcelain)"

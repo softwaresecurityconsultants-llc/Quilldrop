@@ -120,12 +120,11 @@ test('Desktop setup, invitation identity, verification and manual pairing',async
   assert.ok(await p.isDisabled('#challengeRun'));assert.equal(await p.count('#copyPairLink'),0);assert.deepEqual(await ev('window.opens'),[1,2].slice(0,n));assert.equal(await ev('intro'),prev);await ev('window.advance()')
  }
  await wait("window.labConfig.startsWith('ACK ')&&!session.busy");assert.ok(await p.isVisible('#review'));assert.match(await inner('#reviewReason'),/unconfirmed/);
- await click('#proceed');
+ await click('#proceed');await preview('send');await preview('finish');assert.ok(await p.isVisible('#composer'));assert.deepEqual(await ev('window.retired'),['proof','shutdown']);
+ await p.evaluate(()=>{bubble('You · #1','Blue Lantern',true);bubble('Verified · #1','<img src=x>');document.querySelector('#body').value='private draft'});
  assert.match(await inner('#tabHint'),/Keep your Codex chat open/);
  await click('#showTabs');assert.ok(await p.isVisible('#tabGuide'));
  await click('#tabGuide button');await click('#dismissTabs');assert.ok(await p.isHidden('#tabHint'));
- await preview('send');await preview('finish');assert.ok(await p.isVisible('#composer'));assert.deepEqual(await ev('window.retired'),['proof','shutdown']);
- await p.evaluate(()=>{bubble('You · #1','Blue Lantern',true);bubble('Verified · #1','<img src=x>');document.querySelector('#body').value='private draft'});
  await click('#projectLink');await preview('projects');await click('#projectSave');await p.waitForSelector('#projectOpen:enabled');
  const saved=JSON.parse(await ev('window.saved'));assert.equal(saved.url,url);assert.deepEqual(Object.keys(saved).sort(),['messages','url','v']);assert.equal(saved.messages.length,2);assert.doesNotMatch(JSON.stringify(saved),/private draft/);
  await ev('window.locked=true');await click('#projectOpen');assert.match(await p.textContent('#projectCause'),/ERROR-PROJECT-KEYCHAIN-001/);
