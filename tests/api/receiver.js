@@ -71,7 +71,7 @@ async function supervise() {
   } finally { fs.rmSync(dir,{recursive:true}); }
   const version = execFileSync('java',['--version'],{encoding:'utf8'});
   info.java = version.match(/\b\d+(?:\.\d+)+/)[0];
-  const java = spawn('java',['-jar','Receiver.jar','pair',fp],{stdio:['pipe','pipe','ignore']});
+  const java = spawn('java',['Receiver.java','pair',fp],{stdio:['pipe','pipe','ignore']});
   const exited = new Promise(resolve=>java.once('exit',resolve));
   const pid = java.pid;
   const lines = createInterface({input:java.stdout})[Symbol.asyncIterator]();

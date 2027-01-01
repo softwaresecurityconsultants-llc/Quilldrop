@@ -112,16 +112,22 @@ pub fn fixture(p: &Value) -> Value {
     };
     let dir = tempfile::tempdir().unwrap();
     let out = dir.path().join("setup");
+    assert!(!files.contains_key("Receiver.jar"));
     extract(&files, &out);
     assert_eq!(
-        fs::read(out.join("Receiver.jar")).unwrap(),
-        fs::read("protocol/receivers/01-java21/Receiver.jar").unwrap()
+        fs::read(out.join("Receiver.java")).unwrap(),
+        fs::read("receiver-java/original/Receiver.java").unwrap()
     );
     for (file, strings) in [
         (
             "README.txt",
             &[
-                "-jar Receiver.jar bridge ",
+                "1. Review the verified files",
+                "2. Check readiness",
+                "java Receiver.java check",
+                "3. Start the receiver",
+                "java Receiver.java bridge ",
+                "4. Exchange messages and end the session",
                 "Protocol.txt",
                 "My verified signed end request confirms session key deletion",
                 "scratch file rules",

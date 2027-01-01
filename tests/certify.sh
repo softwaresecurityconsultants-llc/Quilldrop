@@ -43,6 +43,7 @@ echo 'platform_prepare(){ :; }' >"$tmp/scripts/certify_linux.sh"
 cp scripts/certify_mac.sh scripts/stage_mac.sh "$tmp/scripts/"
 cd "$tmp"
 mkdir bin tests
+echo "exit 0" >tests/setup-verifier.sh
 echo 'rust_deps(){ :; }' >scripts/rust.sh
 echo 'echo scripts/build.sh >>calls' >scripts/build.sh
 export PATH="$PWD/bin:$PATH" CARGO_TARGET_DIR="$PWD" QD_CHROME="$PWD/bin/chrome"

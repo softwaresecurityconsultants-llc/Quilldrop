@@ -49,6 +49,8 @@ fn assets() -> Value {
     ] {
         a[p] = json!(fs::read_to_string(p).expect(p));
     }
+    a["protocol/receivers/01-java21/Receiver.java"] =
+        json!({"base64":B64.encode(fs::read("receiver-java/original/Receiver.java").unwrap())});
     for f in fs::read_dir("protocol/receivers/01-java21").unwrap() {
         let p = f.unwrap().path();
         if p.is_file() {

@@ -80,7 +80,7 @@
       "fix": "Check the missing capability in Codex Cloud. Select a compatible environment before retrying."
     },
     "ERROR-WORKSPACE-RUNTIME-002": {
-      "title": "Run java -jar Receiver.jar check in the verified folder. Use a Java 11+ runtime.",
+      "title": "Run java Receiver.java check in the verified folder. Use Java 11+ with source-file support.",
       "cause": "Setup requires a Linux shell, a Java 11 or later runtime, and writable memory-backed storage.",
       "fix": "Check the missing capability in Codex Cloud. Select a compatible environment before retrying."
     },

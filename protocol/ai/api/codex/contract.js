@@ -6,7 +6,7 @@ const first='Quilldrop works in Codex Cloud only. First, before reading files, c
 const connectPattern=/^QD_CONNECT ([0-9a-f]{32}--3000--preview[.]chatgpt[.]site) ([0-9a-f]{64})$/;
  const reasons=Object.freeze({
   CODEX:'Quilldrop works in Codex Cloud only. Open a Codex Cloud chat and send the introduction and ZIP together.',
-  RUNTIME:'Run java -jar Receiver.jar check in the verified folder. Use a Java 11+ runtime.',
+  RUNTIME:'Run java Receiver.java check in the verified folder. Use Java 11+ with source-file support.',
   SHELL:'This chat needs a Linux shell.',
   FILES:'Check ZIP uploads, a writable output folder and downloadable replies. Try a fresh workspace if files already exist.',
   PROCESS:'The receiver needs a foreground process that stays available across turns.',

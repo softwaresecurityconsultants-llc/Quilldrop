@@ -31,7 +31,7 @@ Only the Linux QA binary with the direct-tests feature exposes this channel. The
 For a launch check on Linux or macOS, use `dist/qd-cli-check --check-launch` after the test build. It only runs `codex --version`. The Direct integration below requires Linux.
 Once built with `bash scripts/build.sh test`, run `dist/qd-cli-check` for a separate two-turn live check without Java or Chromium. See [Methods and data flow](../../docs/Methods.md).
 
-Run from the source root. Use Java 21, Chromium, the pinned Rust toolchain and a writable tmpfs at /dev/shm. The protected profile can use the checked-in JAR. Rebuilding other profiles requires a JDK.
+Run from the source root. Use Java 21, Chromium, the pinned Rust toolchain and a writable tmpfs at /dev/shm. Use a full JDK. The desktop always sends the original Receiver.java. The --receiver option selects a comparison build artifact only. Use bash tests/receiver-matrix.sh to exercise compiled variants locally.
 
 ```bash
 bash scripts/certify.sh --ui

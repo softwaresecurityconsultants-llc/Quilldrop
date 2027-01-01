@@ -27,11 +27,7 @@ fi
 unset OPENAI_API_KEY QD_TRACE QD_DRAG_TEST
 if ((headed));then [[ -n ${DISPLAY:-} ]] || { echo "No Linux display. Omit --show for headless." >&2;exit 2; };fi
 . scripts/certify_linux.sh
-if [[ $receiver == protected ]]; then
- linux_packages install rust browser jre
-else
- linux_packages install rust browser jdk
-fi
+linux_packages install rust browser jdk
 if [[ $backend == cli ]];then
  "${QD_CODEX_BIN:-codex}" --version
  "${QD_CODEX_BIN:-codex}" login status

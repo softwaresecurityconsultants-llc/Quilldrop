@@ -14,7 +14,9 @@ for(const method of ['01-java21']){
   const layout=config.QD_MOCK,thread=crypto.randomUUID(),origin='a'.repeat(32)+'--3000--preview.chatgpt.site'
   let uploads=0,downloads=0;
   const send=layout?await transport(layout,t,origin):null;
-  const kit=await loadPackage(api,{signSetup});
+  const localJar=config.QD_LOCAL_JAR==='1';
+  assert.ok(!localJar||!layout);
+  const kit=await loadPackage(api,{signSetup,localJar});
   const save=async({name,blob})=>{
    await writeFile(join(work,name),new Uint8Array(await blob.arrayBuffer()),{flag:'wx'});
    if(send&&!name.endsWith('.zip')&&!name.endsWith('.qdb')){await send({op:'upload',paths:[join(work,name)]});uploads++}
@@ -40,7 +42,12 @@ for(const method of ['01-java21']){
   const setup=await kit.setup();
   const archive=await save(setup.parts[0]);
   if(send){await send({op:'setup',tag:api.tag,uuid:thread,path:archive,prompt:setup.introduction});uploads++}
-  await rpc('extract',{path:archive});
+  const field=k=>setup.introduction.split(k)[1].split('\n')[0];
+  const proof={path:archive,digest:field('ZIP SHA-256 '),key:field('P-256 key (Base64 SEC1) '),
+   sig:field('Signature (Base64 DER) '),pin:point,fp:api.fingerprint};
+  assert.equal(await rpc('extract',{...proof,fp:'0'.repeat(64)}),false);
+  assert.equal(await rpc('extract',proof),proof.digest);
+  mark(localJar?'Verified local comparison JAR':'Verified original Receiver.java byte for byte');
   assert.equal(api.status().phase,'pairing');
   await rpc('launch',{fp:api.fingerprint,origin,id:thread,key:point});
   mark('Receiver prerequisite and blocked startup checks passed');
@@ -109,7 +116,7 @@ for(const method of ['01-java21']){
   assert.equal(api.status().phase,'active');
   assert.equal(api.status().hasKey,true);
   assert.ok(await rpc('active'));
-  mark('Active session verified');
+  mark('Preview shutdown verified separately from active messaging');
   const attachmentToken='Quilldrop-'+crypto.randomUUID();
   const request=api.commit(await api.prepare('Sample',[new File([attachmentToken],'demo.txt')]));
   let original=await transfer(request);
@@ -129,11 +136,19 @@ for(const method of ['01-java21']){
   assert.equal(recovered,attachmentToken);
   const result=await frame({op:'reply',id:opened.id,text:recovered,files:[file]});
   assert.ok(result.report);
-  const reply=await api.openReply(await read('reply-'+request.number+'.1.asc'),{expected:request.n});
+  const replyName='reply-'+request.number+'.1.asc';
+  const firstCipher=await read(replyName);
+  const reply=await api.openReply(firstCipher,{expected:request.n});
   assert.equal(reply.body,attachmentToken);
   assert.equal(new TextDecoder().decode(reply.files[0].bytes),attachmentToken);
   mark('Random attachment challenge matched after '+(send?'Chrome upload, ':'')+'Java decryption and verified reply');
   await assert.rejects(readFile(file),{code:'ENOENT'});
+  // A finished request must return only its report, without reopening the attachment.
+  assert.deepEqual(await frame({op:'open',paths:original}),result);
+  assert.equal(await read(replyName),firstCipher);
+  await assert.rejects(readFile(file),{code:'ENOENT'});
+  assert.equal(await api.openReply(firstCipher),undefined);
+  mark('Identical request returned the existing report and unchanged reply');
   // Several prepared messages can be delivered in reverse order.
   const questions=['What is 8 + 6?', 'Name the sample project.', 'Unicode ✓ 雪'];
   const answers=['14','Blue Lantern','✓ 雪'];
@@ -216,7 +231,7 @@ for(const method of ['01-java21']){
   }
   if(bridge){
    assert.ok((await frame({op:'end',path:original[0]})).error)
-   assert.ok((await readdir(cwd)).includes('Receiver.jar'))
+   assert.ok((await readdir(cwd)).includes(localJar?'Receiver.jar':'Receiver.java'))
   }
   assert.deepEqual(await frame({op:'end',path:await save(end.parts[0])}),{ended:true});
   await rpc('exit');
@@ -233,7 +248,12 @@ for(const method of ['01-java21']){
    assert.equal(await read('reply-'+late.number+'.1.asc'),lateRaw)
    assert.ok((await readFile(archive)).length)
   }
-  assert.ok(await api.acceptReceipt(await read('cleanup.asc')));
+  const cleanup=await read('cleanup.asc');
+  await assert.rejects(api.acceptReceipt(cleanup.slice(0,Math.floor(cleanup.length/2))));
+  assert.equal(api.status().phase,'ending');
+  assert.equal(api.status().hasKey,true);
+  assert.ok(await api.acceptReceipt(cleanup));
+  mark('Truncated cleanup receipt rejected and genuine receipt accepted');
   assert.equal(api.status().phase,'draining');
   await assert.rejects(readFile(leftoverPath),{code:'ENOENT'});
   assert.equal((await api.openReply(lateRaw)).body,'delayed');

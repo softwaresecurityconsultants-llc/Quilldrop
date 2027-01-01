@@ -135,7 +135,7 @@ Original fields/classes and private helper methods have opaque names. Local-vari
 
 Generated intermediate source uses Unicode escapes for executable source tokens, while keeping already-masked payload literals compact. `--no-unicode-source` emits the opaque identifiers in ordinary Java syntax for review. Compilation normalizes these escapes; this formatting adds no runtime protection to the JAR.
 
-The integrated .64 runtime is Receiver.jar, launched using `java -jar Receiver.jar`. This preserves the zero-option policy: source launching would automatically add --add-modules=ALL-DEFAULT and is intentionally unsupported in protected mode. Original source remains under original/Receiver.java for developer review and baseline tests.
+The historical .64 runtime was Receiver.jar, launched using `java -jar Receiver.jar`. This preserves the zero-option policy: source launching would automatically add --add-modules=ALL-DEFAULT and is intentionally unsupported in protected mode. Original source remains under original/Receiver.java for developer review and baseline tests.
 
 ## Integrated receiver profiles
 
@@ -147,7 +147,7 @@ bash scripts/build.sh --assets --receiver unprotected
 bash scripts/build.sh --assets --receiver obfuscated
 ```
 
-`protected` is the default: balanced obfuscation plus tamper checks. `unprotected` compiles the preserved original implementation, with only the generated copy’s runtime filename adapted to Receiver.jar. `obfuscated` leaves optional tamper checks off. All profiles preserve the same encryption, signature, file and protocol checks. The setup README identifies the selected build.
+`protected` is the default: balanced obfuscation plus tamper checks. `unprotected` compiles the preserved original implementation, with only the generated copy’s runtime filename adapted to Receiver.jar. `obfuscated` leaves optional tamper checks off. All profiles preserve the same encryption, signature, file and protocol checks. These profiles build comparison artifacts. All new desktop and API sessions load original/Receiver.java directly. Use bash tests/receiver-matrix.sh on Linux for the compiled comparisons.
 
 The Java tool, Java package builder, Bash scripts, and Rust QA helpers introduce no additional source programming language.
 

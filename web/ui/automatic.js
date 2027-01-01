@@ -762,7 +762,7 @@ if(invoke)window.autoUI=(()=>{
    await s.provider.publish({session:s.id,batch:'Setup',parts:[verify]});
    check(c);
    if(file!==s.last||s.state!==State.WAIT)throw 'changed';
-   await transfer(c,{parts:[...file.parts,verify],prompt:'Please follow README.txt in '+file.parts[0].name+' to pair Quilldrop. First check the verification file (SHA-256 '+hash+'), then use it to verify the ZIP before opening. Stop on failure.'});
+   await transfer(c,{parts:[...file.parts,verify],prompt:'Pair Quilldrop using '+file.parts[0].name+'. First verify '+verify.name+' (SHA-256 '+hash+'). Stop on mismatch. Follow that file to verify the ZIP before opening. Only after verification, review Receiver.java and follow README.txt.'});
    c.s.automaticChecks=true;outcome('TEST-PAIRING-UPLOAD-001','PASS');
    $('autoPackage').textContent='Setup ZIP submitted · Waiting for receiver proof';
    const reply=await response(c,'connect',file.parts[0].name);

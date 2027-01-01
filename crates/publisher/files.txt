@@ -101,6 +101,7 @@ docs/Trust-Providers.md
 docs/Trust-Walkthrough.html
 docs/Where-decryption-happens.md
 docs/privacy.txt
+docs/testing/session-lifecycle.md
 docs/video/playlist.txt
 experiments/thread/README.md
 experiments/thread/lab.rs
@@ -200,6 +201,9 @@ scripts/stage_mac.sh
 scripts/start.sh
 scripts/verify_setup.sh
 tests/DragSource.java
+tests/SetupVerifier.java.in
+tests/setup-verifier.sh
+tests/receiver-matrix.sh
 tests/api/chat-ui.js
 tests/api/chat.js
 tests/api/conversation.js

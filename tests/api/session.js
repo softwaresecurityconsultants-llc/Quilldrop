@@ -131,14 +131,14 @@ class HostedReceiver {
 }
 
 function setup(dir,api,interactive=false) {
-  fs.copyFileSync(path.join(root,'protocol/receivers',method,'Receiver.jar'),path.join(dir,'Receiver.jar'));
+  fs.copyFileSync(path.join(root,'receiver-java/original/Receiver.java'),path.join(dir,'Receiver.java'));
   fs.copyFileSync(path.join(__dirname,'receiver.js'),path.join(dir,'receiver.js'));
   const files={'public.json':JSON.stringify({tag:api.tag,fp:api.fingerprint,interactive}),
     'invitation.json':api.invitation,'profile.json':JSON.stringify({storageRoot:'/dev/shm'})};
   if(interactive)files['interactive.js']=fs.readFileSync(path.join(__dirname,'interactive.js'));
   for(const [name,value] of Object.entries(files)) fs.writeFileSync(path.join(dir,name),value);
-  run('zip',['-q','receiver.zip','Receiver.jar','receiver.js',...Object.keys(files)],dir);
-  for(const name of ['receiver.js','Receiver.jar',...Object.keys(files)]) fs.unlinkSync(path.join(dir,name));
+  run('zip',['-q','receiver.zip','Receiver.java','receiver.js',...Object.keys(files)],dir);
+  for(const name of ['receiver.js','Receiver.java',...Object.keys(files)]) fs.unlinkSync(path.join(dir,name));
 }
 async function verifyPair(api,receiver) {
   const proof=receiver.read(api.tag+'-pairing-reply.json');

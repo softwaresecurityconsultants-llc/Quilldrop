@@ -80,15 +80,15 @@ impl Client<'_> {
         let mut cmd = String::from("cd /mnt/data && ");
         for (name, data) in [
             (
-                "Receiver.jar",
-                include_bytes!("../../../../protocol/receivers/01-java21/Receiver.jar").as_slice(),
+                "Receiver.java",
+                include_bytes!("../../../../receiver-java/original/Receiver.java").as_slice(),
             ),
             ("invitation.json", invite.as_bytes()),
             ("profile.json", br#"{"storageRoot":"/dev/shm"}"#),
         ] {
             cmd.push_str(&self.upload(c, name, data)?);
         }
-        cmd.push_str(&format!("java -jar Receiver.jar pair {fp} </dev/null"));
+        cmd.push_str(&format!("java Receiver.java pair {fp} </dev/null"));
         let body = json!({"model":model,"tool_choice":"required","store":false,"max_output_tokens":1024,"max_tool_calls":1,
  "tools":[{"type":"shell","environment":{"type":"container_reference","container_id":c}}],
  "input":format!("Run exactly this single command once with the shell tool. Wait for completion. Do not read other files or run other commands. Reply only done or failed. {cmd}")});

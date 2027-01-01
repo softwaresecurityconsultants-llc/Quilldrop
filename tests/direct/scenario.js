@@ -60,7 +60,7 @@ test('Direct · real desktop page, Java, verified messages and cleanup',async t=
  assert.ok(await host('verify',{raw:zip,digest,public:mac,sig,pin:mac}));
  const archive=work+'/setup.zip';
  await writeFile(archive,un64(zip));
- assert.equal(await rpc('extract',{path:archive}),digest);
+ assert.equal(await rpc('extract',{path:archive,digest,key:mac,sig,pin:mac,fp}),digest);
  await step('Signed setup verified · Starting Java');
  const handshakeStart=performance.now();
  await rpc('launch',{id,fp,key:mac});

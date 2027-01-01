@@ -103,7 +103,7 @@ fn sections(s: &str) -> R<std::collections::BTreeMap<&str, String>> {
                     .all(|k| v.contains(&format!("{{{k}}}"))),
         )?;
     }
-    require(map["setup"].contains("java -jar Receiver.jar bridge"))?;
+    require(map["setup"].contains("java Receiver.java bridge"))?;
     Ok(map)
 }
 fn markers(s: &str) -> R<std::collections::BTreeSet<String>> {

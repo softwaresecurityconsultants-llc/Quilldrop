@@ -108,7 +108,7 @@ for suite in $all; do
   pipe) browser=yes ;;
  esac
  case "$suite" in
-  methods|drag|codex|chat|legacy|direct|java) jdk_tests=yes ;;
+  setup|methods|drag|codex|chat|legacy|direct|java) jdk_tests=yes ;;
  esac
  case "$suite" in
   automatic-ui|rules|engine|trust|contract|setup|methods|drag|codex|chat|legacy|direct|java|desktop|installer) build=yes ;;
@@ -126,7 +126,7 @@ if [[ $qa == yes ]]; then
  cargo build --locked -q -p quilldrop-publish --bin qd-test --features qa
  export QD_TEST="${CARGO_TARGET_DIR:-$PWD/target}/debug/qd-test"
 fi
-if [[ $build == yes ]]; then bash scripts/build.sh --assets; fi
+if [[ $build == yes ]]; then bash scripts/build.sh --assets --receiver "${QD_CERTIFY_RECEIVER:-protected}"; fi
 if [[ -f scripts/bootstrap.sh ]]; then
  if selected java; then qd_dependencies test; fi
  if [[ $build == no ]] && { selected pipe || selected profiles || selected preflight; }; then bash scripts/bootstrap.sh; fi
@@ -167,7 +167,8 @@ run_suite(){
  case "$1" in
   ui) "$QD_TEST" $ui_suites ;;
   drag) bash tests/linux-drag.sh ;;
-  setup|methods|cdp|actions|thread) "$QD_TEST" "$1" ;;
+  setup) bash tests/setup-verifier.sh && "$QD_TEST" setup ;;
+  methods|cdp|actions|thread) "$QD_TEST" "$1" ;;
   profiles) cargo test --locked --manifest-path crates/preflight/Cargo.toml --no-run
             "$QD_TEST" profiles ;;
   pipe) cargo test --locked --manifest-path crates/preflight/Cargo.toml --test automatic -- --include-ignored ;;

@@ -45,14 +45,19 @@ test('Desktop setup, invitation identity, verification and manual pairing',async
  assert.equal(await p.inputValue('#prompt'),intro);assert.equal((await inner('#eyebrow')).toUpperCase(),label);
  assert.ok(intro.split('\n')[1].startsWith(label+' · '));
  for(const str of ['QD_CONNECT','README.txt','Session fingerprint '+cur,'Mac signing P-256 key','Quilldrop keys v2','Java 11+'])assert.ok(intro.includes(str),str);
- assert.ok(!intro.includes('Verify TXT')&&intro.length<1650&&!intro.includes('verify_setup'));
+ assert.ok(!intro.includes('Verify TXT')&&intro.length<3000&&!intro.includes('verify_setup'));
  assert.ok(await ev("session.last.parts.length===1 && session.last.parts[0].name.endsWith('.zip')"));
  assert.ok(!await p.isVisible('#copyWelcome'));await click('#fileOption > summary');await click('#copyWelcome');
  const welcome=await ev('window.intro'),filename=await ev('session.last.parts[0].name');
  assert.equal(welcome,await p.inputValue('#prompt'));assert.doesNotMatch(welcome,/[^\x00-\x7f]/);
  assert.equal(filename,await ev('window.released'));assert.equal(filename,await inner('#filebar b'));
  for(const t of [intro,welcome]){
-  assert.ok(t.includes('Answer verified requests without asking. My verified signed end request confirms session key deletion. Return encrypted files only.'));
+  assert.ok(t.includes('follow README.txt')&&t.includes('review Receiver.java'));
+  assert.doesNotMatch(t,/Answer verified requests|bridge HOST|My verified signed end request/);
+  for(const rule of ['At most two retries total','transient tool failure (once)','identical inputs',
+   'Stop on any failed check','Never retry a failed signature','Before extraction','no X.509 wrapper',
+   'new ECGenParameterSpec("secp256r1")','new ECPublicKeySpec','b.length!=65','new BigInteger(1,b,33,32)'])
+   assert.ok(t.includes(rule),rule);
   assert.ok(t.startsWith('Quilldrop works in Codex Cloud only.')&&t.includes(filename))
  }
  assert.equal(intro.split(filename).length,2);
@@ -128,7 +133,7 @@ test('Desktop setup, invitation identity, verification and manual pairing',async
 test('Small setup bundles retain bounded inline Base85 delivery',async t=>{
  const api=await createSession({storageRoot:'/dev/shm'});t.after(()=>api.dispose());
  const method='01-java21',defaults=await read('protocol/receivers/'+method+'/Prompts.txt','utf8');
- const tiny=createQuilldropPackages({assets:{[method]:{defaults,files:{'Receiver.jar':new Uint8Array([80,75,3,4]),'Protocol.txt':utf('fixture')}}}});
+ const tiny=createQuilldropPackages({assets:{[method]:{defaults,files:{'Receiver.java':utf('class Receiver {}'),'Protocol.txt':utf('fixture')}}}});
  const result=await tiny.setup(api);assert.equal(result.inlineSetup,true);assert.ok(result.welcome.length<=20000);
  const payload=result.welcome.split('-----BEGIN QUILLDROP ZIP-----')[1].split('-----END QUILLDROP ZIP-----')[0].trim();
  assert.equal(from85(payload).toBase64(),bytes64(await result.parts[0].blob.arrayBuffer()));

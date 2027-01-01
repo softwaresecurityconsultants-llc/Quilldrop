@@ -16,7 +16,7 @@ for home in "$@"; do
     export JAVA_HOME="$home" PATH="$home/bin:$PATH"
     export CODEX_THREAD_ID="$(cat /proc/sys/kernel/random/uuid)"
     java -version
-    (cd protocol/receivers/01-java21 && test "$(java -jar Receiver.jar check)" = QD_READY_1)
+    (cd protocol/receivers/01-java21 && test "$(java ../../../receiver-java/original/Receiver.java check)" = QD_READY_1)
     "$QD_TEST" integration
   )
 done
