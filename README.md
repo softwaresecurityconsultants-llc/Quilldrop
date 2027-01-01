@@ -10,6 +10,24 @@ Code in the agent’s cloud workspace opens the payload and encrypts the reply f
 
 **Experimental API Chat** can also return readable tool output outside the encrypted file. A gateway that inspects HTTPS could see that output and your API key. Use [non-sensitive samples](docs/API.md) only.
 
+## See Quilldrop in Action
+
+See how Quilldrop protects messages and attachments across the network, including where HTTPS connections end and begin again.
+
+### Codex Web through Chrome
+
+[![Quilldrop Chrome setup](https://github.com/softwaresecurityconsultants-llc/Quilldrop/releases/download/v0.5.71/Chrome-setup.png)](https://github.com/softwaresecurityconsultants-llc/Quilldrop/releases/download/v0.5.71/Chrome-setup.png)
+
+**[▶ Watch the Chrome demonstration (MP4 · 1:14)](https://github.com/softwaresecurityconsultants-llc/Quilldrop/releases/download/v0.5.71/Quilldrop-cdp.mp4)**
+
+### OpenAI Responses API (Experimental)
+
+[![Quilldrop API Chat demonstration](https://github.com/softwaresecurityconsultants-llc/Quilldrop/releases/download/v0.5.71/API-local-echo.png)](https://github.com/softwaresecurityconsultants-llc/Quilldrop/releases/download/v0.5.71/API-local-echo.png)
+
+**[▶ Watch the API Chat demonstration (MP4 · 1:08)](https://github.com/softwaresecurityconsultants-llc/Quilldrop/releases/download/v0.5.71/Quilldrop-api.mp4)**
+
+> Both walkthroughs use non-sensitive sample data and a local receiver. The network diagrams illustrate a possible HTTPS route. No hosted AI service was used in these demonstrations.
+
 ## Why use it if you already have HTTPS?
 
 If you're using a corporate laptop, your organization may have installed its own trusted Certificate Authority (CA), allowing security gateways to decrypt, inspect and re-encrypt HTTPS traffic. This is a common practice in corporate environments and is often entirely intentional.
