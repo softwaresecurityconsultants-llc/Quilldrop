@@ -1,0 +1,1 @@
+Check the original bridge for {tag} and fingerprint {fingerprint}. {reason} Return its QD_CONNECT line only if still live and within ten minutes. Otherwise stop and report QD_BLOCKED_1 PROCESS. Do not restart it.

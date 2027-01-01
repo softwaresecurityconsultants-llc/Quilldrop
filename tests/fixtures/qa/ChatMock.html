@@ -1,0 +1,64 @@
+<!doctype html>
+<!-- Copyright (c) 2026 Software Security Consultants, LLC. | SPDX-License-Identifier: MIT -->
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none';form-action 'none'">
+<title>Quilldrop · Offline chat lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 system-ui;color:#252523;display:grid;grid-template-columns:228px 1fr;height:100vh;background:white}aside{background:#f6f6f4;padding:18px 12px;display:flex;flex-direction:column;gap:6px}button,select{color:inherit;border:0;border-radius:10px;padding:9px 12px;background:transparent;font:inherit;text-align:left;cursor:pointer}button:hover,select,.active{background:#e8e8e5}aside small{margin:25px 12px 4px;color:#666}aside b{padding:6px 12px}main{min-width:0;display:flex;flex-direction:column}header{display:flex;align-items:center;gap:12px;padding:15px 22px}header span{margin-left:auto;background:#fff1d6;color:#744e14;font-size:11px;font-weight:700;letter-spacing:1px;padding:5px 12px;border-radius:18px}#log{overflow:auto;flex:1;padding:10px max(6%,calc((100% - 720px)/2))}#log div{overflow-wrap:anywhere;white-space:pre-wrap;margin:18px 0;padding:10px 0}#log .user{background:#f1f1ef;padding:12px 18px;border-radius:20px;max-width:82%;margin-left:auto;width:fit-content}h1{font-weight:500;text-align:center;margin-top:20vh;letter-spacing:-1px}#box{width:min(90%,720px);margin:auto;border:1px solid #ddd;border-radius:24px;padding:14px;box-shadow:0 2px 12px #0001}[contenteditable]{padding:4px;min-height:50px;outline:none;max-height:120px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}[contenteditable]:empty:before{content:attr(data-placeholder);color:#888}footer{font-size:12px;text-align:center;margin:12px;color:#727272}.row{display:flex;align-items:center;gap:12px}.row button{border-radius:24px;background:#eee}#send{margin-left:auto;background:#171717;color:white}button:disabled{opacity:.4}a{color:#1361a4}#chips{overflow-wrap:anywhere;font-size:13px;color:#126954}#account{margin-top:auto}#account button{width:100%}#controls{font-size:12px}#controls select{width:100%}@media(max-width:690px){body{grid-template-columns:1fr}aside{flex-direction:row;flex-wrap:wrap;padding:6px}aside small,aside b,aside .active{display:none}main{min-height:0}body{grid-template-rows:auto 1fr}}
+</style>
+<aside><b>Quilldrop lab</b><button id="new">＋ New chat</button><button class="active">Testing attachments</button><small>Interface fixture</small><div id="controls"><select id="layout"><option value="chat">ChatGPT · classic</option><option value="codex">Codex · observed</option><option value="legacy">Codex · classic</option></select></div><div id="account"></div></aside>
+<main><header><strong id="product"></strong><span>OFFLINE MOCK</span></header><section id="log"></section><div id="box"><div id="chips"></div><div id="edit"></div><div class="row"><button id="add" aria-label="Attach files">＋</button><button id="send" aria-label="Send message">↑ Send</button></div></div><footer>Local test data only. No account or network connection required.</footer></main>
+<script>
+const $=id=>document.getElementById(id),offline=location.protocol==='file:'
+let signed=true,observed=false,editor,input,log=$('log'),serial=0
+const lab=window.lab={sent:[],uploads:[],delay:0}
+function auth(value){
+ signed=value
+ $('account').innerHTML=value?(observed?'<button hidden aria-haspopup="menu" aria-label="Account menu"></button><button hidden aria-haspopup="menu" aria-label="Profile"></button><button>● Test user</button>':'<button data-testid="accounts-profile-button">● Test user</button>'):'<button>Log in</button>'
+ $('account').lastChild.onclick=()=>auth(!signed)
+}
+function picker(){
+ const f=document.createElement('input');f.type='file';f.multiple=true;f.hidden=true
+ f.onchange=()=>{$('chips').dataset.testid='attachment';$('chips').textContent=Array.from(f.files,x=>x.name).join(' · ');$('send').disabled=true;setTimeout(()=>{$('send').disabled=false},lab.delay)}
+ $('box').append(f);return f
+}
+function reset(layout){
+ observed=layout==='codex';$('layout').value=layout;$('product').textContent=layout==='chat'?'ChatGPT':'Codex'
+ $('edit').innerHTML='<div contenteditable="true" role="textbox" class="ProseMirror" data-placeholder="Ask anything"></div>'
+ editor=$('edit').firstChild
+ if(!observed)editor.id='prompt-textarea'
+ $('send').removeAttribute('data-testid');if(!observed)$('send').dataset.testid='send-button'
+ input?.remove();input=observed?null:picker()
+ auth(true);log.innerHTML='<h1>What can I help with?</h1>';lab.sent=[];lab.uploads=[];clearFiles()
+}
+function clearFiles(){if(input)input.value='';$('chips').textContent='';$('chips').removeAttribute('data-testid')}
+function message(role,text){
+ log.querySelector('h1')?.remove()
+ const el=document.createElement('div');el.className=role
+ if(!observed)el.dataset.messageAuthorRole=role
+ el.innerText=text;log.append(el);log.scrollTop=log.scrollHeight;return el
+}
+function reply(text,files=[]){
+ const el=message('assistant',text)
+ for(const f of files){
+ const a=document.createElement('a');a.textContent=f.name;a.href=f.href;el.append(document.createElement('br'),a)
+ }
+ log.scrollTop=log.scrollHeight
+}
+Object.assign(lab,{reset,auth,reply})
+$('layout').onchange=e=>reset(e.target.value);$('new').onclick=()=>reset($('layout').value)
+$('add').onclick=()=>{input??=picker();input.click()}
+$('box').ondragover=e=>e.preventDefault()
+$('box').ondrop=e=>{e.preventDefault();input??=picker();input.files=e.dataTransfer.files;input.dispatchEvent(new Event('change'))}
+$('send').onclick=()=>{
+ const text=editor.innerText.trim(),files=Array.from(input?.files||[])
+ if(!text&&!files.length)return
+ lab.sent.push({text,names:files.map(x=>x.name)});lab.uploads=files
+ message('user',[text,...files.map(x=>x.name)].filter(Boolean).join('\n'))
+ editor.textContent='';clearFiles()
+ if(offline)setTimeout(()=>reply('Received '+files.length+' file(s) in this local simulation.'),300)
+}
+editorKey()
+function editorKey(){document.addEventListener('keydown',e=>{if(e.target===editor&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('send').click()}})}
+reset(location.pathname.startsWith('/c/')?'chat':'legacy')
+</script></html>

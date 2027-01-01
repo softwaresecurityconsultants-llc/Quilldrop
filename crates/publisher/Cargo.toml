@@ -1,0 +1,42 @@
+# Copyright (c) 2026 Software Security Consultants, LLC.
+# SPDX-License-Identifier: MIT
+[package]
+license = "MIT"
+name="quilldrop-publish"
+default-run="quilldrop-publish"
+version="0.1.0"
+edition="2021"
+[dependencies]
+rustls-platform-verifier={version="0.7.1",optional=true}
+tempfile = {version="3",optional=true}
+rustls={version="0.23",default-features=false,features=["ring","std","tls12"],optional=true}
+ring="0.17.14"
+serde={version="1",features=["derive"]}
+zeroize="1.9"
+base64="0.22"
+libc="0.2"
+serde_json="1"
+crc32fast = "1"
+flate2 = "1"
+regex = "1"
+[target.'cfg(target_os = "macos")'.dependencies]
+security-framework="3.7"
+core-foundation="0.10.1"
+
+[features]
+direct-tests=["qa"]
+qa=["dep:rustls-platform-verifier","dep:tempfile","dep:rustls"]
+[[bin]]
+name="qd-test"
+path="src/bin/qd-test.rs"
+required-features=["qa"]
+
+[[bin]]
+name="qd-receiver-qa"
+path="../../receiver-java/tests/qa.rs"
+required-features=["qa"]
+
+[[bin]]
+name="qd-cli-check"
+path="../../tests/direct/cli.rs"
+required-features=["direct-tests"]

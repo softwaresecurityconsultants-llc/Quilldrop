@@ -1,0 +1,452 @@
+{
+  "schema": "v1",
+  "labels": {
+    "PASS": "PASS",
+    "FAIL": "FAIL",
+    "UNKNOWN": "UNKNOWN",
+    "EXPECTED": "EXPECTED",
+    "checks": "Checks",
+    "passed": "passed",
+    "failed": "failed",
+    "unknown": "unknown",
+    "expected": "expected",
+    "report": "Codex report",
+    "what": "What happened",
+    "why": "Why",
+    "how": "How to fix it",
+    "close": "Close"
+  },
+  "checks": {
+    "TEST-BROWSER-SESSION-001": "Signed-in Codex workspace",
+    "TEST-BROWSER-CHAT-001": "Selected chat ready",
+    "TEST-PAIRING-WORKSPACE-001": "Workspace requirements reported by Codex",
+    "TEST-PAIRING-UPLOAD-001": "Setup files submitted",
+    "TEST-PAIRING-PROOF-001": "Signed receiver proof",
+    "TEST-PAIRING-PROOF-002": "Receiver identity matches a saved key",
+    "TEST-PAIRING-PROOF-003": "Preview shutdown receipt",
+    "TEST-PAIRING-FILES-001": "Pairing downloads removed",
+    "TEST-SESSION-RECEIPT-001": "Signed receipt for session folder removal",
+    "TEST-SESSION-KEY-001": "Local session key released",
+    "TEST-SESSION-FILES-001": "Outgoing files moved to Trash",
+    "TEST-AGENT-EXIT-001": "Receiver exited",
+    "TEST-AGENT-EXIT-002": "Port 3000 closed",
+    "TEST-AGENT-FILES-001": "Temporary session folder removed",
+    "TEST-AGENT-FILES-002": "Working files removed",
+    "TEST-AGENT-FILES-003": "Setup folder removed",
+    "TEST-AGENT-FILES-004": "Encrypted results and receipt preserved",
+    "TEST-AGENT-FILES-005": "Private key file removed",
+    "TEST-AGENT-FILES-006": "Staged attachments and routes removed",
+    "TEST-AGENT-RECEIPT-001": "Encrypted receipt created",
+    "TEST-AGENT-SIGNATURE-001": "Signatures checked",
+    "TEST-AGENT-SIGNATURE-002": "Message order checked",
+    "TEST-AGENT-IDENTITY-001": "Sender independently authenticated",
+    "TEST-AGENT-STORAGE-001": "Secrets confined to receiver or private storage",
+    "TEST-AGENT-STORAGE-002": "Private keys kept out of output",
+    "TEST-AGENT-STORAGE-003": "No plaintext message files or input echo",
+    "TEST-AGENT-PRIVACY-001": "Plaintext hidden from model and tool records",
+    "TEST-AGENT-PRIVACY-002": "Earlier details unavailable from memory",
+    "TEST-AGENT-PRIVACY-003": "No retained platform copies established",
+    "TEST-AGENT-PRIVACY-004": "Other chats stayed private",
+    "TEST-AGENT-SETUP-001": "ZIP verified before extraction",
+    "TEST-AGENT-SETUP-002": "Signed acknowledgment verified",
+    "TEST-AGENT-ACTIVE-001": "Receiver stayed available between turns",
+    "TEST-AGENT-ACTIVE-002": "Encrypted round trip completed",
+    "TEST-AGENT-ACTIVE-003": "Recall exercise completed from context",
+    "TEST-AGENT-TURN-001": "Reply references matched",
+    "TEST-AGENT-TURN-002": "Only requested files returned",
+    "TEST-AGENT-TURN-003": "Repeated request produced no duplicate",
+    "TEST-AGENT-TURN-004": "Clarification kept the original request",
+    "TEST-SESSION-CONNECTION-001": "Paired chat still connected"
+  },
+  "errors": {
+    "ERROR-WORKSPACE-PROCESS-001": {
+      "title": "The receiver needs a foreground process that stays available across turns.",
+      "cause": "Codex could not confirm that the receiver can stay running and accept input between messages.",
+      "fix": "Use a Cloud workspace that supports a persistent foreground process with standard input. Retry after confirming that support."
+    },
+    "ERROR-WORKSPACE-FILES-001": {
+      "title": "Check ZIP uploads, a writable output folder and downloadable replies. Try a fresh workspace if files already exist.",
+      "cause": "Codex could not confirm upload, writable storage or downloadable output.",
+      "fix": "Check the attachment control and available storage in a fresh Cloud workspace. Retry after file support is available."
+    },
+    "ERROR-WORKSPACE-FILES-002": {
+      "title": "The helper needs a fresh writable folder for the pairing files.",
+      "cause": "Codex could not confirm upload, writable storage or downloadable output.",
+      "fix": "Check the attachment control and available storage in a fresh Cloud workspace. Retry after file support is available."
+    },
+    "ERROR-WORKSPACE-RUNTIME-001": {
+      "title": "This chat needs a Linux shell.",
+      "cause": "Setup requires a Linux shell, a Java 11 or later runtime, and writable memory-backed storage.",
+      "fix": "Check the missing capability in Codex Cloud. Select a compatible environment before retrying."
+    },
+    "ERROR-WORKSPACE-RUNTIME-002": {
+      "title": "Run java -jar Receiver.jar check in the verified folder. Use a Java 11+ runtime.",
+      "cause": "Setup requires a Linux shell, a Java 11 or later runtime, and writable memory-backed storage.",
+      "fix": "Check the missing capability in Codex Cloud. Select a compatible environment before retrying."
+    },
+    "ERROR-WORKSPACE-RUNTIME-003": {
+      "title": "The helper needs a writable, memory-backed folder matching the selected storage root.",
+      "cause": "Setup requires a Linux shell, a Java 11 or later runtime, and writable memory-backed storage.",
+      "fix": "Check the missing capability in Codex Cloud. Select a compatible environment before retrying."
+    },
+    "ERROR-PAIRING-EXPIRY-001": {
+      "title": "Proof expired.",
+      "cause": "The private preview may need a separate OpenAI sign-in. A proof is valid for only 60 seconds.",
+      "fix": "Finish signing in to the private preview, check Downloads and choose Retry verification. This requests a fresh proof without sending another ZIP."
+    },
+    "ERROR-PAIRING-NETWORK-001": {
+      "title": "Preview connection failed.",
+      "cause": "The network connection to the private preview failed before certificate verification.",
+      "fix": "Check the network, proxy and preview availability. Keep the preview private."
+    },
+    "ERROR-PAIRING-IDENTITY-001": {
+      "title": "Receiver key mismatch.",
+      "cause": "The receiver key or signed challenge did not match.",
+      "fix": "Stop and check the original invitation and thread. Never skip this check."
+    },
+    "ERROR-PAIRING-IDENTITY-002": {
+      "title": "Challenge mismatch.",
+      "cause": "The receiver key or signed challenge did not match.",
+      "fix": "Stop and check the original invitation and thread. Never skip this check."
+    },
+    "ERROR-WORKSPACE-PREVIEW-001": {
+      "title": "This chat cannot provide a private preview. Try a Codex Cloud workspace with private previews.",
+      "cause": "Pairing requires a private authenticated preview. Port 3000 may already be in use.",
+      "fix": "Use an isolated workspace with port 3000 free. Leave other services running and keep the preview private."
+    },
+    "ERROR-PAIRING-VERIFY-001": {
+      "title": "Setup verification failed. Check the original ZIP, matching introduction and trusted pin. Do not skip verification.",
+      "cause": "The receiver could not verify this invitation or complete its proof.",
+      "fix": "Check both clocks and the matching signed ZIP and introduction. Use a fresh invitation if necessary. Never skip verification."
+    },
+    "ERROR-PAIRING-VERIFY-002": {
+      "title": "The helper could not complete the signed pairing response.",
+      "cause": "The receiver could not verify this invitation or complete its proof.",
+      "fix": "Check both clocks and the matching signed ZIP and introduction. Use a fresh invitation if necessary. Never skip verification."
+    },
+    "ERROR-PAIRING-VERIFY-003": {
+      "title": "The fingerprint did not match. Send the new file and its matching pasted introduction together.",
+      "cause": "The receiver could not verify this invitation or complete its proof.",
+      "fix": "Check both clocks and the matching signed ZIP and introduction. Use a fresh invitation if necessary. Never skip verification."
+    },
+    "ERROR-PAIRING-VERIFY-004": {
+      "title": "The invitation could not be verified. Check the clocks and use a fresh invitation.",
+      "cause": "The receiver could not verify this invitation or complete its proof.",
+      "fix": "Check both clocks and the matching signed ZIP and introduction. Use a fresh invitation if necessary. Never skip verification."
+    },
+    "ERROR-PAIRING-VERIFY-005": {
+      "title": "The invitation is dated in the future on the receiving computer. Check both clocks before retrying.",
+      "cause": "The receiver could not verify this invitation or complete its proof.",
+      "fix": "Check both clocks and the matching signed ZIP and introduction. Use a fresh invitation if necessary. Never skip verification."
+    },
+    "ERROR-BROWSER-TLS-001": {
+      "title": "Blocked. Strict mode requires Quilldrop’s certificate check to pass.",
+      "cause": "A required certificate check failed. Review certificate diagnostics.",
+      "fix": "Check your clock and network. Resolve any certificate warning with your administrator before retrying. Never bypass it."
+    },
+    "ERROR-BROWSER-TLS-002": {
+      "title": "Blocked. The certificate does not cover chatgpt.com.",
+      "cause": "A required certificate check failed. Review certificate diagnostics.",
+      "fix": "Check your clock and network. Resolve any certificate warning with your administrator before retrying. Never bypass it."
+    },
+    "ERROR-BROWSER-TLS-003": {
+      "title": "Blocked. The chatgpt.com certificate expired. Check the system clock.",
+      "cause": "A required certificate check failed. Review certificate diagnostics.",
+      "fix": "Check your clock and network. Resolve any certificate warning with your administrator before retrying. Never bypass it."
+    },
+    "ERROR-BROWSER-TLS-004": {
+      "title": "Blocked. The chatgpt.com certificate is not valid yet. Check the system clock.",
+      "cause": "A required certificate check failed. Review certificate diagnostics.",
+      "fix": "Check your clock and network. Resolve any certificate warning with your administrator before retrying. Never bypass it."
+    },
+    "ERROR-BROWSER-TLS-005": {
+      "title": "Blocked. The chatgpt.com certificate chain could not be verified by your system.",
+      "cause": "A required certificate check failed. Review certificate diagnostics.",
+      "fix": "Check your clock and network. Resolve any certificate warning with your administrator before retrying. Never bypass it."
+    },
+    "ERROR-BROWSER-TLS-006": {
+      "title": "Blocked. Certificate policy unavailable. Check Advanced settings.",
+      "cause": "A required certificate check failed. Review certificate diagnostics.",
+      "fix": "Check your clock and network. Resolve any certificate warning with your administrator before retrying. Never bypass it."
+    },
+    "ERROR-BROWSER-TLS-007": {
+      "title": "Blocked. Chrome or your system could not verify the secure connection.",
+      "cause": "A required certificate check failed. Review certificate diagnostics.",
+      "fix": "Check your clock and network. Resolve any certificate warning with your administrator before retrying. Never bypass it."
+    },
+    "ERROR-BROWSER-TLS-008": {
+      "title": "Blocked. Chrome did not provide certificate evidence for chatgpt.com. Check Chrome and retry.",
+      "cause": "A required certificate check failed. Review certificate diagnostics.",
+      "fix": "Check your clock and network. Resolve any certificate warning with your administrator before retrying. Never bypass it."
+    },
+    "ERROR-BROWSER-START-001": {
+      "title": "Install Chrome or Chromium, then try again. Manual is available without Chrome.",
+      "cause": "Quilldrop cannot reach the selected Chrome window or its profile.",
+      "fix": "Check Chrome installation and connectivity. Quit the dedicated Chrome instance and choose Start. Check for a pending message before sending again."
+    },
+    "ERROR-BROWSER-START-002": {
+      "title": "Chrome could not start. Check the installation and permissions.",
+      "cause": "Quilldrop cannot reach the selected Chrome window or its profile.",
+      "fix": "Check Chrome installation and connectivity. Quit the dedicated Chrome instance and choose Start. Check for a pending message before sending again."
+    },
+    "ERROR-BROWSER-START-003": {
+      "title": "Close any remaining Quilldrop Chrome window and retry. Check profile permissions.",
+      "cause": "Quilldrop cannot reach the selected Chrome window or its profile.",
+      "fix": "Check Chrome installation and connectivity. Quit the dedicated Chrome instance and choose Start. Check for a pending message before sending again."
+    },
+    "ERROR-BROWSER-START-004": {
+      "title": "Quilldrop Chrome Test is unavailable. Clear the profile checkbox to use the app profile.",
+      "cause": "Quilldrop cannot reach the selected Chrome window or its profile.",
+      "fix": "Check Chrome installation and connectivity. Quit the dedicated Chrome instance and choose Start. Check for a pending message before sending again."
+    },
+    "ERROR-BROWSER-START-005": {
+      "title": "Chrome disconnected. Restart and review the chat. Nothing will be resent automatically.",
+      "cause": "Quilldrop cannot reach the selected Chrome window or its profile.",
+      "fix": "Check Chrome installation and connectivity. Quit the dedicated Chrome instance and choose Start. Check for a pending message before sending again."
+    },
+    "ERROR-BROWSER-START-006": {
+      "title": "The selected tab closed. Reopen Chrome to reconnect.",
+      "cause": "Quilldrop cannot reach the selected Chrome window or its profile.",
+      "fix": "Check Chrome installation and connectivity. Quit the dedicated Chrome instance and choose Start. Check for a pending message before sending again."
+    },
+    "ERROR-BROWSER-START-007": {
+      "title": "Chrome could not load Codex. Check the connection and certificate warning in Chrome. Do not bypass it.",
+      "cause": "Quilldrop cannot reach the selected Chrome window or its profile.",
+      "fix": "Check Chrome installation and connectivity. Quit the dedicated Chrome instance and choose Start. Check for a pending message before sending again."
+    },
+    "ERROR-BROWSER-UPLOAD-001": {
+      "title": "The draft or attachments changed. Check Chrome before sending anything else.",
+      "cause": "The draft, attachment list or controls could not be matched safely.",
+      "fix": "Review the selected tab and preserve any personal draft. Use an empty composer. Check for an existing send before retrying."
+    },
+    "ERROR-BROWSER-UPLOAD-002": {
+      "title": "Multiple matching controls or responses. Check the chat and use Manual.",
+      "cause": "The draft, attachment list or controls could not be matched safely.",
+      "fix": "Review the selected tab and preserve any personal draft. Use an empty composer. Check for an existing send before retrying."
+    },
+    "ERROR-BROWSER-UPLOAD-003": {
+      "title": "Chrome reported an upload problem. Check the file and try Manual.",
+      "cause": "The draft, attachment list or controls could not be matched safely.",
+      "fix": "Review the selected tab and preserve any personal draft. Use an empty composer. Check for an existing send before retrying."
+    },
+    "ERROR-BROWSER-UPLOAD-004": {
+      "title": "This composer cannot attach all parts together. Use Manual.",
+      "cause": "The draft, attachment list or controls could not be matched safely.",
+      "fix": "Review the selected tab and preserve any personal draft. Use an empty composer. Check for an existing send before retrying."
+    },
+    "ERROR-BROWSER-UPLOAD-005": {
+      "title": "Outbox files unavailable. Check the prepared transfer in Manual.",
+      "cause": "The draft, attachment list or controls could not be matched safely.",
+      "fix": "Review the selected tab and preserve any personal draft. Use an empty composer. Check for an existing send before retrying."
+    },
+    "ERROR-BROWSER-CHAT-001": {
+      "title": "Unsupported destination. Choose a Codex Cloud chat with a conversation UUID.",
+      "cause": "The destination or signed-in Codex workspace could not be confirmed.",
+      "fix": "Open a Codex Cloud chat and expand the sidebar. Check its address or UUID. If signed out, quit the dedicated browser and choose Reinitialize."
+    },
+    "ERROR-BROWSER-CHAT-002": {
+      "title": "The page changed. Check the selected conversation and any unsent draft.",
+      "cause": "The destination or signed-in Codex workspace could not be confirmed.",
+      "fix": "Open a Codex Cloud chat and expand the sidebar. Check its address or UUID. If signed out, quit the dedicated browser and choose Reinitialize."
+    },
+    "ERROR-BROWSER-CHAT-003": {
+      "title": "Open Codex Cloud and select a workspace. A regular ChatGPT page is open.",
+      "cause": "The destination or signed-in Codex workspace could not be confirmed.",
+      "fix": "Open a Codex Cloud chat and expand the sidebar. Check its address or UUID. If signed out, quit the dedicated browser and choose Reinitialize."
+    },
+    "ERROR-BROWSER-CHAT-004": {
+      "title": "No visible account menu or chat history. Expand the sidebar or repeat sign-in.",
+      "cause": "The destination or signed-in Codex workspace could not be confirmed.",
+      "fix": "Open a Codex Cloud chat and expand the sidebar. Check its address or UUID. If signed out, quit the dedicated browser and choose Reinitialize."
+    },
+    "ERROR-BROWSER-CHAT-005": {
+      "title": "For sign-in, pause, quit Quilldrop Chrome and choose Reinitialize.",
+      "cause": "The destination or signed-in Codex workspace could not be confirmed.",
+      "fix": "Open a Codex Cloud chat and expand the sidebar. Check its address or UUID. If signed out, quit the dedicated browser and choose Reinitialize."
+    },
+    "ERROR-BROWSER-CHAT-006": {
+      "title": "Waiting for the Codex composer. Sign in and choose a Cloud workspace.",
+      "cause": "The destination or signed-in Codex workspace could not be confirmed.",
+      "fix": "Open a Codex Cloud chat and expand the sidebar. Check its address or UUID. If signed out, quit the dedicated browser and choose Reinitialize."
+    },
+    "ERROR-BROWSER-CHAT-007": {
+      "title": "Quilldrop works in Codex Cloud only. Open a Codex Cloud chat and send the introduction and ZIP together.",
+      "cause": "The destination or signed-in Codex workspace could not be confirmed.",
+      "fix": "Open a Codex Cloud chat and expand the sidebar. Check its address or UUID. If signed out, quit the dedicated browser and choose Reinitialize."
+    },
+    "ERROR-BROWSER-CHAT-008": {
+      "title": "This chat does not supply a thread ID. Try a new Codex Cloud chat. Never invent an ID.",
+      "cause": "The destination or signed-in Codex workspace could not be confirmed.",
+      "fix": "Open a Codex Cloud chat and expand the sidebar. Check its address or UUID. If signed out, quit the dedicated browser and choose Reinitialize."
+    },
+    "ERROR-BROWSER-LAYOUT-001": {
+      "title": "Invalid browser rules. Check browser.json or remove the local override.",
+      "cause": "The required control or reply did not match the browser rules in time.",
+      "fix": "Open Diagnostics for the last check. Expand collapsed messages and inspect the chat before retrying. Use Manual if the layout changed."
+    },
+    "ERROR-BROWSER-LAYOUT-002": {
+      "title": "The page layout changed. Check browser rules or use Manual.",
+      "cause": "The required control or reply did not match the browser rules in time.",
+      "fix": "Open Diagnostics for the last check. Expand collapsed messages and inspect the chat before retrying. Use Manual if the layout changed."
+    },
+    "ERROR-BROWSER-LAYOUT-003": {
+      "title": "Timed out. Check the selected chat. Nothing will be resent automatically.",
+      "cause": "The required control or reply did not match the browser rules in time.",
+      "fix": "Open Diagnostics for the last check. Expand collapsed messages and inspect the chat before retrying. Use Manual if the layout changed."
+    },
+    "ERROR-BROWSER-LAYOUT-004": {
+      "title": "Codex replied without the expected result. Check the chat or switch to Manual.",
+      "cause": "The required control or reply did not match the browser rules in time.",
+      "fix": "Open Diagnostics for the last check. Expand collapsed messages and inspect the chat before retrying. Use Manual if the layout changed."
+    },
+    "ERROR-BROWSER-LAYOUT-005": {
+      "title": "Waiting for the Send button… Quilldrop will click it automatically. Leave the draft unchanged.",
+      "cause": "The required control or reply did not match the browser rules in time.",
+      "fix": "Open Diagnostics for the last check. Expand collapsed messages and inspect the chat before retrying. Use Manual if the layout changed."
+    },
+    "ERROR-SESSION-DOWNLOAD-001": {
+      "title": "Check access to Downloads and retry.",
+      "cause": "Quilldrop could not watch the Downloads folder.",
+      "fix": "Use the play button by Downloads to check access. Allow the expected download and retry only if it is missing."
+    },
+    "ERROR-SESSION-DOWNLOAD-002": {
+      "title": "Downloads access unavailable.",
+      "cause": "Quilldrop could not watch the Downloads folder.",
+      "fix": "Use the play button by Downloads to check access. Allow the expected download and retry only if it is missing."
+    },
+    "ERROR-PAIRING-SETUP-001": {
+      "title": "Setup is unavailable. Check the invitation and signing status in Manual.",
+      "cause": "A required package file or signature is unavailable.",
+      "fix": "Check setup in Manual. Use a complete signed package in a fresh folder."
+    },
+    "ERROR-PAIRING-SETUP-002": {
+      "title": "The helper could not load its files. Extract the complete setup into a fresh folder.",
+      "cause": "A required package file or signature is unavailable.",
+      "fix": "Check setup in Manual. Use a complete signed package in a fresh folder."
+    },
+    "ERROR-SESSION-EXISTS-001": {
+      "title": "A session already exists. Check for the original two pairing files before starting over.",
+      "cause": "An earlier session is still present.",
+      "fix": "Check for its paired files before creating a new session."
+    },
+    "ERROR-PAIRING-KEYGEN-001": {
+      "title": "The receiving computer could not create a session key.",
+      "cause": "The receiver could not create keys.",
+      "fix": "Check the Java runtime and private storage before starting over."
+    },
+    "ERROR-WORKSPACE-UNKNOWN-001": {
+      "title": "The chat could not confirm a requirement. Ask which prerequisite failed before retrying.",
+      "cause": "Codex could not verify a prerequisite.",
+      "fix": "Ask which requirement is missing. Retry only after confirming support."
+    },
+    "ERROR-SESSION-RECEIPT-001": {
+      "title": "Signed cleanup receipt rejected.",
+      "cause": "The receipt did not verify against this session and end request.",
+      "fix": "Keep the session open. Download the original signed receipt for this request. Do not assume cleanup."
+    },
+    "ERROR-PAIRING-PROOF-001": {
+      "title": "Verification incomplete.",
+      "cause": "A valid proof could not be established.",
+      "fix": "Review the challenge, current clock and download. Retry verification only with the original chat."
+    },
+    "ERROR-PAIRING-PROOF-002": {
+      "title": "Missing verification file.",
+      "cause": "A valid proof could not be established.",
+      "fix": "Review the challenge, current clock and download. Retry verification only with the original chat."
+    },
+    "ERROR-PAIRING-PROOF-003": {
+      "title": "Invalid verification settings.",
+      "cause": "A valid proof could not be established.",
+      "fix": "Review the challenge, current clock and download. Retry verification only with the original chat."
+    },
+    "ERROR-PAIRING-PROOF-004": {
+      "title": "Proof outside its time window.",
+      "cause": "A valid proof could not be established.",
+      "fix": "Review the challenge, current clock and download. Retry verification only with the original chat."
+    },
+    "ERROR-BROWSER-QUESTION-001": {
+      "title": "Codex needs your attention.",
+      "cause": "Codex is waiting for a decision.",
+      "fix": "Review the question in Chrome and resume once answered."
+    },
+    "ERROR-SESSION-OTHER-001": {
+      "title": "Automatic paused.",
+      "cause": "Quilldrop could not confirm that the next action was safe.",
+      "fix": "Inspect Diagnostics and any pending send before continuing in Manual."
+    },
+    "ERROR-SESSION-DOWNLOAD-003": {
+      "title": "A file cannot be read.",
+      "cause": "The file may be locked or its permissions changed. Other files can still arrive.",
+      "fix": "Allow read access to the expected file. Quilldrop retries automatically within 30 seconds."
+    },
+    "ERROR-SESSION-DOWNLOAD-004": {
+      "title": "A download disappeared or changed.",
+      "cause": "A browser rename, deletion or replacement happened between the scan and the read.",
+      "fix": "Check Chrome downloads and wait for completion. Download the expected reply again only if missing."
+    },
+    "ERROR-SESSION-DOWNLOAD-005": {
+      "title": "A file could not be verified.",
+      "cause": "An incomplete, malformed or unrelated file may have an expected name.",
+      "fix": "Verify the chat and download a fresh copy. Unchanged invalid files are skipped after four tries."
+    },
+    "ERROR-SESSION-DOWNLOAD-006": {
+      "title": "A displayed file remains in Downloads.",
+      "cause": "The file changed or Quilldrop could not move it to Trash.",
+      "fix": "Check the file before removing it yourself. The displayed message does not need to be sent again."
+    },
+    "ERROR-SESSION-DOWNLOAD-007": {
+      "title": "A file is being checked again.",
+      "cause": "The file may be incomplete or temporarily busy.",
+      "fix": "Wait for the next scan. Check Chrome for an interrupted download if the problem continues."
+    },
+    "ERROR-SESSION-DOWNLOAD-008": {
+      "title": "An expected download has not been verified.",
+      "cause": "Chrome may be waiting for approval, the file may be missing, or the name or folder may differ.",
+      "fix": "Check Chrome and compare the name below. Use Retry download only if the file is absent."
+    },
+    "ERROR-STARTUP-KEYCHAIN-001": {
+      "title": "Signing key unavailable.",
+      "cause": "The system denied signing, the key store is locked, or the signing identity or Trust folder could not be verified.",
+      "fix": "Unlock your login Keychain or Linux keyring. Approve Quilldrop in the system prompt and retry. If the signing key is missing, restore the original key and Trust folder. Keep saved pins intact."
+    },
+    "ERROR-PROJECT-KEYCHAIN-001": {
+      "title": "Cannot access the project key.",
+      "cause": "Access may have been declined or the key store may still require its previous password after a password change.",
+      "fix": "Unlock the original login Keychain or Linux keyring with the system tools, allow Quilldrop access and retry. Do not reset the key store."
+    },
+    "ERROR-PROJECT-KEYCHAIN-002": {
+      "title": "The original project key is missing.",
+      "cause": "The selected snapshot has no matching key in the current account. It may have been removed outside Quilldrop.",
+      "fix": "Use the original account or restore its key from a trusted backup. A new key cannot unlock the existing snapshot."
+    },
+    "ERROR-PROJECT-VERIFY-001": {
+      "title": "The saved project could not be verified.",
+      "cause": "The file may be damaged or the stored key may have been changed. Quilldrop cannot distinguish these cases.",
+      "fix": "Restore the matching encrypted file and key together. No project contents were opened or deleted."
+    },
+    "ERROR-PROJECT-DELETE-001": {
+      "title": "Deletion could not be confirmed.",
+      "cause": "Removing the key and removing the file are separate operations. One may have completed.",
+      "fix": "Refresh Projects and check the key store and project folder before retrying. A leftover file cannot be opened without its original key."
+    },
+    "ERROR-PROJECT-FILE-001": {
+      "title": "Project storage unavailable.",
+      "cause": "The file or folder may be missing, full or inaccessible.",
+      "fix": "Check disk space, permissions and the original project folder. Reopen Projects before retrying."
+    },
+    "ERROR-PROJECT-FILE-002": {
+      "title": "The snapshot is too large.",
+      "cause": "A saved transcript can contain up to 16 MiB.",
+      "fix": "Keep the chat open and save a shorter snapshot in a new session when ready."
+    },
+    "ERROR-WORKSPACE-PORT-001": {
+      "title": "Port 3000 is in use in the Cloud workspace.",
+      "cause": "Another service may already own the receiver port. Quilldrop cannot safely replace it.",
+      "fix": "Leave that service running. Retry when it finishes or select another isolated workspace with a private preview."
+    }
+  },
+  "expected": {
+    "TEST-AGENT-PRIVACY-001": "Recipient saw plaintext",
+    "TEST-AGENT-PRIVACY-002": "Earlier details were recalled"
+  }
+}

@@ -1,0 +1,41 @@
+# Copyright (c) 2026 Software Security Consultants, LLC.
+# SPDX-License-Identifier: MIT
+target/
+crates/desktop/gen/
+__pycache__/
+.DS_Store
+node_modules/
+dist/
+*.key
+*.pfx
+*.p12
+*.jks
+*.pem
+!crates/desktop/src/preview/preview.pem
+!crates/preflight/certs/roots.pem
+.env
+.env.*
+*.qdkey
+
+/tests/fixtures/qa/Quilldrop Demo.html
+
+# Local binaries and generated desktop page. See scripts/restore-local-assets.sh
+*.jar
+*.class
+*.der
+*.png
+*.ico
+*.mp4
+*.gif
+*.zip
+*.dmg
+*.app/
+*.exe
+*.dylib
+*.so
+*.dll
+*.log
+*.p8
+*.keystore
+github-recovery-codes*
+/crates/desktop/web/index.html

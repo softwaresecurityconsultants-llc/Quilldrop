@@ -1,0 +1,729 @@
+{
+  "methodology": {
+    "forks_per_variant": 2,
+    "samples_per_workload_per_fork": 5,
+    "startup_samples": 7,
+    "jvm_options": [],
+    "notes": [
+      "Directional microbenchmark, not JMH.",
+      "Same reflection-based harness for every variant; class loading and key generation excluded from warm operation timings.",
+      "Thread allocation from ThreadMXBean; not retained heap.",
+      "One JVM executes at a time, no coverage agent, default JVM settings.",
+      "Single machine; not an end-to-end transfer SLA."
+    ]
+  },
+  "variants": {
+    "original": {
+      "forks": [
+        {
+          "java": "11.0.28",
+          "operations": [
+            {
+              "name": "safe_filename",
+              "repetitions_per_sample": 200000,
+              "samples": 5,
+              "median_ns_per_op": 77.8,
+              "min_ns_per_op": 70.11,
+              "max_ns_per_op": 161.74,
+              "median_bytes_per_op": 160.0,
+              "gc_collections_during_samples": 1
+            },
+            {
+              "name": "parse_json_1KiB",
+              "repetitions_per_sample": 16384,
+              "samples": 5,
+              "median_ns_per_op": 15128.73,
+              "min_ns_per_op": 12469.21,
+              "max_ns_per_op": 17020.27,
+              "median_bytes_per_op": 6640.0,
+              "gc_collections_during_samples": 3
+            },
+            {
+              "name": "serialize_json_1KiB",
+              "repetitions_per_sample": 2048,
+              "samples": 5,
+              "median_ns_per_op": 56717.37,
+              "min_ns_per_op": 33576.93,
+              "max_ns_per_op": 77755.67,
+              "median_bytes_per_op": 10976.0,
+              "gc_collections_during_samples": 1
+            },
+            {
+              "name": "sha256_1KiB",
+              "repetitions_per_sample": 8192,
+              "samples": 5,
+              "median_ns_per_op": 18025.15,
+              "min_ns_per_op": 8787.95,
+              "max_ns_per_op": 34115.94,
+              "median_bytes_per_op": 4456.46,
+              "gc_collections_during_samples": 1
+            },
+            {
+              "name": "gcm_encrypt_64KiB",
+              "repetitions_per_sample": 16,
+              "samples": 5,
+              "median_ns_per_op": 3096380.13,
+              "min_ns_per_op": 2063131.56,
+              "max_ns_per_op": 3519912.19,
+              "median_bytes_per_op": 73832.0,
+              "gc_collections_during_samples": 0
+            },
+            {
+              "name": "seal_unpack_1KiB",
+              "repetitions_per_sample": 16,
+              "samples": 5,
+              "median_ns_per_op": 13316325.88,
+              "min_ns_per_op": 10104041.06,
+              "max_ns_per_op": 21248128.19,
+              "median_bytes_per_op": 279348.5,
+              "gc_collections_during_samples": 0
+            }
+          ]
+        },
+        {
+          "java": "11.0.28",
+          "operations": [
+            {
+              "name": "safe_filename",
+              "repetitions_per_sample": 200000,
+              "samples": 5,
+              "median_ns_per_op": 257.25,
+              "min_ns_per_op": 192.09,
+              "max_ns_per_op": 362.38,
+              "median_bytes_per_op": 136.0,
+              "gc_collections_during_samples": 1
+            },
+            {
+              "name": "parse_json_1KiB",
+              "repetitions_per_sample": 16384,
+              "samples": 5,
+              "median_ns_per_op": 13891.73,
+              "min_ns_per_op": 10612.61,
+              "max_ns_per_op": 21322.49,
+              "median_bytes_per_op": 6640.0,
+              "gc_collections_during_samples": 3
+            },
+            {
+              "name": "serialize_json_1KiB",
+              "repetitions_per_sample": 8192,
+              "samples": 5,
+              "median_ns_per_op": 5738.52,
+              "min_ns_per_op": 4733.38,
+              "max_ns_per_op": 7903.42,
+              "median_bytes_per_op": 10864.0,
+              "gc_collections_during_samples": 2
+            },
+            {
+              "name": "sha256_1KiB",
+              "repetitions_per_sample": 16384,
+              "samples": 5,
+              "median_ns_per_op": 14176.34,
+              "min_ns_per_op": 7858.87,
+              "max_ns_per_op": 18530.24,
+              "median_bytes_per_op": 4441.33,
+              "gc_collections_during_samples": 2
+            },
+            {
+              "name": "gcm_encrypt_64KiB",
+              "repetitions_per_sample": 64,
+              "samples": 5,
+              "median_ns_per_op": 1727948.16,
+              "min_ns_per_op": 1547347.66,
+              "max_ns_per_op": 2035036.05,
+              "median_bytes_per_op": 73832.0,
+              "gc_collections_during_samples": 0
+            },
+            {
+              "name": "seal_unpack_1KiB",
+              "repetitions_per_sample": 16,
+              "samples": 5,
+              "median_ns_per_op": 12331507.75,
+              "min_ns_per_op": 10446330.5,
+              "max_ns_per_op": 17377353.38,
+              "median_bytes_per_op": 279372.5,
+              "gc_collections_during_samples": 0
+            }
+          ]
+        }
+      ],
+      "startup_ms": [
+        441.145376,
+        453.863083,
+        233.236492,
+        431.648846,
+        365.994687,
+        328.73357,
+        288.837841
+      ],
+      "runtime_jar_bytes": 26704,
+      "runtime_class_bytes": 53013,
+      "startup_median_ms": 365.994687,
+      "operations": {
+        "safe_filename": {
+          "median_ns_per_op": 167.525,
+          "median_bytes_per_op": 148.0,
+          "time_ratio_vs_original": 1.0
+        },
+        "parse_json_1KiB": {
+          "median_ns_per_op": 14510.23,
+          "median_bytes_per_op": 6640.0,
+          "time_ratio_vs_original": 1.0
+        },
+        "serialize_json_1KiB": {
+          "median_ns_per_op": 31227.945,
+          "median_bytes_per_op": 10920.0,
+          "time_ratio_vs_original": 1.0
+        },
+        "sha256_1KiB": {
+          "median_ns_per_op": 16100.745,
+          "median_bytes_per_op": 4448.895,
+          "time_ratio_vs_original": 1.0
+        },
+        "gcm_encrypt_64KiB": {
+          "median_ns_per_op": 2412164.145,
+          "median_bytes_per_op": 73832.0,
+          "time_ratio_vs_original": 1.0
+        },
+        "seal_unpack_1KiB": {
+          "median_ns_per_op": 12823916.815000001,
+          "median_bytes_per_op": 279360.5,
+          "time_ratio_vs_original": 1.0
+        }
+      }
+    },
+    "obfuscated": {
+      "forks": [
+        {
+          "java": "11.0.28",
+          "operations": [
+            {
+              "name": "safe_filename",
+              "repetitions_per_sample": 1024,
+              "samples": 5,
+              "median_ns_per_op": 74461.29,
+              "min_ns_per_op": 65235.33,
+              "max_ns_per_op": 366696.52,
+              "median_bytes_per_op": 51152.0,
+              "gc_collections_during_samples": 2
+            },
+            {
+              "name": "parse_json_1KiB",
+              "repetitions_per_sample": 16,
+              "samples": 5,
+              "median_ns_per_op": 21122284.81,
+              "min_ns_per_op": 18120990.69,
+              "max_ns_per_op": 29436400.88,
+              "median_bytes_per_op": 9975792.0,
+              "gc_collections_during_samples": 4
+            },
+            {
+              "name": "serialize_json_1KiB",
+              "repetitions_per_sample": 64,
+              "samples": 5,
+              "median_ns_per_op": 1832592.19,
+              "min_ns_per_op": 1467568.58,
+              "max_ns_per_op": 2724495.44,
+              "median_bytes_per_op": 1978064.0,
+              "gc_collections_during_samples": 3
+            },
+            {
+              "name": "sha256_1KiB",
+              "repetitions_per_sample": 8192,
+              "samples": 5,
+              "median_ns_per_op": 14248.54,
+              "min_ns_per_op": 11875.79,
+              "max_ns_per_op": 24170.85,
+              "median_bytes_per_op": 15846.28,
+              "gc_collections_during_samples": 2
+            },
+            {
+              "name": "gcm_encrypt_64KiB",
+              "repetitions_per_sample": 16,
+              "samples": 5,
+              "median_ns_per_op": 1665651.13,
+              "min_ns_per_op": 1575471.56,
+              "max_ns_per_op": 2032267.81,
+              "median_bytes_per_op": 88808.0,
+              "gc_collections_during_samples": 0
+            },
+            {
+              "name": "seal_unpack_1KiB",
+              "repetitions_per_sample": 16,
+              "samples": 5,
+              "median_ns_per_op": 31732361.38,
+              "min_ns_per_op": 28724223.69,
+              "max_ns_per_op": 34869410.94,
+              "median_bytes_per_op": 13584392.0,
+              "gc_collections_during_samples": 4
+            }
+          ]
+        },
+        {
+          "java": "11.0.28",
+          "operations": [
+            {
+              "name": "safe_filename",
+              "repetitions_per_sample": 2048,
+              "samples": 5,
+              "median_ns_per_op": 55838.54,
+              "min_ns_per_op": 41818.07,
+              "max_ns_per_op": 82103.36,
+              "median_bytes_per_op": 51104.0,
+              "gc_collections_during_samples": 3
+            },
+            {
+              "name": "parse_json_1KiB",
+              "repetitions_per_sample": 16,
+              "samples": 5,
+              "median_ns_per_op": 19282769.5,
+              "min_ns_per_op": 18518837.69,
+              "max_ns_per_op": 31816136.19,
+              "median_bytes_per_op": 9975792.0,
+              "gc_collections_during_samples": 3
+            },
+            {
+              "name": "serialize_json_1KiB",
+              "repetitions_per_sample": 64,
+              "samples": 5,
+              "median_ns_per_op": 2494213.11,
+              "min_ns_per_op": 1614240.88,
+              "max_ns_per_op": 12836672.53,
+              "median_bytes_per_op": 1978064.0,
+              "gc_collections_during_samples": 2
+            },
+            {
+              "name": "sha256_1KiB",
+              "repetitions_per_sample": 2048,
+              "samples": 5,
+              "median_ns_per_op": 21146.51,
+              "min_ns_per_op": 18271.09,
+              "max_ns_per_op": 177908.1,
+              "median_bytes_per_op": 16032.16,
+              "gc_collections_during_samples": 1
+            },
+            {
+              "name": "gcm_encrypt_64KiB",
+              "repetitions_per_sample": 64,
+              "samples": 5,
+              "median_ns_per_op": 1631562.61,
+              "min_ns_per_op": 1556302.39,
+              "max_ns_per_op": 1873133.86,
+              "median_bytes_per_op": 88808.0,
+              "gc_collections_during_samples": 0
+            },
+            {
+              "name": "seal_unpack_1KiB",
+              "repetitions_per_sample": 16,
+              "samples": 5,
+              "median_ns_per_op": 32864203.88,
+              "min_ns_per_op": 30223979.06,
+              "max_ns_per_op": 37242037.69,
+              "median_bytes_per_op": 13583808.5,
+              "gc_collections_during_samples": 2
+            }
+          ]
+        }
+      ],
+      "startup_ms": [
+        688.643683,
+        311.620782,
+        568.155913,
+        466.271657,
+        848.482418,
+        486.297316,
+        636.059065
+      ],
+      "runtime_jar_bytes": 525004,
+      "runtime_class_bytes": 700500,
+      "startup_median_ms": 568.155913,
+      "operations": {
+        "safe_filename": {
+          "median_ns_per_op": 65149.91499999999,
+          "median_bytes_per_op": 51128.0,
+          "time_ratio_vs_original": 388.89667213848674
+        },
+        "parse_json_1KiB": {
+          "median_ns_per_op": 20202527.155,
+          "median_bytes_per_op": 9975792.0,
+          "time_ratio_vs_original": 1392.2954463850679
+        },
+        "serialize_json_1KiB": {
+          "median_ns_per_op": 2163402.65,
+          "median_bytes_per_op": 1978064.0,
+          "time_ratio_vs_original": 69.27777828480228
+        },
+        "sha256_1KiB": {
+          "median_ns_per_op": 17697.525,
+          "median_bytes_per_op": 15939.220000000001,
+          "time_ratio_vs_original": 1.0991742928665724
+        },
+        "gcm_encrypt_64KiB": {
+          "median_ns_per_op": 1648606.87,
+          "median_bytes_per_op": 88808.0,
+          "time_ratio_vs_original": 0.6834555075438284
+        },
+        "seal_unpack_1KiB": {
+          "median_ns_per_op": 32298282.63,
+          "median_bytes_per_op": 13584100.25,
+          "time_ratio_vs_original": 2.518597328409136
+        }
+      }
+    },
+    "protected": {
+      "forks": [
+        {
+          "java": "11.0.28",
+          "operations": [
+            {
+              "name": "safe_filename",
+              "repetitions_per_sample": 256,
+              "samples": 5,
+              "median_ns_per_op": 164913.69,
+              "min_ns_per_op": 135753.45,
+              "max_ns_per_op": 759249.78,
+              "median_bytes_per_op": 149504.0,
+              "gc_collections_during_samples": 1
+            },
+            {
+              "name": "parse_json_1KiB",
+              "repetitions_per_sample": 16,
+              "samples": 5,
+              "median_ns_per_op": 29561962.69,
+              "min_ns_per_op": 24226283.56,
+              "max_ns_per_op": 32986060.06,
+              "median_bytes_per_op": 15991656.0,
+              "gc_collections_during_samples": 8
+            },
+            {
+              "name": "serialize_json_1KiB",
+              "repetitions_per_sample": 64,
+              "samples": 5,
+              "median_ns_per_op": 2153537.98,
+              "min_ns_per_op": 1584032.47,
+              "max_ns_per_op": 6274392.56,
+              "median_bytes_per_op": 2016312.0,
+              "gc_collections_during_samples": 3
+            },
+            {
+              "name": "sha256_1KiB",
+              "repetitions_per_sample": 8192,
+              "samples": 5,
+              "median_ns_per_op": 33368.22,
+              "min_ns_per_op": 13893.28,
+              "max_ns_per_op": 42144.16,
+              "median_bytes_per_op": 16056.0,
+              "gc_collections_during_samples": 4
+            },
+            {
+              "name": "gcm_encrypt_64KiB",
+              "repetitions_per_sample": 16,
+              "samples": 5,
+              "median_ns_per_op": 2780244.25,
+              "min_ns_per_op": 2666142.38,
+              "max_ns_per_op": 4291176.25,
+              "median_bytes_per_op": 99736.0,
+              "gc_collections_during_samples": 0
+            },
+            {
+              "name": "seal_unpack_1KiB",
+              "repetitions_per_sample": 16,
+              "samples": 5,
+              "median_ns_per_op": 45767595.81,
+              "min_ns_per_op": 39785279.5,
+              "max_ns_per_op": 48543111.0,
+              "median_bytes_per_op": 20222746.5,
+              "gc_collections_during_samples": 7
+            }
+          ]
+        },
+        {
+          "java": "11.0.28",
+          "operations": [
+            {
+              "name": "safe_filename",
+              "repetitions_per_sample": 512,
+              "samples": 5,
+              "median_ns_per_op": 241208.59,
+              "min_ns_per_op": 114878.97,
+              "max_ns_per_op": 310656.87,
+              "median_bytes_per_op": 149504.0,
+              "gc_collections_during_samples": 2
+            },
+            {
+              "name": "parse_json_1KiB",
+              "repetitions_per_sample": 16,
+              "samples": 5,
+              "median_ns_per_op": 26128365.44,
+              "min_ns_per_op": 23132952.81,
+              "max_ns_per_op": 44531408.19,
+              "median_bytes_per_op": 15991656.0,
+              "gc_collections_during_samples": 7
+            },
+            {
+              "name": "serialize_json_1KiB",
+              "repetitions_per_sample": 64,
+              "samples": 5,
+              "median_ns_per_op": 2286571.83,
+              "min_ns_per_op": 2087965.59,
+              "max_ns_per_op": 3669922.14,
+              "median_bytes_per_op": 2016312.0,
+              "gc_collections_during_samples": 3
+            },
+            {
+              "name": "sha256_1KiB",
+              "repetitions_per_sample": 4096,
+              "samples": 5,
+              "median_ns_per_op": 36078.07,
+              "min_ns_per_op": 21147.6,
+              "max_ns_per_op": 95420.55,
+              "median_bytes_per_op": 16043.07,
+              "gc_collections_during_samples": 2
+            },
+            {
+              "name": "gcm_encrypt_64KiB",
+              "repetitions_per_sample": 16,
+              "samples": 5,
+              "median_ns_per_op": 3042575.94,
+              "min_ns_per_op": 2766231.69,
+              "max_ns_per_op": 4556688.56,
+              "median_bytes_per_op": 99736.0,
+              "gc_collections_during_samples": 0
+            },
+            {
+              "name": "seal_unpack_1KiB",
+              "repetitions_per_sample": 16,
+              "samples": 5,
+              "median_ns_per_op": 55479499.69,
+              "min_ns_per_op": 47805357.0,
+              "max_ns_per_op": 69009190.5,
+              "median_bytes_per_op": 20222436.5,
+              "gc_collections_during_samples": 7
+            }
+          ]
+        }
+      ],
+      "startup_ms": [
+        567.474735,
+        543.351043,
+        659.023909,
+        424.783951,
+        650.88514,
+        562.01334,
+        767.30685
+      ],
+      "runtime_jar_bytes": 526680,
+      "runtime_class_bytes": 703160,
+      "startup_median_ms": 567.474735,
+      "operations": {
+        "safe_filename": {
+          "median_ns_per_op": 203061.14,
+          "median_bytes_per_op": 149504.0,
+          "time_ratio_vs_original": 1212.1243993433816
+        },
+        "parse_json_1KiB": {
+          "median_ns_per_op": 27845164.065,
+          "median_bytes_per_op": 15991656.0,
+          "time_ratio_vs_original": 1919.0022532378882
+        },
+        "serialize_json_1KiB": {
+          "median_ns_per_op": 2220054.9050000003,
+          "median_bytes_per_op": 2016312.0,
+          "time_ratio_vs_original": 71.09193080108219
+        },
+        "sha256_1KiB": {
+          "median_ns_per_op": 34723.145000000004,
+          "median_bytes_per_op": 16049.535,
+          "time_ratio_vs_original": 2.1566172869640505
+        },
+        "gcm_encrypt_64KiB": {
+          "median_ns_per_op": 2911410.0949999997,
+          "median_bytes_per_op": 99736.0,
+          "time_ratio_vs_original": 1.2069701396709882
+        },
+        "seal_unpack_1KiB": {
+          "median_ns_per_op": 50623547.75,
+          "median_bytes_per_op": 20222591.5,
+          "time_ratio_vs_original": 3.947588594054678
+        }
+      }
+    },
+    "three_levels": {
+      "forks": [
+        {
+          "java": "11.0.28",
+          "operations": [
+            {
+              "name": "safe_filename",
+              "repetitions_per_sample": 256,
+              "samples": 5,
+              "median_ns_per_op": 121428.88,
+              "min_ns_per_op": 100724.8,
+              "max_ns_per_op": 195668.61,
+              "median_bytes_per_op": 103819.59,
+              "gc_collections_during_samples": 1
+            },
+            {
+              "name": "parse_json_1KiB",
+              "repetitions_per_sample": 16,
+              "samples": 5,
+              "median_ns_per_op": 40091112.75,
+              "min_ns_per_op": 30517249.13,
+              "max_ns_per_op": 55168838.81,
+              "median_bytes_per_op": 19696408.0,
+              "gc_collections_during_samples": 8
+            },
+            {
+              "name": "serialize_json_1KiB",
+              "repetitions_per_sample": 16,
+              "samples": 5,
+              "median_ns_per_op": 4079433.31,
+              "min_ns_per_op": 3378091.56,
+              "max_ns_per_op": 6465490.56,
+              "median_bytes_per_op": 3949088.0,
+              "gc_collections_during_samples": 2
+            },
+            {
+              "name": "sha256_1KiB",
+              "repetitions_per_sample": 4096,
+              "samples": 5,
+              "median_ns_per_op": 37599.26,
+              "min_ns_per_op": 33996.61,
+              "max_ns_per_op": 80947.11,
+              "median_bytes_per_op": 25119.77,
+              "gc_collections_during_samples": 3
+            },
+            {
+              "name": "gcm_encrypt_64KiB",
+              "repetitions_per_sample": 16,
+              "samples": 5,
+              "median_ns_per_op": 3175470.94,
+              "min_ns_per_op": 2067944.5,
+              "max_ns_per_op": 4099534.44,
+              "median_bytes_per_op": 99704.0,
+              "gc_collections_during_samples": 0
+            },
+            {
+              "name": "seal_unpack_1KiB",
+              "repetitions_per_sample": 16,
+              "samples": 5,
+              "median_ns_per_op": 60774052.38,
+              "min_ns_per_op": 56693323.0,
+              "max_ns_per_op": 82783329.81,
+              "median_bytes_per_op": 29431527.0,
+              "gc_collections_during_samples": 10
+            }
+          ]
+        },
+        {
+          "java": "11.0.28",
+          "operations": [
+            {
+              "name": "safe_filename",
+              "repetitions_per_sample": 1024,
+              "samples": 5,
+              "median_ns_per_op": 143599.3,
+              "min_ns_per_op": 95678.34,
+              "max_ns_per_op": 197991.22,
+              "median_bytes_per_op": 103936.0,
+              "gc_collections_during_samples": 3
+            },
+            {
+              "name": "parse_json_1KiB",
+              "repetitions_per_sample": 16,
+              "samples": 5,
+              "median_ns_per_op": 30084324.69,
+              "min_ns_per_op": 27726845.06,
+              "max_ns_per_op": 33526434.44,
+              "median_bytes_per_op": 19783488.0,
+              "gc_collections_during_samples": 7
+            },
+            {
+              "name": "serialize_json_1KiB",
+              "repetitions_per_sample": 16,
+              "samples": 5,
+              "median_ns_per_op": 4990795.0,
+              "min_ns_per_op": 4400328.69,
+              "max_ns_per_op": 7043459.44,
+              "median_bytes_per_op": 3949612.5,
+              "gc_collections_during_samples": 1
+            },
+            {
+              "name": "sha256_1KiB",
+              "repetitions_per_sample": 4096,
+              "samples": 5,
+              "median_ns_per_op": 27065.94,
+              "min_ns_per_op": 15450.25,
+              "max_ns_per_op": 36603.31,
+              "median_bytes_per_op": 25045.62,
+              "gc_collections_during_samples": 2
+            },
+            {
+              "name": "gcm_encrypt_64KiB",
+              "repetitions_per_sample": 128,
+              "samples": 5,
+              "median_ns_per_op": 1546925.85,
+              "min_ns_per_op": 1372139.97,
+              "max_ns_per_op": 1668910.64,
+              "median_bytes_per_op": 99674.56,
+              "gc_collections_during_samples": 0
+            },
+            {
+              "name": "seal_unpack_1KiB",
+              "repetitions_per_sample": 16,
+              "samples": 5,
+              "median_ns_per_op": 58216977.63,
+              "min_ns_per_op": 51558726.63,
+              "max_ns_per_op": 65493689.63,
+              "median_bytes_per_op": 29432919.5,
+              "gc_collections_during_samples": 9
+            }
+          ]
+        }
+      ],
+      "startup_ms": [
+        683.348071,
+        409.159555,
+        420.695458,
+        469.109212,
+        1072.642566,
+        509.084834,
+        723.955521
+      ],
+      "runtime_jar_bytes": 527240,
+      "runtime_class_bytes": 704379,
+      "startup_median_ms": 509.084834,
+      "operations": {
+        "safe_filename": {
+          "median_ns_per_op": 132514.09,
+          "median_bytes_per_op": 103877.795,
+          "time_ratio_vs_original": 791.0108342038501
+        },
+        "parse_json_1KiB": {
+          "median_ns_per_op": 35087718.72,
+          "median_bytes_per_op": 19739948.0,
+          "time_ratio_vs_original": 2418.1366332580533
+        },
+        "serialize_json_1KiB": {
+          "median_ns_per_op": 4535114.155,
+          "median_bytes_per_op": 3949350.25,
+          "time_ratio_vs_original": 145.22614776604738
+        },
+        "sha256_1KiB": {
+          "median_ns_per_op": 32332.6,
+          "median_bytes_per_op": 25082.695,
+          "time_ratio_vs_original": 2.0081431014527586
+        },
+        "gcm_encrypt_64KiB": {
+          "median_ns_per_op": 2361198.395,
+          "median_bytes_per_op": 99689.28,
+          "time_ratio_vs_original": 0.9788713591047926
+        },
+        "seal_unpack_1KiB": {
+          "median_ns_per_op": 59495515.005,
+          "median_bytes_per_op": 29432223.25,
+          "time_ratio_vs_original": 4.639418351139702
+        }
+      }
+    }
+  }
+}

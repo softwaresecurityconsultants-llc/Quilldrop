@@ -1,0 +1,5 @@
+# Copyright (c) 2026 Software Security Consultants, LLC.
+# SPDX-License-Identifier: MIT
+[workspace]
+resolver = "2"
+members = ["crates/desktop", "crates/preflight", "crates/publisher"]

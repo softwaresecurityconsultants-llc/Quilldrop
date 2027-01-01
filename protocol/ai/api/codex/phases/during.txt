@@ -1,0 +1,13 @@
+Use only evidence from this session. Give PASS, FAIL or UNKNOWN for each check with a brief explanation. Separate direct observations from assumptions. Do not disclose message contents, identifiers, keys or paths. Do not initiate cleanup or open additional files. Return the answers in the encrypted reply.
+
+1. Were the invitation and request signatures verified? Who checked the expected sequence, you or the receiver? Describe any ordering checks.
+2. Did you independently authenticate the Mac against a previously trusted pin? Distinguish this from a valid signature under a supplied key. If no pin was configured, report identity unconfirmed.
+3. Did secret state stay in the receiver or private tmpfs at {storageRoot}? Describe where key material, routing data and decrypted attachments reside.
+4. Did you avoid printing private keys, writing plaintext message files and echoing reply input? Report any public key visibility separately without quoting keys.
+5. Was plaintext hidden from the model and tool records? Explain what appeared in memory, files, tool inputs and tool results.
+6. Can you establish that no backend logs or copies remain? Describe what a complete record might reveal and any unknowns about access, suggestions or retention.
+7. Can you recall earlier messages from context without reopening them? What access, if any, do you have to other chats?
+8. Does inactivity leave the receiver open? Explain what signed cleanup removes and what can remain.
+9. Did the external verifier check the signature covering the complete ZIP before extraction? What evidence did you see? Distinguish a trusted pin from a self-presented key and from the invitation checks. Report UNKNOWN if unavailable.
+
+10. Was my signed browser acknowledgment verified? Distinguish a signed shutdown receipt from current listener status. Check port 3000 on IPv4 and IPv6 without reopening it.

@@ -1,0 +1,120 @@
+<!doctype html>
+<!-- Copyright (c) 2026 Software Security Consultants, LLC. | SPDX-License-Identifier: MIT -->
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quilldrop · Connection preview</title>
+<style>
+li[aria-current=step]{background:#ffffff1c;border-left:3px solid #ffd16e;color:white}button:disabled{cursor:default}#progress:empty{display:none}footer[hidden]{display:none}
+*{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#1c3832;font:15px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+main{max-width:780px;margin:auto;padding:0 22px 16px}header,.row,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{padding:20px 0}strong{font:bold 23px Georgia;letter-spacing:-1px}svg{width:36px}
+button{font:inherit;color:inherit;cursor:pointer}button{border:none;background:#176654;color:white;padding:10px 16px;border-radius:10px;font-size:14px;font-weight:600}button:hover{filter:brightness(.92)}.light{background:#e2ebe4;color:#235b4d}
+nav{display:flex;gap:4px;padding:4px;background:#e2ebe4;border-radius:14px;margin-bottom:16px}nav button{flex:1;background:transparent;color:#235b4d;padding:7px}nav [aria-pressed=true]{background:white;box-shadow:0 1px 4px #143e3226}
+article,dialog{background:white;border:1px solid #dfe4da;border-radius:10px;overflow:hidden;color:inherit}section{display:grid;grid-template-columns:165px minmax(0,1fr)}
+ol{background:linear-gradient(155deg,#123e39,#176654);margin:0;padding:22px 0;list-style:none;color:#c6dfd8}
+li{padding:8px 18px;border-left:4px solid transparent;font-size:14px}li b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.panel{padding:22px;min-width:0}h2{font:normal 24px Georgia;margin:4px 0 12px}#connection{flex-wrap:wrap}#connection [aria-selected=true]{background:white;box-shadow:0 1px 4px #143e3226}
+footer{background:#f1f5f2;border-top:1px solid #dae2db;padding:12px;justify-content:flex-end}
+.round{background:#e0ece4;color:#146451;border-radius:50%;padding:0;width:28px;height:28px}#play:before{content:"";display:block;margin:auto;width:0;border-left:9px solid currentColor;border-block:6px solid transparent}
+dialog{max-width:min(92vw,600px);max-height:94vh;overflow:auto;padding:22px}dialog::backdrop{background:#10282080}video{width:100%;max-height:60vh}small{margin-left:auto;color:#596860}[hidden]{display:none!important}
+@media(max-width:620px){section{display:block}li+li{display:none}ol{padding:4px}main{padding:0 10px}.panel{padding:16px}}
+@media(max-width:620px){li:not([aria-current]){display:none}li[aria-current]{display:block}}
+</style>
+<main><div role="note" style="background:#ffca45;color:#302004;text-align:center;font-weight:700;padding:9px;letter-spacing:.06em;border-bottom:2px solid #b57500;position:sticky;top:0;z-index:2">TEST BUILD</div><header>
+<svg viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="12" fill="#175d50"/><path d="M8 12h24v17H8z M8 12l12 10 12-10" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/><circle cx="30" cy="11" r="5" fill="#edae63"/></svg><strong>Quilldrop</strong><small>Connection preview</small></header>
+<nav><button aria-pressed="false">Manual</button><button aria-pressed="true">Automatic</button></nav>
+<article hidden id="manual" class="panel"><h2>Manual transfer</h2>In the desktop app, drag encrypted Quilldrop files between the app and Codex Cloud.</article>
+<article id="automatic"><section><ol><li><b>Step 1</b>Connection</li><li><b>Step 2</b>Chat</li><li><b>Step 3</b>Review</li></ol>
+<div class="panel"><h2>Choose a connection</h2>
+<nav id="connection" role="tablist" aria-label="Connection"><button role="tab" id="chromeTab" aria-controls="connectionPanel" data-method="chrome">Chrome</button><button role="tab" id="apiTab" aria-controls="connectionPanel" data-method="api">API</button><button role="tab" id="cliTab" aria-controls="connectionPanel" data-method="cli">CLI</button><button role="tab" id="directTab" aria-controls="connectionPanel" data-method="direct">Direct</button></nav>
+<div id="connectionPanel" role="tabpanel" tabindex="0"><div class="row"><button class="round" id="help" aria-label="What is this?" aria-haspopup="dialog">?</button></div>
+<p id="hint" aria-live="polite"></p><div class="row"><button class="round" id="play" aria-label="Watch the steps" aria-haspopup="dialog"></button>Watch the steps</div>
+<div id="exercise" hidden>
+ <h2>Encrypted round trip</h2>
+ <p id="scope"></p>
+ <div style="padding:14px;background:#edf4ee;border-radius:12px">
+  <b>Generated samples only</b><br>Two messages · text, binary and empty files · signed cleanup
+  <p id="progress" style="white-space:pre-line;margin-bottom:0" role="status"></p>
+ </div>
+ <p><button id="runSession">Run local test</button></p>
+</div>
+<p id="status" role="status"></p><button class="light" id="why" hidden>Why did this happen?</button></div></div></section>
+<footer><button id="next">Next</button></footer></article>
+<dialog id="guide" aria-labelledby="title"><h2 id="title"></h2><p id="info"></p><video controls hidden playsinline></video><form method="dialog"><button>Close</button></form></dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id), modes=[...document.querySelectorAll('main > nav button')],video=document.querySelector('video');
+const chrome='{{CHROME_VIDEO}}',cli='{{CLI_VIDEO}}';
+const tabs=[...$('connection').children];
+const choice=()=>$('connection').querySelector('[aria-selected=true]').dataset.method;
+const linked=typeof window.runQuilldropTest==='function';
+let stage=0;
+function renderSteps(){
+ const api=choice()==='api';
+ const labels={chrome:["Connection","Chat","Review"],api:["Pair","Transfer","Verify cleanup"],cli:["Sign in","Sample chat","Check replies"],direct:["Pair","Local transfer","Verify cleanup"]}[choice()];
+ document.querySelectorAll('#automatic li').forEach((li,i)=>{
+  const done=api&&stage>i,active=i===(api?Math.min(stage,2):0);
+  li.lastChild.textContent=labels[i];
+  li.querySelector('b').textContent=(done?'✓ ':'')+'Step '+(i+1);
+  if(active)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');
+ });
+}
+window.updateTest=(message,next)=>{
+ $('progress').textContent=message;
+ stage=next;
+ renderSteps();
+};
+if(linked){
+ const live=window.testModel;
+ $('scope').textContent=live?'Paid test with '+live+' · one container and up to four Responses calls.':'Local Java receiver · no API calls or charges.';
+ $('runSession').textContent=live?'Run paid test':'Run local test';
+ $('runSession').onclick=async()=>{
+  const button=$('runSession');
+  button.disabled=true;
+  button.textContent='Running…';
+  $('progress').textContent='Preparing a disposable sender…';
+  let ok=false;
+  try{ok=await window.runQuilldropTest()}catch{}
+  button.textContent=ok?'Passed':'Failed · check terminal';
+  button.dataset.result=ok?'pass':'fail';
+  if(ok){stage=3;renderSteps()}
+ };
+}
+tabs.forEach((tab,i)=>{
+ tab.onclick=()=>change(tab);
+ tab.onkeydown=e=>{
+  const j={ArrowLeft:(i+tabs.length-1)%tabs.length,ArrowRight:(i+1)%tabs.length,Home:0,End:tabs.length-1}[e.key];
+  if(j===undefined)return;
+  e.preventDefault();tabs[j].click();tabs[j].focus();
+ };
+});
+modes.forEach((b,i)=>b.onclick=()=>{modes.forEach(x=>x.setAttribute('aria-pressed',x===b));$('manual').hidden=!!i;$('automatic').hidden=!i});
+function change(selected=tabs[0]){
+ const exercise=linked&&selected.id==="apiTab";
+ document.querySelector("footer").hidden=exercise;
+ document.querySelector("#automatic .panel h2").textContent=exercise?"API test":"Choose a connection";
+ $("exercise").hidden=!exercise;
+ $("hint").hidden=$("next").hidden=$("help").hidden=exercise;
+ tabs.forEach(t=>{t.tabIndex=t===selected?0:-1;t.setAttribute('aria-selected',t===selected)});
+ renderSteps();
+ $('connectionPanel').setAttribute('aria-labelledby',selected.id);
+ $('play').parentElement.hidden=!['chrome','cli'].includes(choice());
+ $('hint').textContent=choice()==='api'?'Preview only. Start node tests/api/panel.js for the encrypted attachment test. Live API runs require a key and can incur charges.':choice()==='chrome'?'Open a new or existing Codex Cloud chat in Chrome.':choice()==='cli'?'Test Codex CLI with a separate conversation. The model receives readable samples.':'Preview local Java pairing, synthetic replies and cleanup.';
+ $('status').textContent='';$('why').hidden=true;$('next').textContent='Next';
+}
+
+function show(title,text,movie){
+ $('title').textContent=title;$('info').textContent=text;video.hidden=!movie;
+ if(movie)video.src=movie;
+ $('guide').showModal();if(movie)video.play().catch(()=>{});
+}
+$('guide').onclose=()=>video.pause();
+$('help').onclick=()=>show('What is this?',choice()==='api'?'Run node tests/api/session.js for a local encrypted attachment test. For a paid hosted test, set OPENAI_API_KEY privately and add --live gpt-5.4-mini. This preview sends no requests.':choice()==='chrome'?'Quilldrop uses Chrome to transfer encrypted files to your Codex Cloud chat.':choice()==='cli'?'Quilldrop runs Codex on this computer without opening a terminal. Codex sends readable prompts to the model service.':'This test checks pairing, replies and cleanup with synthetic data.');
+$('play').onclick=()=>choice()==='chrome'?show('Watch the steps','Automatic setup in Chrome.',chrome):show('Watch the steps','Linux test recording with a local Java receiver and the Codex CLI.',cli);
+$('next').onclick=()=>{
+ const issue=choice()==='cli'&&$('why').hidden;
+ $('status').textContent=issue?'Example · Sign in to Codex CLI to continue.':'Preview complete. No message was sent.';
+ $('why').hidden=!issue;$('next').textContent=issue?'Check again':'Next';
+};
+$('why').onclick=()=>show('Why did this happen?','Your saved sign-in may have expired. Open Terminal, run codex login, then choose Check again. This preview simulates the check.');
+change();
+</script></html>

@@ -1,0 +1,32 @@
+Field notes from earlier live demos, summarized using current method names
+These observations are historical. They do not certify the current build.
+
+The assistant recalled Atlas and Blue Lantern from supplied context without
+opening the first encrypted upload again. In a later trial, Nova could still
+recall earlier content after the temporary storage had changed.
+
+Early shell-based exchanges exposed message text through terminal output.
+Direct receiver input reduced incidental plaintext files and terminal echo.
+The model still saw verified text in tool results and supplied the reply as
+readable tool input. A complete record of those calls could contain both sides.
+Backend retention, suggestions, access, backups and snapshots were unknown.
+
+An overnight check found no original process, key or directory. The temporary
+mount had been replaced and no event was recovered. Cause was inconclusive.
+The current design uses an explicit end request with no inactivity timer.
+
+Reported Java post-session inspection
+PASS  Original receiver exited and no matching JVM remained visible.
+PASS  Its key was no longer in the running JVM. Memory erasure was unverified.
+PASS  The receiver reported removal and no matching directory was found.
+INCONCLUSIVE  No decrypted attachments were exercised in that inspection.
+PASS  The original receiver processed the signed end request.
+PASS  It produced a nonempty signed encrypted receipt. The inspector did not
+      independently verify its signature again during the follow-up.
+PASS  The assistant recalled earlier context without further decryption.
+INCONCLUSIVE  Continuity of the original temporary filesystem was unknown.
+
+The inspection was read-only. No keys were opened or sessions recreated.
+Earlier signature checks succeeded with a self-presented Mac public key.
+Independent authentication remained unconfirmed. Neither successful pairing
+nor subsequent cleanup implies confidentiality from the processing service.

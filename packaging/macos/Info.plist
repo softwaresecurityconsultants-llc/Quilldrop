@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright (c) 2026 Software Security Consultants, LLC. | SPDX-License-Identifier: MIT -->
+
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleExecutable</key><string>Quilldrop</string>
+<key>CFBundleIdentifier</key><string>com.softwaresecurityconsultants.quilldrop</string>
+<key>CFBundleName</key><string>Quilldrop</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>0.5.70</string>
+<key>CFBundleVersion</key><string>0.5.70</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSDownloadsFolderUsageDescription</key><string>Look for signed Quilldrop pairing files and encrypted replies in Downloads.</string>
+</dict></plist>

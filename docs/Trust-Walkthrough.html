@@ -1,0 +1,51 @@
+<!doctype html>
+<!-- Copyright (c) 2026 Software Security Consultants, LLC. | SPDX-License-Identifier: MIT -->
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quilldrop · Who owns the receiver key?</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f5ee;color:#193933;margin:0;font:16px/1.5 system-ui,sans-serif}main{max-width:990px;margin:auto;padding:3vw}header{color:#126553;font-weight:700;letter-spacing:.12em;font-size:13px}h1{font:normal clamp(32px,5vw,50px)/1.1 Georgia;margin:16px 0}p{max-width:83ch}nav{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 14px}button{border:1px solid #adc2b9;background:white;padding:9px 15px;font:inherit;color:inherit;cursor:pointer;border-radius:20px}button[aria-pressed=true]{color:white;background:#125e50;border-color:#125e50}article{background:white;border-radius:18px;overflow:hidden;border:1px solid #d5dfd8}section{overflow:auto}svg{display:block;width:100%;min-width:720px;font:500 15px system-ui;fill:#183833}path{stroke:currentColor;stroke-width:2;fill:none;marker-end:url(#head)}line{stroke:#c9dad1;stroke-dasharray:5 4}#result{padding:18px 24px;background:#deefe8}#result.alert{background:#ffe9da;color:#7e3116}small{display:block;margin-top:16px}b{font-weight:680}summary{cursor:pointer;font-weight:bold}details{padding:18px 0}li{margin:8px 0}
+</style>
+<main><header>QUILLDROP &nbsp; / &nbsp; TRUST LAB</header>
+<h1>Who owns the receiver key?</h1>
+<p>Imagine someone can replace every file in the chat. Try swapping the receiver’s public key <b>R</b> for their own key <b>X</b>. The outcome depends on what your Mac already trusts.</p>
+<nav aria-label="Scenarios"><button aria-pressed="true">Genuine pairing</button><button>Key swapped</button><button>No independent trust</button><button>Relay only</button></nav>
+<article><section><svg viewBox="0 0 900 443" role="img" aria-label="Pairing exchange, explained in detail below">
+<defs><marker id="head" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><polygon points="0,0 6,3 0,6" fill="#32564e"/></marker></defs>
+<g text-anchor="middle"><g font-weight="700"><text x="95" y="38">Your Mac</text><text x="327" y="38">Chat channel</text><text x="565" y="38">Receiver job</text><text x="805" y="38">GitHub issuer</text></g>
+<g><line x1="95" y1="52" x2="95" y2="421"/><line x1="327" y1="52" x2="327" y2="421"/><line x1="565" y1="52" x2="565" y2="421"/><line x1="805" y1="52" x2="805" y2="421"/></g>
+<path d="M95 104 H565"/><text x="330" y="90">1 · Invitation with session ID, method and Mac public keys</text>
+<g id="service"><path d="M565 163 H805"/><text x="685" y="150">2 · Pairing digest</text>
+<path d="M805 216 H565"/><text x="685" y="202">3 · Signed token</text>
+<rect x="30" y="131" width="360" height="86" rx="12" fill="#f1f5f0"/><text x="210" y="156" font-weight="bold">The digest binds</text><text x="210" y="179">session ID + method + Mac fingerprint</text><text x="210" y="200">+ receiver fingerprint R</text></g>
+<g id="return"><path d="M565 277 H327"/><text x="446" y="263">4 · R + proof + token</text></g>
+<path id="back" d="M327 327 H95"/><text id="what" x="211" y="313">5 · R + proof + token</text>
+<g id="keys"><path d="M805 391 H95"/><text x="450" y="377">6 · Public signing keys via independently trusted HTTPS</text></g>
+<text id="note" x="595" y="324" fill="#9d3916"></text></g></svg></section>
+<div id="result" aria-live="polite"></div></article>
+<details open><summary>How the Mac decides</summary><ol>
+<li>Before pairing, the host application fixes the issuer, repository ID, workflow and reviewed commit independently of the chat. It keeps its original session ID and key fingerprint.</li>
+<li>The approved workflow starts its own receiver, which generates fresh keys. The workflow calculates the pairing digest from those keys and the invitation. It must never sign a key supplied by a stranger.</li>
+<li>GitHub signs a short-lived token containing workflow claims and the digest as its audience. GitHub relies on the workflow to calculate that digest correctly.</li>
+<li>The receiver returns its public keys, a signed encrypted proof and a fingerprint file. The lab adds the token to the pairing JSON.</li>
+<li>The Mac verifies the proof and any required receiver pin. It computes a fresh digest using its own session details and the candidate keys.</li>
+<li>It verifies the issuer signature, workflow identity, expiry and digest match. A matching fingerprint file completes the pair. Only then can the Mac prepare a message.</li></ol></details>
+<small>Design illustration · The prototype uses a headless client. The default desktop uses the third scenario’s trust model unless an independent receiver pin is installed. GitHub does not certify ChatGPT. A browser CA or a passkey cannot bind this session to a chat. Anyone controlling the approved workflow, its credential, the client or its trust settings can invalidate these assumptions.</small></main>
+<script>
+const $=id=>document.getElementById(id);
+const scenarios=[
+ ['R + proof + token','','Accept R.','The trusted issuer signed the expected workflow claims and the exact pairing digest. Both endpoints can still see plaintext.'],
+ ['X + new proof + token','Token still covers R','Stop before sending.','Even if the intermediary proves possession of X and replaces the fingerprint file, your Mac computes a different digest. A token from another workflow also fails.'],
+ ['X + new proof','No issuer or pin required','Substitution can succeed.','Without an independent anchor, an intermediary can generate its own valid proof and matching fingerprint file. A signed Mac invitation alone cannot authenticate the receiver.'],
+ ['R + proof + token','Files forwarded unchanged','Accept R.','A relay can observe timing and size, delay or drop files. Forwarding the genuine evidence gives it no receiver private key.']
+];
+function select(i){
+ document.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+ for(const name of ['service','return','keys'])$(name).style.display=i===2?'none':'';
+ const [file,note,title,body]=scenarios[i];
+ $('what').textContent='5 · '+file;$('note').textContent=note;
+ $('back').style.color=i===1||i===2?'#b33b1e':'#125e50';
+ $('result').className=i===1||i===2?'alert':'';
+ $('result').innerHTML='<b>'+title+'</b> '+body;
+}
+document.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>select(i));select(0);
+</script></html>

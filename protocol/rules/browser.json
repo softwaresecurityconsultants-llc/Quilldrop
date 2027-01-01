@@ -1,0 +1,59 @@
+{
+  "schema": "v1",
+  "revision": 5,
+  "selectors": {
+    "account": "[data-testid=accounts-profile-button], [data-testid=profile-button], button[aria-label='Account menu'], button[aria-label='Profile'], button[aria-label='Open profile menu'], [data-testid=user-menu-button], [data-testid=account-menu-button], [data-testid=accounts-profile-button-desktop]",
+    "codex": "[data-testid=codex-composer], [data-testid=codex-workspace], [data-testid=codex-header], html[data-codex-window-type=browser] [data-composer-body]",
+    "editor": "#prompt-textarea, div.ProseMirror[role=textbox][contenteditable=true], textarea[placeholder], .ProseMirror[contenteditable=true], [contenteditable=true][role=textbox]",
+    "file": "input[type=file]",
+    "send": "button[data-testid=send-button], button[aria-label='Send message'], button[aria-label=Send], button[aria-label='Submit prompt']",
+    "login": "[data-testid=login-button], [data-testid=signup-button], a[href*='/auth/login']",
+    "loginControls": "a, button",
+    "busy": "[data-testid=stop-button], button[aria-label='Stop generating'], button[aria-label='Stop'], button[aria-label='Stop response'], [data-message-author-role=assistant][aria-busy=true]",
+    "upload": "progress, [role=progressbar], [aria-busy=true]",
+    "attachment": "[data-testid=attachment], [data-testid*='remove-file'], button[aria-label*='Remove file'], button[aria-label*='Remove attachment']",
+    "error": "[role=alert], [data-testid=upload-error]",
+    "composer": "form, [data-testid=composer], #box, [data-composer-surface-variant]",
+    "user": "[data-message-author-role=user], [data-testid=user-message], .user, [data-markdown-text-tone=user-message], [data-markdown-text-style=user-message]",
+    "assistant": "[data-message-author-role=assistant], [data-testid=assistant-message], .assistant, [data-markdown-text-style=assistant-message]",
+    "link": "a[href]",
+    "history": "aside a[href], nav a[href], [role=navigation] a[href], a[href^=\"/local/\"]",
+    "attention": "[data-testid=approval-request], [data-testid=user-input-request], [data-testid=confirmation-dialog], [role=alertdialog], [data-testid=ask-user-question], [data-testid=approval-card] button",
+    "fileLink": "button, [role=button], [role=link], [data-file-path], [data-testid=file-link]",
+    "fileMenu": "button[aria-label=\"More controls\"], button[aria-haspopup=menu], button[data-state=closed], button[aria-label=\"Open options\"]",
+    "saveItem": "[role=menuitem], [role=menu] button",
+    "fileTitle": "[data-testid=file-name], [data-testid=file-viewer] header, [title], [data-file-path], header, span, h2"
+  },
+  "loginLabels": [
+    "log in",
+    "sign in",
+    "sign up",
+    "log in with chatgpt"
+  ],
+  "sendLabels": [
+    "send",
+    "send message",
+    "submit prompt",
+    "send prompt",
+    "submit"
+  ],
+  "receiptLabels": [
+    "download encrypted receipt",
+    "encrypted receipt",
+    "cleanup receipt",
+    "signed receipt"
+  ],
+  "replyLabels": [
+    "download encrypted reply",
+    "encrypted reply",
+    "encrypted response"
+  ],
+  "moreLabels": ["more controls"],
+  "openLabels": [
+    "open",
+    "open options"
+  ],
+  "saveLabels": [
+    "save as"
+  ]
+}

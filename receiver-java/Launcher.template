@@ -1,0 +1,161 @@
+// Copyright (c) 2026 Software Security Consultants, LLC.
+// SPDX-License-Identifier: MIT
+public class Receiver {
+    private static volatile Class<?> loaded;
+    public static synchronized Class<?> implementation() throws Exception {
+        if (loaded == null) loaded = new PayloadLoader().loadClass("Receiver");
+        return loaded;
+    }
+    public static void main(String[] args) throws Throwable {
+        try {
+            var m = implementation().getDeclaredMethod("main", String[].class);
+            m.setAccessible(true);
+            m.invoke(null, (Object) args);
+        } catch (Throwable t) {
+            if (t.getClass().getName().equals("java.lang.reflect.InvocationTargetException")) throw t.getCause();
+            throw t;
+        }
+    }
+    private static final class PayloadLoader extends ClassLoader {
+        private final String[] names = @@NAMES@@;
+        private final String[] encoded = @@DATA@@;
+        private final String[] checksums = @@HASHES@@;
+        PayloadLoader() { super(Receiver.class.getClassLoader()); }
+        @Override protected synchronized Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
+            for (int i = 0; i < names.length; i++) if (names[i].equals(name)) {
+                Class<?> c = findLoadedClass(name);
+                if (c == null) {
+                    try {
+                        var decoder = Class.forName("java.util.Base64").getMethod("getDecoder").invoke(null);
+                        byte[] bytes = (byte[]) Class.forName("java.util.Base64$Decoder").getMethod("decode", String.class).invoke(decoder, encoded[i]);
+                        for (int j=0;j<bytes.length;j++) bytes[j]^=(byte)167;
+                        var input = Class.forName("java.io.ByteArrayInputStream").getConstructor(byte[].class).newInstance((Object)bytes);
+                        var inflater = Class.forName("java.util.zip.InflaterInputStream").getConstructor(Class.forName("java.io.InputStream")).newInstance(input);
+                        bytes = (byte[])Class.forName("java.io.InputStream").getMethod("readAllBytes").invoke(inflater);
+                        Class.forName("java.io.InputStream").getMethod("close").invoke(inflater);
+                        if (@@TAMPER@@) Dynamic.integrity(bytes, checksums[i]);
+                        c = defineClass(name, bytes, 0, bytes.length);
+                    } catch (Throwable t) { throw new ClassNotFoundException(name, t); }
+                }
+                if (resolve) resolveClass(c);
+                return c;
+            }
+            return super.loadClass(name, resolve);
+        }
+    }
+    public static final class Dynamic {
+        public static String s(int[] data) {
+            char[] out = new char[data.length / 2];
+            for (int i = 0; i < out.length; i++) out[i] = (char) (data[2*i] >>> data[2*i+1]);
+            return new String(out);
+        }
+        public static Class<?> type(String name, Class<?> caller) throws Exception {
+            if (name.equals("V")) return Void.TYPE;
+            if (name.equals("Z")) return Boolean.TYPE;
+            if (name.equals("B")) return Byte.TYPE;
+            if (name.equals("C")) return Character.TYPE;
+            if (name.equals("S")) return Short.TYPE;
+            if (name.equals("I")) return Integer.TYPE;
+            if (name.equals("J")) return Long.TYPE;
+            if (name.equals("F")) return Float.TYPE;
+            if (name.equals("D")) return Double.TYPE;
+            return Class.forName(name.replace('/', '.'), false, caller.getClassLoader());
+        }
+        private static Class<?>[] parameters(String descriptor, Class<?> caller) throws Exception {
+            int count = 0;
+            for (int i = 1; descriptor.charAt(i) != ')'; count++) {
+                while (descriptor.charAt(i) == '[') i++;
+                if (descriptor.charAt(i++) == 'L') { while (descriptor.charAt(i++) != ';') {} }
+            }
+            Class<?>[] out = new Class<?>[count];
+            int pos = 1;
+            for (int i = 0; i < count; i++) {
+                int start = pos;
+                while (descriptor.charAt(pos) == '[') pos++;
+                if (descriptor.charAt(pos++) == 'L') { while (descriptor.charAt(pos++) != ';') {} }
+                String name = descriptor.substring(start, pos);
+                if (name.charAt(0) == 'L') name = name.substring(1, name.length()-1);
+                out[i] = type(name, caller);
+            }
+            return out;
+        }
+        @@SUPPRESS@@
+        private static <T extends Throwable> Object fail(Throwable t) throws T { throw (T)t; }
+        public static Object call(Class<?> caller, String owner, String name, String desc, Object target, Object[] args, int kind) {
+            @@DISPATCH@@
+        }
+        private static Object hop(String bridge, String method, Class<?> caller, String owner, String name, String desc, Object target, Object[] args, int kind) {
+            try {
+                var c = Class.forName(bridge, false, Dynamic.class.getClassLoader());
+                var m = c.getDeclaredMethod(method, Class.class, String.class, String.class, String.class, Object.class, Object[].class, int.class);
+                return m.invoke(null, caller, owner, name, desc, target, args, kind);
+            } catch (Throwable t) {
+                if (t.getClass().getName().equals("java.lang.reflect.InvocationTargetException")) t=t.getCause();
+                return Dynamic.<RuntimeException>fail(t);
+            }
+        }
+        public static Object baseCall(Class<?> caller, String owner, String name, String desc, Object target, Object[] args, int kind) {
+            try {
+                Class<?> c = type(owner, caller);
+                if (kind == 2 || kind == 3) {
+                    var f = c.getField(name);
+                    if (kind == 2) return f.get(target);
+                    f.set(target, args[0]); return null;
+                }
+                Class<?>[] p = parameters(desc, caller);
+                if (kind == 1) {
+                    var ctor = c.getDeclaredConstructor(p);
+                    ctor.trySetAccessible();
+                    return ctor.newInstance(args);
+                }
+                try {
+                    var m = c.getMethod(name, p);
+                    m.trySetAccessible();
+                    return m.invoke(target, args);
+                } catch (NoSuchMethodException absent) {
+                    var m = c.getDeclaredMethod(name, p);
+                    m.setAccessible(true);
+                    return m.invoke(target, args);
+                }
+            } catch (Throwable t) {
+                // InvocationTargetException is deliberately unwrapped: Receiver catches concrete exceptions.
+                if (t.getClass().getName().equals("java.lang.reflect.InvocationTargetException")) t = t.getCause();
+                return Dynamic.<RuntimeException>fail(t);
+            }
+        }
+        public static Object concat(String recipe, Object[] constants, Object[] values) {
+            String result = "";
+            int a = 0, b = 0;
+            for (int i = 0; i < recipe.length(); i++) {
+                char c = recipe.charAt(i);
+                result += c == 1 ? String.valueOf(values[a++]) : c == 2 ? String.valueOf(constants[b++]) : String.valueOf(c);
+            }
+            return result;
+        }
+        private static RuntimeException protectionFailure(String message, Throwable cause) {
+            return (RuntimeException) call(Dynamic.class, "java/lang/SecurityException", "<init>", "(Ljava/lang/String;Ljava/lang/Throwable;)V", null, new Object[]{message, cause}, 1);
+        }
+        public static void integrity(byte[] data, String expected) {
+            Object md = call(Dynamic.class, "java/security/MessageDigest", "getInstance", "(Ljava/lang/String;)Ljava/security/MessageDigest;", null, new Object[]{"SHA-256"}, 0);
+            byte[] digest = (byte[]) call(Dynamic.class, "java/security/MessageDigest", "digest", "([B)[B", md, new Object[]{data}, 0);
+            char[] hex = (char[]) call(Dynamic.class, "java/lang/String", "toCharArray", "()[C", expected, new Object[0], 0);
+            if (hex.length != digest.length * 2) throw protectionFailure("Payload integrity check failed", null);
+            for (int i=0;i<digest.length;i++) {
+                int high=hex[i*2] <= '9' ? hex[i*2]-'0' : hex[i*2]-'a'+10;
+                int low=hex[i*2+1] <= '9' ? hex[i*2+1]-'0' : hex[i*2+1]-'a'+10;
+                if ((byte)((high<<4)|low)!=digest[i]) throw protectionFailure("Payload integrity check failed", null);
+            }
+        }
+        public static void guard() {
+            if (!@@TAMPER@@) return;
+            try {
+                Object bean = call(Dynamic.class, "java/lang/management/ManagementFactory", "getRuntimeMXBean", "()Ljava/lang/management/RuntimeMXBean;", null, new Object[0], 0);
+                Object options = call(Dynamic.class, "java/lang/management/RuntimeMXBean", "getInputArguments", "()Ljava/util/List;", bean, new Object[0], 0);
+                boolean empty = (Boolean) call(Dynamic.class, "java/util/List", "isEmpty", "()Z", options, new Object[0], 0);
+                if (!empty) throw protectionFailure("JVM options are prohibited when tamper protection is enabled", null);
+            } catch (RuntimeException e) { throw e; }
+            catch (Throwable t) { throw protectionFailure("Protection check failed", t); }
+        }
+    }
+    @@LAYERS@@
+}

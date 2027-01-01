@@ -1,0 +1,35 @@
+{
+  "definition": "Java process launch through verified receiver proof in the local GUI fixture; excludes external network and model latency.",
+  "profiles": {
+    "obfuscated": {
+      "max_seconds": 1.388,
+      "median_seconds": 1.338,
+      "min_seconds": 0.937,
+      "seconds": [
+        1.338,
+        0.937,
+        1.388
+      ]
+    },
+    "protected": {
+      "max_seconds": 1.533,
+      "median_seconds": 1.415,
+      "min_seconds": 1.361,
+      "seconds": [
+        1.361,
+        1.415,
+        1.533
+      ]
+    },
+    "unprotected": {
+      "max_seconds": 1.42,
+      "median_seconds": 1.082,
+      "min_seconds": 0.989,
+      "seconds": [
+        1.42,
+        1.082,
+        0.989
+      ]
+    }
+  }
+}

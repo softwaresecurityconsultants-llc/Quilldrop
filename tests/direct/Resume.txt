@@ -1,0 +1,7 @@
+Use Quilldrop's Linux desktop fixture with Direct testing. Read tests/direct/README.md in the current source and keep the test channel out of normal desktop builds. Use synthetic data only.
+
+Check the latest dist/direct.*/results.tsv and run logs if available. Summarize the last completed test and any uncertain delivery. Start new conversations for unfinished scenarios. Never resend a pending request or reuse a mailbox.
+
+Run the Rust Direct tests, then bash tests/direct/run.sh local --capture. Show me the desktop steps if available. Then run bash tests/direct/run.sh workspace --runs 3 --capture and launch one separate fresh subagent with no inherited history per WORKSPACE READY directory. Keep that agent for both turns. Vary notes between plain completion, a short follow-up question and a Unicode response. Keep IDs exact. Do not use an API key, log in, or send to a live website unless I explicitly ask.
+
+Check attachment bytes, recall, stale IDs, silence, unrelated questions, duplicate clicks, manual switching, explicit Resume on the same ID and signed cleanup. Run the browser regressions and bash certify.sh with no arguments. Investigate failures and add focused regressions. Report observed scores, unexpected responses, simulated boundaries and untested platforms. Link the results and a step replay when available. Do not package logs, keys, mailboxes or captures.

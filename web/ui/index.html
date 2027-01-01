@@ -1,0 +1,521 @@
+<!doctype html>
+<!-- Copyright (c) 2026 Software Security Consultants, LLC. | SPDX-License-Identifier: MIT -->
+<html lang="en"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src blob:; connect-src ipc: http://ipc.localhost">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quilldrop {{VERSION}}</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#1c3832;font:15px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+main{max-width:780px;margin:auto;height:100vh;display:flex;flex-direction:column;padding:0 22px 16px}
+header,footer,.row,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{padding:20px 0}strong{font: bold 23px Georgia;letter-spacing:-1px}svg{width:36px}
+.spacer{flex:1}button,input,textarea{font:inherit;color:inherit}button,a{cursor:pointer;border:none;background:#176654;color:white;padding:10px 16px;border-radius:10px;font-size:14px;font-weight:600;text-decoration:none}
+button:hover,a:hover{filter:brightness(.92)}button:disabled{opacity:.45;cursor:default}.light,a{background:#e2ebe4;color:#235b4d}.plain{background:transparent;padding:6px;color:#596860}
+nav{gap:4px}nav span{flex:1;padding:9px 0;border-top:3px solid #d7dcd2;color:#67776f;font-size:13px}nav .on{border-color:#21846d;color:#146351;font-weight:bold}
+section{flex:1;overflow:auto;min-height:0;padding:12px 1px}article{background:white;border:1px solid #dfe4da;border-radius:20px;padding:clamp(18px,4vw,36px);margin:3vh auto 14px}
+h1{font:normal clamp(28px,5vw,40px)/1.14 Georgia;margin:14px 0;letter-spacing:-1px}p{margin:10px 0 20px}small,label,footer{font-size:13px;color:#576e65}label{display:block;font-weight:bold;margin:12px 0 6px}
+code{display:block;overflow-wrap:anywhere;background:#edf3ec;padding:12px;letter-spacing:1px;border-radius:9px}input,textarea{border:1px solid #cedbd1;background:white;border-radius:10px;padding:12px;width:100%}
+textarea{resize:vertical;min-height:62px;max-height:25vh;border:none}#composer{background:white;border:1px solid #cad7cd;padding:8px;border-radius:16px}#composer .row{padding-left:6px}
+footer{margin-top:10px}footer button{font-size:13px}#note{font-size:14px;color:#8c421e;overflow-wrap:anywhere;max-height:14vh;overflow:auto}#note:not(:empty){padding:8px}
+#filebar:not(:empty){display:flex;align-items:center;gap:9px;padding:10px 12px;background:#e1ece4;border-radius:12px;margin:8px 0;flex-wrap:wrap;font-size:13px}#filebar b{flex:1;overflow-wrap:anywhere}
+#filebar button,#filebar a{padding:6px 10px;background:white;color:#165343}
+.bubble{background:white;padding:12px 16px;border-radius:18px 18px 18px 4px;margin:12px 0;width:fit-content;max-width:88%;overflow-wrap:anywhere;white-space:pre-wrap}
+.mine{margin-left:auto;background:#155d50;color:white;border-radius:18px 18px 4px 18px}.mine small{color:#c3e9d6}.bubble small{display:block;font-weight:600;margin-bottom:5px}.bubble a{display:block;margin:6px 0}
+[hidden]{display:none!important}dialog{max-width:min(440px,92vw);border:none;border-radius:16px;color:inherit;padding:24px}dialog::backdrop{background:#142a2580}
+@media(max-width:500px){main{padding:0 12px 10px}nav span{font-size:11px}header{padding:12px 0}article{margin-top:6px}button{padding:9px 11px}}
+#note{color:#286450}#note.error{color:#963918}
+footer{border-top:1px solid #d9e0da;padding-top:10px;font-size:12px;overflow-wrap:anywhere}
+summary{cursor:pointer;color:#336457;font-size:13px}
+details{margin-top:14px}details textarea{background:#f1f4ee;font-size:13px}
+#inboxHealth{border:0;border-radius:50%;width:24px;height:24px;padding:0;background:#e5ecea;color:#344f49;font:bold 16px system-ui}#inboxHealth[data-light=green]{background:#d7f0e6;color:#175b46}#inboxHealth[data-light=amber]{background:#fff0cd;color:#74440a}#inboxHealth[data-light=red]{background:#ffe3da;color:#922d14}#healthPanel{width:min(92vw,460px);max-height:86vh;overflow:auto;overflow-wrap:anywhere}#healthPanel code{display:block;white-space:pre-wrap}#healthPanel h3{margin:14px 0 5px}#healthPanel p{margin:4px 0 10px}
+#status{font-size:14px;color:#175d50;background:#e0ebe4;padding:10px 14px;border-radius:10px;margin:10px 0}
+#filebar:empty{display:none}#filebar:not(:empty){margin:0 0 8px}
+#thread:only-child{padding:16px}nav{flex-wrap:nowrap}nav span{white-space:nowrap}
+#composer small{display:block;padding:0 8px}
+#end{font-size:13px}#guide{margin:24px auto 0}#guide h1{font-size:32px}
+#guide p{margin-bottom:14px}#guide ol{padding-left:20px}li{padding:4px 0}
+#thread details{margin:0}#thread code{font-size:12px}
+#filebar:empty{display:none!important}
+#filebar b,#sessionTag{overflow-wrap:anywhere}
+#staged{display:flex;gap:5px;flex-wrap:wrap;overflow:auto;max-height:14vh}
+.chip{background:#ebf1ec;color:#265648;font-size:12px;padding:5px 10px;overflow-wrap:anywhere}
+[data-transfer=ready]{-webkit-user-drag:none;cursor:grab;transition:background .14s,box-shadow .14s;user-select:none;-webkit-user-select:none}
+[data-transfer=ready]:hover,[data-transfer=ready]:focus-visible{box-shadow:inset 0 0 0 2px #69aa95;background:#cfe6d9}
+.mine .dragHint{font-weight:500;margin:9px 0 0;font-size:12px}
+.mine .dragHint[data-transfer=ready]{padding:8px 10px;background:#ffffff12;border-radius:9px;line-height:1.4}
+.mine .dragHint[data-transfer=ready]:is(:hover,:focus-visible){color:white;background:#227f6c}
+.bubble a.attachment{display:flex;gap:18px;align-items:center;justify-content:space-between;padding:8px 12px;margin:10px 0 0}
+.attachment small{font-size:11px;margin:2px 0}
+#filebar{max-height:18vh;overflow:auto}
+#filebar a{overflow-wrap:anywhere}
+#composer{box-shadow:0 3px 12px #17453608}
+#composer:focus-within{border-color:#176654;box-shadow:0 0 0 2px #17665435}
+#composer small{font-size:12px}
+#guide{margin:10px auto}
+#guide ol{margin:8px 0}
+#guide p:empty{margin:6px 0}
+#guide h1{margin:7px 0}
+#scroll{padding:3px 8px 8px 1px}
+.attachment svg{width:20px;flex-shrink:0}
+.attachment span{flex:1;min-width:0}
+.attachment strong{font:normal 19px Arial}
+.bubble{max-width:86%;box-shadow:0 1px 3px #2447390d}
+.bubble.mine{min-width:min(210px,82%)}
+.bubble .dragHint{color:#c3e9d6}
+#filebar[data-transfer=ready]:hover{background:#c9e3d6}
+#filebar[data-transfer=ready]:active,.mine .dragHint[data-transfer=ready]:active{cursor:grabbing}
+#guide{padding:clamp(14px,3vw,25px)}
+#guide h1{font-size:clamp(25px,5vw,34px)}
+#filebar:not(:empty){font-size:12px}
+#composer{flex:none;min-width:0}
+#body{display:block;appearance:none;-webkit-appearance:none;resize:none;min-height:0;max-height:none;height:66px;line-height:22px;padding:0 8px;margin:5px 0 0;border:0;border-radius:0;overflow-y:auto;overflow-x:hidden;scrollbar-color:#8caa9d transparent}
+#body:focus{outline:none;box-shadow:none}
+#body+small{margin-top:9px;padding-top:7px;border-top:1px solid #e5ebe7;line-height:17px}
+#body::-webkit-scrollbar{width:7px}
+#body::-webkit-scrollbar-thumb{background:#8caa9d;border-radius:6px}
+@media(forced-colors:active){#composer:focus-within{outline:2px solid Highlight}}
+#composer.dragover{outline:2px dashed #2e8879;background:#e6f3ed}
+
+#guide{margin:clamp(10px,12vh,124px) auto 20px;text-align:center;background:none;border:none;max-width:480px}
+#eyebrow{font-weight:700;text-transform:uppercase;letter-spacing:2px;color:#176654;font-size:11px}
+#setupSlot #filebar:not(:empty){padding:21px 16px;margin:28px auto 12px;border:1px dashed #559681;font-size:16px;justify-content:center}
+#setupSlot b,#setupSlot a{flex:1 1 0;min-width:0;overflow-wrap:anywhere;font-size:14px;line-height:1.35}#setupSlot #filebar{max-height:none;flex-wrap:nowrap}#setupSlot #filebar::before,#setupSlot #filebar::after{flex-shrink:0}#dragTip{overflow-wrap:anywhere}
+#setupSlot [data-transfer]::before{content:'ZIP';background:#175d50;color:white;font:bold 11px/40px Arial;border-radius:5px 12px 5px 5px;width:33px}
+#setupSlot [data-transfer]::after{content:'⠿';color:#508472;font-size:23px;margin-left:auto}
+#pasteHint{font-size:14px;color:#425e54}
+#bar{height:4px;border-radius:4px;overflow:hidden;background:#dce6dd;margin:36px auto 0;max-width:260px}
+#bar:after{content:'';display:block;height:100%;width:32%;background:#21846d;animation:waiting 1.6s ease-in-out infinite alternate}
+@keyframes waiting{to{transform:translateX(212%)}}
+#bar[aria-valuenow]:after{animation:none;width:50%}
+@media(prefers-reduced-motion:reduce){#bar:after{animation:none}}
+#status{background:none;margin:0;padding:9px 0}
+#scroll{scrollbar-gutter:stable both-edges;scrollbar-color:#7e9c8f transparent}
+#scroll::-webkit-scrollbar{width:8px}
+#scroll::-webkit-scrollbar-thumb{background:#8caa9d;border-radius:8px}
+#report{font:12px/1.6 monospace;background:#eef4ef;margin-bottom:10px}
+#closing{position:relative;overflow:hidden;font-size:14px;line-height:1.4;padding:11px 14px;color:#175d50;background:#e1efe7;border-radius:12px;margin:6px 0 8px}
+#closing strong{font:inherit;font-weight:700;letter-spacing:normal}
+#closing small{display:block;color:inherit;margin-top:3px}
+#closing[data-stage=waiting]{color:#704311;background:#fff0cf;padding-bottom:14px}
+#closing[data-stage=waiting]::after{content:'';position:absolute;bottom:0;left:0;width:36%;height:3px;background:#b87218;border-radius:4px;animation:receiptWait 1.65s ease-in-out infinite alternate}
+@keyframes receiptWait{to{transform:translateX(177%)}}
+@media(prefers-reduced-motion:reduce){#closing[data-stage=waiting]::after{animation:none;width:100%}}
+#closing[data-stage=error]{color:#893720;background:#ffebe2}
+#closing[data-stage=verified]{border-left:4px solid #21846d}
+#fresh.plain{font-size:13px;text-decoration:underline;text-underline-offset:3px}
+#steps.issue #status{background:#fff0df;color:#813c1d;border-radius:14px;padding:18px;margin:18px 0;text-align:left;line-height:1.5}
+#steps.issue #status small{display:block;margin-top:9px;color:#805841}
+#steps.issue #setupSlot,#steps.issue #pasteHint,#steps.issue #bar{display:none}
+#steps:not(.issue) #retry{display:none}
+#steps.issue #retry{margin:0 auto 8px}
+#steps.issue #handoff{display:none}
+#guide{margin:clamp(4px,5vh,60px) auto 12px;max-width:490px}
+#handoff{text-align:left;margin-top:24px}
+.stepLabel{display:flex;gap:10px;align-items:center;font-size:15px;font-weight:600;margin:20px 0 10px}
+.stepLabel span{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:#e0ebe4;color:#175d50;font-size:13px}
+#copyIntro{width:100%;padding:13px 10px;display:flex;align-items:center;justify-content:center;gap:7px 12px;flex-wrap:wrap}
+#steps.copied #copyIntro{background:#e0eee5;color:#175d50}
+#steps.copied .stepLabel:first-child span{background:#175d50;color:white}
+#setupSlot #filebar:not(:empty){margin:0;padding:16px;background:#fff;border-color:#a2b3aa}
+#steps.copied #setupSlot #filebar:not(:empty){background:#e1efe7;border:2px dashed #27856d;padding:15px}
+#setupSlot #filebar[data-transfer]:hover{box-shadow:0 0 0 3px #94c3b2}
+#setupSlot #filebar a{font-size:15px}
+#bar{margin-top:15px}
+#pasteHint{margin:14px 0 6px}
+@media(max-height:640px){#guide{margin-top:0;padding:8px}#handoff{margin-top:8px}.stepLabel{margin-top:10px}}
+#combined{display:flex;flex-direction:column;align-items:center;gap:10px;margin:6px 0}
+#combined button{width:100%;padding:16px;font-size:17px}
+#fileOption{margin:18px 0;text-align:center}#fileOption .stepLabel{text-align:left}
+#sizeHint{font-size:12px}
+#nextChat,#leave{width:min(390px,92vw);padding:24px}
+#nextTitle,#leaveTitle{font:600 23px Georgia;letter-spacing:-.4px}
+#nextChat .row,#leave .row{justify-content:space-between;margin-top:14px}
+#requestCleanup{width:100%;padding:13px}
+#draftAlert{color:#8c421e;font-size:14px}
+#privacy{display:block;margin:10px auto;max-width:365px}
+.bubble small.replyHeading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bubble .copyReply{background:#edf5f0;color:#155d50;border:0;padding:4px 8px;min-width:60px;font:inherit;font-size:12px;border-radius:7px;cursor:pointer}
+.bubble .copyReply:hover,.bubble .copyReply:focus-visible{background:#d4e9de}
+.mine small.outgoingHeading{display:flex;justify-content:space-between;gap:6px 12px;align-items:center;flex-wrap:wrap;white-space:normal;margin-bottom:7px}
+.transferStatus{display:inline-flex;align-items:center;font-size:12px;line-height:18px;padding:2px 9px;border-radius:999px;background:#ffe8b6;color:#633807;white-space:nowrap;font-weight:650}
+.transferStatus[data-state=dropped]{background:#cbf6e0;color:#084a38}
+.transferStatus[data-state=answered]{background:#ffffff20;color:#fff}
+@media(prefers-reduced-motion:no-preference){
+.transferStatus[data-state=dropped]{animation:dropConfirm .42s ease-out}
+@keyframes dropConfirm{0%{transform:scale(.94)}45%{transform:scale(1.09);box-shadow:0 0 0 5px #cbf6e039}100%{transform:scale(1)}}}
+#endDrag{font-size:13px;color:#82401c;background:#fff2df;padding:7px 10px;border-radius:12px;line-height:1.3;text-align:center}
+#endDrag::before,.bubble .dragHint[data-transfer=ready]::before,#filebar[data-transfer] b::before{content:'⠿ ';opacity:.8}
+#setupSlot #filebar b::before{content:none}
+#endDrag:hover,#endDrag:focus-visible{background:#ffdfae;box-shadow:inset 0 0 0 2px #b95a23}
+[data-transfer=ready]:is(:hover,:focus-visible){cursor:grab;outline:2px solid #478d7c;outline-offset:2px}
+#endDrag:is(:hover,:focus-visible){outline-color:#b95a23}
+[data-transfer=ready]:active{cursor:grabbing}
+time{font-size:12px;font-weight:500;opacity:.95}
+@media(max-width:520px){header{flex-wrap:wrap;gap:5px}#endDrag{font-size:12px;padding:5px 7px}header strong{font-size:18px}header svg{width:25px}}
+#advanced,#tests{padding:8px 0;font-size:14px;color:#235b4d}
+#advanced label,#advanced small,#tests small{display:block;margin:7px 0}
+#advanced input:not([type=checkbox]){width:100%;font:inherit;padding:6px;border:1px solid #a3b7ad;border-radius:6px;background:white;color:inherit}
+#advanced input[type=checkbox]{width:auto}
+#advanced summary,#tests summary{cursor:pointer}
+#cert{font-weight:600}
+#noticesLink{font-size:12px;text-decoration:underline;text-underline-offset:3px;padding:3px}
+#notices{width:min(475px,94vw);max-height:85vh;overflow:auto}
+#notices summary{padding:8px 0;cursor:pointer;color:#165343}
+#notices pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:35vh;overflow:auto;background:#f4f6f1;padding:12px;font-size:12px}
+#notices small{display:block;margin-top:12px}
+#tests [hidden]{display:none}
+#tests button{margin:3px 0}
+#manualQuestions{width:100%;font-size:14px}
+#dragTip{position:fixed;z-index:1000;pointer-events:none;max-width:min(310px,calc(100vw - 24px));padding:8px 12px;border-radius:9px;color:white;background:#193932;font-size:13px;line-height:1.4;box-shadow:0 3px 12px #102f2528}
+[data-transfer=ready]:is(:hover,:focus-visible){box-shadow:inset 0 0 0 2px #448878,0 4px 12px #17443420}
+.mine .dragHint[data-transfer=ready]:is(:hover,:focus-visible){box-shadow:inset 0 0 0 2px #96e5cd,0 4px 12px #17443432}
+#endDrag:is(:hover,:focus-visible){box-shadow:inset 0 0 0 2px #ca7433,0 3px 10px #63380721}
+@media(prefers-reduced-motion:reduce){[data-transfer=ready]{transition:none}}
+
+#chromeResult{font-size:12px;white-space:nowrap;color:#145f50}
+#chromePause{background:#ffedd4;padding:12px 16px;border-radius:14px;color:#69350a;font-size:14px}
+#reconnect{margin:6px 0}
+#tryChrome{margin:14px auto;padding:13px 28px;border-radius:14px}
+#whyBlocked{margin:10px auto;max-width:430px}
+#whyBlocked summary{text-decoration:underline;text-underline-offset:3px}
+#whyBlocked textarea{box-sizing:border-box;width:100%;margin:10px 0;max-height:180px;min-height:130px;font:12px/1.45 monospace;padding:10px;white-space:pre-wrap;overflow:auto}
+#chromeResult[data-blocked]{color:#984018}
+#checkText{color:#516961;max-width:360px;margin:14px auto}
+body.paused [data-transfer],body.paused #copyIntro,body.paused #copyWelcome{opacity:.5;pointer-events:none}
+#challengePanel input{display:block;box-sizing:border-box;margin:5px 0 12px;width:100%;padding:10px;border:1px solid #a3b7ad;border-radius:9px;font:inherit;color:inherit}
+#challengeRun{width:100%;margin-top:9px}
+#challengePanel label{font-size:14px;font-weight:600}
+#challengeRun:disabled{opacity:.7;cursor:default}
+#stageNav{display:flex;align-items:center;gap:6px;margin:12px 0}
+#stageNav button{flex:1;padding:9px;font-size:14px;border-radius:12px}
+#stageNav button[aria-pressed=true]{background:#165e50;color:white}
+#stageNav #pairHelp{flex:none;border:1px solid #9fb9ab;border-radius:50%;height:32px;width:32px;padding:0}
+#steps.connecting :is(#handoff,#pasteHint,#advanced,#bar,#toConnect),#status:empty{display:none}
+#steps.connecting #status{margin:6px 0;padding:8px}
+#challengePanel .explain{font-size:14px;color:#47685f;margin:0 0 14px}
+#challengeStatus{display:block;min-height:38px}
+#challengeProgress{accent-color:#196556}
+#toConnect{width:100%;margin-bottom:12px}
+#guide{margin-top:clamp(4px,2vh,20px);padding-top:6px}
+#handoff{margin-top:12px}
+#guide .stepLabel{margin-top:12px}
+#tests button:not([hidden]){margin:4px 3px;background:#deede5;color:#145847}
+.fieldTitle{display:flex;align-items:center;gap:8px}
+button[data-movie]{flex:none;background:#e0ece4;color:#146451;border-radius:50%;padding:0 0 0 2px;width:28px;height:28px;font-size:12px;margin-left:auto}
+button[data-movie]::before{content:"";display:block;margin:auto;width:0;border-left:9px solid currentColor;border-block:6px solid transparent}
+button[data-movie]:is(:hover,:focus-visible){background:#166654;color:white}
+#stepMovie,#projects{width:min(94vw,740px);max-width:94vw;padding:18px;max-height:90vh}
+#movieTitle{font:bold 20px Georgia;flex:1}
+#lesson{width:100%;max-height:65vh;background:#133c33;margin-top:12px;border-radius:12px}
+#projectList{width:100%;margin:16px 0;padding:10px}
+#projectView{white-space:pre-wrap;overflow-wrap:anywhere;max-height:39vh;overflow:auto}
+#projectView p{background:#eef5ef;border-radius:12px;padding:14px;line-height:1.55}
+#projects .row,footer{flex-wrap:wrap}
+#projectErase{background:#973512}
+#projectStatus[data-error]{color:#923b21}#projectStatus{color:#166452;font-size:14px}
+#about,#review{max-width:min(440px,90vw);line-height:1.55}
+#about blockquote{margin:18px 0;color:#145f50;font:24px/1.28 Georgia}
+[data-light=yellow]{color:#895000!important}
+[data-light=red]{color:#9a301b!important}
+[data-light=green]{color:#166452!important}
+#health{padding:6px 12px;max-height:32vh;overflow:auto}#health summary{cursor:pointer;font-weight:650}#health input{width:100%;padding:8px}#health small{display:block;margin:6px 0}
+#modeSwitch{display:flex;gap:4px;padding:4px;background:#e2ebe4;border-radius:14px;margin-bottom:5px}
+#modeSwitch button{flex:1;background:transparent;color:#235b4d;padding:7px}
+#modeSwitch [aria-pressed=true]{background:white;box-shadow:0 1px 4px #143e3226}
+#useTest{width:auto;margin-right:6px}
+#loginGuide h2{font:normal 26px Georgia;margin:8px 0}
+#loginGuide small{display:block;margin-bottom:12px}
+#automatic{margin:0 0 12px;padding:16px 20px}
+#automatic h2{font:normal 26px Georgia;margin:4px 0 10px}
+#automatic select{font:inherit;border:1px solid #cedbd1;background:white;border-radius:9px;padding:9px;width:100%;margin-bottom:8px}
+#automatic small{display:block;margin:5px 0;overflow-wrap:anywhere}
+#autoStatus{background:#e2ebe4;border-radius:10px;padding:10px 14px;overflow-wrap:anywhere;font-size:14px}
+#autoStatus[data-light=red]{background:#fce8dd}
+body.automatic #guide,body.automatic #endDrag,body.automatic #fallback,body.automatic #filebar{display:none!important}
+body.automatic #scroll{padding-top:4px}
+@media(max-height:650px){header{padding:6px 0}#automatic{padding:10px 12px}#modeSwitch button{padding:4px}}
+
+#inboxGuide{width:min(92vw,420px);padding:22px}
+#inboxHelp{padding:3px 8px;border-radius:50%}
+#inboxTip{line-height:1.55;min-height:5em}
+#autoStatus{max-height:18vh;overflow:auto}
+#connectionTabs{display:flex;gap:4px;background:#e2ebe4;padding:5px}
+#connectionTabs button{flex:1;background:transparent;color:#235b4d;padding:8px}
+#connectionTabs [aria-selected=true]{background:white;box-shadow:0 1px 4px #143e3226}
+#apiPanel:not([hidden])~#autoDiagnostics,#apiPanel:not([hidden])~#autoChecks{display:none}
+#apiPanel{padding:20px;overflow-wrap:anywhere;background:white}
+.apiHeading,.apiActions,.apiField{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.apiHeading h2{font:26px Georgia;margin:0}
+.apiHeading span{background:#f6ecd3;color:#7c5517;border-radius:16px;font:bold 12px system-ui;padding:4px 10px}
+.apiField{border:1px solid #b7ccc0;border-radius:10px;padding-right:10px}
+.apiField input{flex:1;min-width:80px;border:0}
+.apiOptions{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:0 14px}
+.apiOptions select,.apiOptions input{background:white;border:1px solid #cedbd1;border-radius:10px;font:inherit;color:inherit;width:100%;height:44px;padding:0 12px}
+.apiActions{margin:12px 0 5px}
+#apiPair{border-radius:12px;background:#edf4ee;padding:14px 16px;margin-top:16px;font-size:14px}
+#apiPair p{margin:4px 0 12px}
+#apiPanel small{display:block}
+#automatic{padding:0;border-radius:9px;overflow:hidden}
+#autoWizard{display:grid;grid-template-columns:165px minmax(0,1fr)}
+#autoSteps{background:linear-gradient(155deg,#123e39,#176654);margin:0;padding:22px 0;list-style:none;color:#c6dfd8}
+#autoSteps li{padding:8px 18px;border-left:4px solid transparent;font-size:14px}
+#autoSteps b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+#autoSteps [aria-current]{background:#fff2;border-color:#ffc267;color:white}
+#autoSteps .done b:after{content:'  ✓'}
+#autoPanel{padding:22px;min-width:0}
+#autoPanel h2{font-size:23px}
+#automatic .wizardButtons{background:#f1f5f2;border-top:1px solid #dae2db;padding:12px;justify-content:flex-end;gap:6px}
+.wizardButtons button{border-radius:5px;min-width:82px}
+#automatic progress{accent-color:#176654;width:100%;margin:14px 0}
+#automatic details{padding:7px 16px}
+#autoPanel #autoAdvanced{padding:12px 0}
+#autoPanel #autoSummary{overflow-wrap:anywhere;font-weight:600;margin:12px 0}
+#automatic summary{cursor:pointer}
+#autoPanel .row{margin-top:14px;justify-content:flex-start}
+#autoPanel button[data-movie]{margin:0}
+#autoHelp{overflow-wrap:anywhere}
+#autoRecovery{margin-top:6px}
+#automatic:has(#useTest:disabled) #profileRow{display:none}
+#automatic.compact #autoWizard{display:none}
+#automatic.compact .wizardButtons{padding:5px}
+@media(max-width:620px),(max-height:600px){#autoWizard{display:block}#autoSteps{padding:0}#autoSteps li:not([aria-current]){display:none}#autoSteps b{display:inline;margin-right:12px}#autoPanel{padding:12px}}
+#sscDialog{max-width:92vw;width:min(620px,92vw);max-height:88vh;overflow:auto}
+#sscDialog label,#sscDialog small{display:block;margin:10px 0;overflow-wrap:anywhere}
+#sscDialog input[type=checkbox]{width:auto;margin:0 7px 0 0;vertical-align:middle;accent-color:#176654}#sscDialog .row{margin-top:14px}#sscDialog textarea{border:1px solid #b6c8c1;background:#f6f9f7}#sscStatus{font-family:monospace;font-size:12px}#healthPanel{max-width:92vw;width:min(540px,92vw)}#healthPanel code{letter-spacing:0}#inboxSummary{font:600 16px system-ui}
+#sscDialog textarea{display:block;width:100%;margin-top:6px;box-sizing:border-box}
+#sscPreview{font:12px monospace;height:clamp(95px,17vh,150px)}
+#sscDialog .row{flex-wrap:wrap}
+#tlsSettings{font-size:12px;color:#235b4d}
+#tlsBanner{background:#fff3d9;border:1px solid #e6c481;border-left:4px solid #b8750a;color:#623f09;border-radius:12px;padding:12px 15px;margin:7px 0;font-size:13px;max-height:35vh;overflow:auto;flex:none}
+#tlsBanner[data-level=red]{background:#fff0ea;border-color:#e1a396;border-left-color:#ab4029;color:#822f21}
+#tlsBanner b{display:block;font-size:14px}
+#tlsBanner p{margin:3px 0 6px}
+#tlsBanner summary,#tlsAdvanced{cursor:pointer;font-size:13px;font-weight:600;color:inherit}
+#tlsAdvanced{padding:5px 0;text-decoration:underline;margin-left:auto}
+#tlsBanner #tlsWhy{display:inline-flex;align-items:center;gap:8px;width:auto;height:auto;padding:6px 10px;border-radius:18px;background:#ffffffae;color:inherit;margin:0;font-size:13px}
+#tlsBanner #tlsWhy::before{margin:0;border-left-width:8px;border-block-width:5px}
+#tlsBanner #tlsWhy:is(:hover,:focus-visible){background:white;text-decoration:underline}
+#tlsDetails{margin-top:6px}
+#tlsBanner dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px}
+#tlsBanner dd{margin:0;overflow-wrap:anywhere}
+#tlsBanner dd:last-child{font:12px/1.5 monospace}
+#tlsList{border-top:1px solid #a970242e;padding-top:10px;margin-top:10px}
+#tlsPanel{width:min(430px,93vw);max-height:88vh;overflow:auto}
+#tlsPanel h2{font:normal 26px Georgia;margin:4px 0 10px}
+#tlsPanel label{display:flex;align-items:center;gap:10px;color:#184f42;font-size:15px}
+#tlsPanel input{accent-color:#176654;width:18px;height:18px;margin:0}
+#tlsPanel p{font-size:14px;margin:8px 0 18px}
+#tlsSave{display:block;color:#235b4d;margin-bottom:14px}
+#tlsDone{float:right}
+</style>
+<div id="dragTip" role="tooltip" hidden></div>
+<dialog id="keyGate" aria-labelledby="keyTitle"><h2 id="keyTitle"></h2><p id="keyPending">Approve the system prompt if you recognize Quilldrop. The app will wait for both signatures.</p><div id="keyFailure" hidden><h3>Why did this happen?</h3><p id="keyReason"></p><h3>What to do</h3><p id="keyFix"></p><button id="keyRetry" disabled>Retry Keychain access</button></div></dialog>
+<main>
+<header><svg viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="12" fill="#175d50"/><path d="M8 12h24v17H8z M8 12l12 10 12-10" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/><circle cx="30" cy="11" r="5" fill="#edae63"/></svg><strong>Quilldrop</strong><small id="chromeResult" hidden></small><div class="spacer"></div><button class="plain" hidden id="tlsSettings" aria-haspopup="dialog">TLS settings</button><span id="endHelp" hidden><button type="button" data-movie="finish" aria-haspopup="dialog" aria-label="How to end this session" title="How to end this session"></button></span><span hidden role="button" id="endDrag">Drag to end</span><button hidden id="fresh">New Chat</button><button hidden id="end" title="Clear this local chat and prepare a fresh invitation" class="plain">New Chat</button></header>
+<div hidden id="modeSwitch" role="group" aria-label="Transfer mode">
+<button id="basicMode" aria-pressed="true">Manual</button><button id="autoMode" aria-pressed="false">Automatic</button>
+</div>
+<aside id="tlsBanner" hidden aria-label="TLS connection status">
+<div role="status" aria-live="polite"><b id="tlsTitle"></b><p id="tlsText"></p></div>
+<div class="row"><button type="button" id="tlsWhy" data-movie="tls" aria-haspopup="dialog">Why did this happen?</button>
+<button class="plain" id="tlsAdvanced" aria-haspopup="dialog">Advanced</button></div>
+<details id="tlsDetails"><summary>Certificate diagnostics</summary>
+<div id="tlsList"></div>These results cover the last check for each affected service. A different trust path alone cannot confirm traffic inspection. No conversation identifiers or message text are shown.
+</details></aside>
+<dialog id="tlsPanel" aria-labelledby="tlsHeading">
+<small>Advanced settings</small><h2 id="tlsHeading">Certificate trust</h2>
+<p>Your device must trust the website’s certificate. By default, Quilldrop lets you connect with a warning if its own certificate check fails.</p>
+<label><input type="checkbox" id="tlsStrict">Strict mode</label>
+<p>Only connect when your device and Quilldrop both trust the website’s certificate. This may block connections on some work networks. Quilldrop remembers this setting for chat, previews and the API on this device.</p>
+<small id="tlsSave" role="status"></small><button id="tlsDone">Done</button></dialog>
+<div id="autoStatus" role="status" aria-live="polite" hidden></div>
+<div class="row" hidden id="autoPrompt"><button class="light" id="autoFocus">Show chat</button><button id="autoResume">Resume</button></div>
+<div class="row" hidden id="autoRecovery"><button class="light" id="autoExplain">Why did this happen?</button><button hidden id="retryProof" title="Request a new proof for this invitation without resending the setup files">Retry verification</button><button hidden id="autoRetry">Retry check</button></div>
+<div class="row" id="manualOffer" hidden><button class="light" id="browseManually">Browse manually</button><button id="checkChat">Check chat again</button></div>
+<dialog id="sscDialog" aria-labelledby="sscTitle">
+<h2 id="sscTitle">Review your diagnostic report</h2>
+<p>Includes versions, timing, checks and page control structure. No automatic upload. Review for sensitive information before sharing.</p>
+<label>What happened and what did you expect?<textarea rows="3" maxlength="4000" id="sscNotes" placeholder="Steps to reproduce, expected result and actual result. Omit secrets."></textarea></label>
+<label><input type="checkbox" id="sscMessages"> Include available chat text, submitted prompts and matched replies</label>
+<small>May include private data and file names. Attachments and browser storage are excluded. Replies can be truncated.</small>
+<textarea readonly rows="9" id="sscPreview" aria-label="Exact report contents" spellcheck="false"></textarea>
+<small id="sscStatus" role="status"></small>
+<label><input type="checkbox" id="sscConsent" disabled> I reviewed these contents and want to save an encrypted copy for SSC.</label>
+<div class="row"><button disabled id="sscSave">Download encrypted report</button><button class="light" id="sscClose">Close</button></div>
+</dialog>
+<dialog id="previewWait" aria-labelledby="previewHeading"><h2 id="previewHeading">Waiting for Chrome</h2>
+<p id="previewAction"></p><p>Sign in yourself if asked. Keep Chrome open. Quilldrop will continue when the signed download arrives.</p>
+<progress max="60" value="0" aria-label="Verification time elapsed"></progress><small id="previewTime"></small></dialog>
+<dialog id="autoHelp"><h2>What happened</h2><code id="errorId"></code><p id="problem"></p><h3>Why</h3><p id="cause"></p><h3>How to fix it</h3><p id="remedy"></p><form method="dialog"><button>Close</button></form></dialog>
+<section id="scroll">
+<article id="automatic" hidden>
+<small hidden id="autoBoundChat" style="user-select:text;overflow-wrap:anywhere"></small>
+<small hidden id="autoTask"></small>
+<div id="connectionTabs" role="tablist" aria-label="Automatic connection">
+<button role="tab" id="chromeTab" aria-controls="chromePanel" aria-selected="true">Chrome</button>
+<button role="tab" id="apiTab" aria-controls="apiPanel" aria-selected="false" tabindex="-1">API</button>
+</div>
+<div role="tabpanel" id="apiPanel" aria-labelledby="apiTab" tabindex="0" hidden>
+<div class="apiHeading"><h2>OpenAI Responses</h2><span>Preview</span></div>
+<label for="apiKey">OpenAI API key</label>
+<div class="apiField"><input id="apiKey" type="password" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="Paste your API key" maxlength="512"><button id="apiShow" class="plain">Show</button></div>
+<div class="apiActions"><button id="apiSave" class="light" disabled>Save securely</button><button id="apiForget" class="plain" disabled>Forget key</button></div>
+<small id="apiStorage">Uses macOS Keychain or Linux Secret Service.</small>
+<div class="apiOptions">
+<div><label for="apiModel">Model</label><select id="apiModel"><option>gpt-5.4</option><option>gpt-5.4-mini</option></select></div>
+<div><label for="apiBudget">Session budget (USD)</label><input id="apiBudget" type="number" min="0" step="0.01" max="100" value="0.00"></div>
+</div>
+<div class="apiActions"><button id="apiTest" class="light" disabled>Test connection</button><button id="apiTLS" class="plain">Check certificate</button></div>
+<small id="apiTLSResult" role="status">Testing checks access to the model without sending a prompt.</small>
+<div id="apiPair"><b>Test pairing</b><p id="apiReadiness"></p>
+<button id="apiConnect" disabled>Connect</button></div>
+<small style="margin-top:12px">Use Chrome for encrypted chats and file transfers.</small>
+</div>
+<div role="tabpanel" id="chromePanel" aria-labelledby="chromeTab">
+<div id="autoWizard">
+<ol id="autoSteps" aria-label="Connection steps"><li><b>Step 1</b>Start Chrome</li><li><b>Step 2</b>Chat</li><li><b>Step 3</b>Review</li><li><b>Step 4</b>Pairing</li><li><b>Step 5</b>Finish</li></ol>
+<div id="autoPanel"><h2 id="wizardTitle"></h2><p id="wizardHint"></p>
+<div id="autoSetup"><label hidden id="profileRow"><input type="checkbox" id="useTest">Use Quilldrop Chrome Test on this Mac. Remember this choice.</label>
+<div id="destinationFields" hidden><label for="autoChat">Chat</label>
+<select id="autoChat"><option value="">New chat</option><option value="paste">Existing chat · enter address or ID</option></select>
+<input hidden id="autoURL" placeholder="Chat URL or thread UUID" aria-label="Existing chat URL or ID" autocomplete="off"></div>
+</div>
+<div id="autoSummary" hidden></div>
+<small id="autoPackage" hidden></small>
+<progress hidden id="autoProgress" aria-label="Waiting for Chrome or Codex"></progress>
+<small id="autoElapsed" hidden></small>
+<div class="row"><button data-movie="automatic" aria-label="Watch Automatic setup" aria-haspopup="dialog"></button>Watch the steps<button class="plain" id="autoWhy" aria-haspopup="dialog">What is this?</button></div>
+<div class="row" id="pairFilm" hidden><button data-movie="pairing" aria-label="Watch the pairing checks" aria-haspopup="dialog"></button>Why pairing can take several minutes</div>
+<dialog id="stepHelp"><h2></h2><p></p><form method="dialog"><button>Close</button></form></dialog>
+<details id="autoAdvanced"><summary>Sign-in test</summary><div class="row"><button id="autoTest" class="light">Test Chrome sign-in</button><button data-movie="login" aria-label="Watch Chrome setup" title="Watch Chrome setup" aria-haspopup="dialog"></button></div></details>
+<small id="autoRules"></small>
+</div></div>
+<div class="row wizardButtons"><button class="light" id="autoPrevious" hidden>Previous</button><button id="autoNext" hidden>Next</button><button id="autoFinish" hidden>Finish</button><button id="autoLaunch" title="Open Codex in the dedicated Chrome profile. Sign in on first use.">Start</button><button id="manualSign" title="Reopen the same profile with automation off. Sign in, then quit Chrome to reconnect." class="light">Reinitialize</button><button id="autoStart" hidden>Check &amp; pair</button><button hidden id="retryDownload" class="light">Retry download</button><button id="autoStop" class="light" hidden>Pause</button></div>
+</div>
+<details id="autoChecks" hidden><summary>Checks</summary><div id="checkList" style="font-size:14px;padding:8px;line-height:1.75"></div></details>
+<details id="autoDiagnostics" hidden><summary>Diagnostics</summary><label for="autoFilter">Category</label>
+<select id="autoFilter"><option value="">All categories</option><option>Browser</option><option>Page</option><option>Send</option><option>Response</option><option>Verification</option><option>Downloads</option><option>Checks</option><option>Errors</option></select><button id="sscOpen" class="light">Prepare SSC report</button><button class="plain" id="autoClear">Clear log</button><small>Matched replies stay in memory here. Review before sharing.</small><small id="autoStats"></small><pre id="autoLog" style="white-space:pre-wrap;overflow:auto;max-height:155px;font-size:12px"></pre></details>
+</article>
+<article id="guide">
+<small id="eyebrow">CONNECTION CHECK</small>
+<h1 id="headline">Checking connection…</h1>
+<div id="steps" hidden>
+<div id="stageNav" hidden>
+<button id="inviteView" class="light" title="Copy the introduction and attach the signed ZIP">1 · Invite</button>
+<button id="connectView" class="light" title="Paste the conversation address and the QD_CONNECT line">2 · Connect</button>
+<button id="pairHelp" class="plain" title="See pairing steps, retry help and a short video" aria-label="Pairing help">?</button></div>
+<div id="handoff">
+<div class="stepLabel"><span>1</span>Paste the introduction in a new Codex Cloud chat<button type="button" data-movie="intro" aria-haspopup="dialog" aria-label="Show how to copy the introduction" title="Show how to copy the introduction"></button></div>
+<button id="copyIntro" aria-live="polite" disabled><span id="copyLabel">Copy introduction</span></button>
+<div class="stepLabel"><span>2</span><b id="zipLabel">Attach the ZIP to the same message</b><button type="button" data-movie="zip" aria-haspopup="dialog" aria-label="Show how to attach the ZIP" title="Show how to attach the ZIP"></button></div>
+<div id="setupSlot"></div><details id="fileOption"><summary>Use a single paste instead</summary><div id="combined" hidden><button id="copyWelcome" aria-live="polite">Copy setup</button><small id="sizeHint"></small></div>
+</details></div>
+<p id="pasteHint">Send both together. Paste the connection line below.</p>
+<section hidden id="challengePanel" style="text-align:left;margin:14px 0">
+<p class="explain">Copy the address from your browser and the QD_CONNECT line from the reply. You can paste either one anywhere in this window.</p>
+<div class="fieldTitle"><label for="challengeURL">Conversation URL</label><button type="button" data-movie="url" aria-haspopup="dialog" aria-label="Show how to copy the chat address" title="Show how to copy the chat address"></button></div><input id="challengeURL" title="Use the address bar of the same chat that received the ZIP" type="url" placeholder="https://chatgpt.com/local/…" autocomplete="off" spellcheck="false">
+<div class="fieldTitle"><label for="challengeConfig">Connection line from your chat</label><button type="button" data-movie="line" aria-haspopup="dialog" aria-label="Show how to copy the connection line" title="Show how to copy the connection line"></button></div><input id="challengeConfig" title="Copy the entire line beginning with QD_CONNECT, including the host and pin" placeholder="QD_CONNECT …" autocomplete="off" spellcheck="false">
+<small id="challengeStatus" role="status"></small>
+<progress hidden id="challengeProgress" aria-label="Pairing" style="width:100%"></progress><button disabled type="button" id="challengeRun">Open in browser</button>
+</section>
+<button hidden id="toConnect" class="light">I sent the setup →</button>
+<small id="privacy">The recipient reads decrypted messages and platform logs may retain them.</small>
+<details id="advanced"><summary>Advanced</summary>
+<div hidden id="browserTools" class="row"><button id="browserTest" class="light">Test Chrome sign-in</button><button data-movie="login" aria-label="Watch Chrome setup" title="Watch Chrome setup" aria-haspopup="dialog"></button></div>
+<label>Private tmpfs root <input id="storageRoot" spellcheck="false"></label>
+<small>Changing the storage location replaces the invitation and copies its new introduction.</small>
+<details id="compatibility"><summary>Check Codex Cloud prerequisites</summary>
+<small>Paste the test question in chat. Copy the returned keyword line and paste it anywhere here.</small>
+<button type="button" id="copyCheck">Copy test question</button>
+<small id="checkResult" role="status"></small>
+<textarea hidden readonly id="manualCheck" rows="5" aria-label="Compatibility question"></textarea>
+<small>If uploads, downloads or a required tool are unavailable, use a compatible chat. A sample download alone cannot prove pairing will work.</small>
+</details>
+</details>
+<div id="bar" role="progressbar" aria-label="Pairing files" aria-valuemin="0" aria-valuemax="2"></div>
+<div id="status" role="status"></div><button id="retry">Copy retry message</button>
+<small id="trustMode"></small><code hidden id="mine"></code>
+</div>
+</article>
+<div hidden id="thread" role="log" aria-live="polite"><details><summary><span id="connection">Paired</span> · View keys</summary><small>Chat reference · <b id="chatLabel"></b></small><small>Partner session fingerprint</small><code id="theirs"></code><small id="identityInfo"></small><code id="identityKey"></code></details>
+<details id="tests" hidden><summary>Checks</summary>
+<small id="cert" role="status">Inconclusive · Waiting for a signed receipt.</small>
+<button type="button" class="light" id="roundtrip">Test encrypted reply</button>
+<button type="button" class="light" id="recall">Check recall</button>
+<button type="button" class="light" id="loadTest">Review privacy questions</button>
+<button type="button" class="light" id="postCleanup">After session · Copy questions</button>
+<small id="postFeedback" hidden role="status"></small>
+<textarea hidden readonly id="manualQuestions" rows="5" aria-label="Post-cleanup questions"></textarea>
+<small id="testHint"></small></details>
+<div id="messages"></div></div>
+</section>
+<div id="closing" hidden role="status" aria-atomic="true">Waiting for a signed cleanup receipt…</div><details id="health" hidden><summary id="healthSummary">Final checks · Awaiting report</summary>
+<small>For a fresh report, copy these questions into the same chat. Paste the answer here. This self-report cannot independently prove erasure.</small>
+<button id="askHealth" class="light">Copy final checks</button>
+<input id="healthLine" aria-label="Final check response" placeholder="Paste QD_HEALTH here" autocomplete="off">
+<small role="status" id="healthReason"></small></details><div id="note" role="status"></div><div id="filebar"></div>
+<details id="fallback" hidden><summary>Show prompt</summary><textarea readonly rows="6" id="prompt" aria-label="Outgoing prompt"></textarea></details>
+<div hidden id="composer"><input id="uploads" type="file" multiple hidden><div id="staged"></div><small id="progress" role="status"></small><textarea id="body" rows="3" spellcheck="false" autocomplete="off" placeholder="Write a message, drop files or paste a screenshot…" aria-label="Message"></textarea><small><button type="button" data-movie="send" aria-haspopup="dialog" aria-label="How to send and receive messages" title="How to send and receive messages"></button> <span id="enterAction">Enter to prepare</span> · Shift + Enter for a new line · ⌘/Ctrl U for files</small></div>
+<dialog id="review"><h2 id="reviewTitle"></h2><p id="reviewReason"></p><button id="proceed">Continue in degraded mode</button> <button class="light" id="reviewEnd">Prepare end request</button></dialog>
+<dialog id="about"><form method="dialog"><div class="row"><b>About Quilldrop · {{VERSION}}</b><div class="spacer"></div><button autofocus class="plain">Close</button></div>
+<img src="data:image/gif;base64,{{BRAND}}" style="display:block;width:100%;margin:14px 0 5px" alt="Software Security Consultants, LLC.">
+<div style="text-align:center;color:#145f50;font-size:14px;font-weight:600">Protecting Your Most Valuable Assets</div>
+<small>© 2026 Software Security Consultants, LLC. · MIT License</small>
+<small id="ruleStatus"></small><blockquote>“Quilldrop protects the journey, but the recipient still needs to read the message.”</blockquote>
+<p>The recipient reads decrypted messages. Platform logs may retain them after cleanup.</p>
+</form></dialog>
+<footer><button id="aboutLink" class="plain">About</button><button id="projectLink" hidden class="plain">Projects</button><button type="button" class="plain" id="noticesLink">Notices</button><button type="button" hidden id="inboxHealth" aria-label="Downloads health" aria-haspopup="dialog">…</button><span id="watch">Starting inbox…</span><button hidden id="inboxHelp" type="button" aria-label="Play Downloads troubleshooting" title="Downloads walkthrough" class="light">▶</button>
+<dialog id="healthPanel" aria-labelledby="healthTitle"><h2 id="healthTitle">Downloads health</h2>
+<strong id="inboxSummary"></strong><small id="healthStats"></small>
+<code id="healthCode"></code><h3>Why did this happen?</h3><p id="healthWhy"></p>
+<h3>What to do</h3><p id="healthFix"></p>
+<h3>Expected filename</h3><code id="healthNames"></code>
+<small>Only completed files for this session are checked. A matching name alone cannot verify a reply.</small>
+<label for="healthFilename">Check a filename without opening it</label><input type="text" id="healthFilename" autocomplete="off" spellcheck="false" maxlength="256" placeholder="Paste a filename"><p id="healthMatch" role="status"></p>
+<div class="row"><button id="healthCheck">Check again</button><button class="light" id="healthGuide">▶ Troubleshoot</button><button class="plain" id="healthClose">Close</button></div></dialog>
+<dialog id="inboxGuide" aria-labelledby="inboxTitle"><h2 id="inboxTitle">Check Downloads</h2>
+<small id="inboxStep"></small><p id="inboxTip"></p>
+<div class="row"><button id="inboxNext">Next</button><button id="inboxRetry" class="light">Check again</button><button id="inboxClose" class="plain">Close</button></div></dialog><div class="spacer"></div><span id="hint"></span><input hidden type="file" multiple id="incoming" accept=".asc,.json,.txt"></footer>
+</main>
+<dialog id="nextChat" aria-labelledby="nextTitle">
+<b id="nextTitle">End this session?</b>
+<p id="carefulHelp">Careful mode waits for a verified receipt. Send the encrypted end request to the paired chat, then save the reply in Downloads. You can still read this conversation afterward.</p>
+<p>Ending locally clears this conversation and may leave the remote key behind.</p>
+<p id="draftAlert" hidden>Finish or save your draft first. Requesting cleanup closes the composer.</p>
+<button id="requestCleanup">Careful · Prepare end request</button>
+<div class="row"><button id="stay" class="light" autofocus>Cancel</button><button id="local" class="plain">End locally…</button></div>
+</dialog>
+<dialog id="leave" aria-labelledby="leaveTitle"><form method="dialog">
+<b id="leaveTitle">Start a new chat?</b>
+<p id="warning"></p>
+<div class="row"><button class="light" value="cancel" autofocus>Keep waiting</button><button id="confirmNew" value="new">Start New Chat</button></div>
+</form></dialog>
+<dialog id="notices" aria-labelledby="creditsTitle"><form method="dialog"><div class="row"><b id="creditsTitle">Quilldrop {{VERSION}} · Open source notices</b><div class="spacer"></div><button autofocus>Close</button></div>
+<p>Encrypted projects use ring and the system key store. Messaging uses Web Crypto and Java 11+. The Linux receivers require no third-party packages.</p>
+<details><summary>Desktop · Tauri 2.13.1 and Rust libraries</summary><pre id="nativeTerms"></pre></details>
+<small>Source and additional notices are included in the release ZIP.</small></form></dialog>
+<dialog id="loginGuide" aria-labelledby="loginTitle" aria-describedby="loginText">
+<div role="status"><small id="loginStep"></small><h2 id="loginTitle"></h2><p id="loginText"></p><small id="loginWait"></small></div>
+<div class="row"><button id="loginCheck">I’ve quit Chrome · Check again</button><button data-movie="login" aria-label="Watch Chrome setup" title="Watch Chrome setup" aria-haspopup="dialog"></button><button id="loginCancel" class="plain">Cancel</button></div>
+</dialog>
+<dialog id="stepMovie" aria-labelledby="movieTitle" aria-describedby="movieCaption">
+<form method="dialog"><div class="row"><b id="movieTitle"></b><button class="plain" autofocus>Close</button></div>
+<video id="lesson" playsinline controls muted></video>
+<p id="movieCaption"></p></form></dialog>
+<dialog id="projects" aria-labelledby="projectTitle">
+<div class="row"><b id="projectTitle">Projects on this device</b><button type="button" data-movie="projects" aria-haspopup="dialog" aria-label="How to save, open and delete projects" title="How to save, open and delete projects"></button><div class="spacer"></div><button autofocus class="plain" onclick="this.closest('dialog').close()">Close</button></div>
+<p>Save a read-only copy of the chat address and message text, including prepared messages. Attachments and drafts stay out. Each copy has its own key in the system key store.</p>
+<button id="projectSave">Save Project</button>
+<select id="projectList" aria-label="Saved projects by date and ID"></select>
+<div class="row"><button id="projectOpen" class="light">Open Project</button><button class="plain" id="projectDelete">Delete Project…</button></div>
+<div id="projectConfirm" hidden><p>Permanently delete this snapshot and its Keychain key? This cannot be undone.</p><button id="projectCancel" class="light">Cancel</button> <button id="projectErase">Delete permanently</button></div>
+<p role="status" id="projectStatus"></p><details hidden id="projectWhy"><summary>Why did this happen?</summary><p id="projectCause"></p><p id="projectFix"></p></details><div id="projectView"></div></dialog>
+<dialog id="helpDialog"><form method="dialog"><div class="row"><b>Pairing help</b><div class="spacer"></div><button class="plain">Close</button></div>
+<ol><li>Paste the introduction and attach the ZIP in one message.</li><li>Copy the chat URL and the whole QD_CONNECT reply into Quilldrop. A new line clears a failed readiness check.</li><li>Choose Open in browser. Your default browser handles both verification requests automatically. Save both files unchanged in Downloads if prompted. Quilldrop checks them automatically.</li></ol>
+<p>If no download arrives, check the browser profile and Downloads folder. Retry within ten minutes using the same invitation.</p>
+<button type="button" id="watchGuide">▶ Watch walkthrough</button></form></dialog>
+<dialog id="diagnostics"><form method="dialog"><b>Transfer diagnostics</b>
+<p>Session only · Select and copy to share</p>
+<textarea readonly rows="9" id="report" aria-label="Transfer events"></textarea>
+<button>Close</button></form></dialog>
+<!--ai/api/codex/contract.js--><!--engine/rules.js--><!--engine/jose.js--><!--engine/trust.js--><!--engine/session.js--><!--engine/packages.js--><!--provider.js--><!--ui/presenter.js--><!--ui/tls.js--><!--ui/chat.js--><!--ui/diagnostics.js--><!--ui/automatic.js--><!--ui/projects.js-->
+</html>

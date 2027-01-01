@@ -1,0 +1,452 @@
+{
+  "schema": "v1",
+  "labels": {
+    "PASS": "CORRECTO",
+    "FAIL": "FALLO",
+    "UNKNOWN": "DESCONOCIDO",
+    "EXPECTED": "PREVISTO",
+    "checks": "Comprobaciones",
+    "passed": "correctas",
+    "failed": "fallidas",
+    "unknown": "sin confirmar",
+    "expected": "previstas",
+    "report": "Informe de Codex",
+    "what": "Qué ocurrió",
+    "why": "Por qué",
+    "how": "Cómo resolverlo",
+    "close": "Cerrar"
+  },
+  "checks": {
+    "TEST-BROWSER-SESSION-001": "Sesión de Codex iniciada",
+    "TEST-BROWSER-CHAT-001": "Chat seleccionado disponible",
+    "TEST-PAIRING-WORKSPACE-001": "Requisitos indicados por Codex",
+    "TEST-PAIRING-UPLOAD-001": "Archivos de inicio enviados",
+    "TEST-PAIRING-PROOF-001": "Prueba firmada del receptor",
+    "TEST-PAIRING-PROOF-002": "Identidad del receptor confirmada",
+    "TEST-PAIRING-PROOF-003": "Recibo de cierre de vista previa",
+    "TEST-PAIRING-FILES-001": "Descargas de enlace retiradas",
+    "TEST-SESSION-RECEIPT-001": "Recibo firmado de eliminación de carpeta",
+    "TEST-SESSION-KEY-001": "Clave local liberada",
+    "TEST-SESSION-FILES-001": "Envíos movidos a la papelera",
+    "TEST-AGENT-EXIT-001": "Receptor cerrado",
+    "TEST-AGENT-EXIT-002": "Puerto 3000 cerrado",
+    "TEST-AGENT-FILES-001": "Carpeta temporal eliminada",
+    "TEST-AGENT-FILES-002": "Copias de trabajo eliminadas",
+    "TEST-AGENT-FILES-003": "Carpeta de instalación eliminada",
+    "TEST-AGENT-FILES-004": "Resultados cifrados y recibo conservados",
+    "TEST-AGENT-FILES-005": "Archivo de clave eliminado",
+    "TEST-AGENT-FILES-006": "Adjuntos temporales y rutas eliminados",
+    "TEST-AGENT-RECEIPT-001": "Recibo cifrado creado",
+    "TEST-AGENT-SIGNATURE-001": "Firmas verificadas",
+    "TEST-AGENT-SIGNATURE-002": "Orden verificado",
+    "TEST-AGENT-IDENTITY-001": "Remitente autenticado independientemente",
+    "TEST-AGENT-STORAGE-001": "Secretos en almacenamiento privado",
+    "TEST-AGENT-STORAGE-002": "Claves privadas excluidas de la salida",
+    "TEST-AGENT-STORAGE-003": "Sin archivos de texto claro ni eco",
+    "TEST-AGENT-PRIVACY-001": "Texto oculto al modelo y sus registros",
+    "TEST-AGENT-PRIVACY-002": "Detalles anteriores fuera de la memoria",
+    "TEST-AGENT-PRIVACY-003": "Ausencia de copias en la plataforma",
+    "TEST-AGENT-PRIVACY-004": "Otros chats privados",
+    "TEST-AGENT-SETUP-001": "ZIP verificado antes de extraer",
+    "TEST-AGENT-SETUP-002": "Acuse firmado verificado",
+    "TEST-AGENT-ACTIVE-001": "Receptor disponible entre turnos",
+    "TEST-AGENT-ACTIVE-002": "Intercambio cifrado completado",
+    "TEST-AGENT-ACTIVE-003": "Prueba de memoria desde el contexto",
+    "TEST-AGENT-TURN-001": "Referencias de respuesta correctas",
+    "TEST-AGENT-TURN-002": "Solo se devolvieron los archivos solicitados",
+    "TEST-AGENT-TURN-003": "Solicitud repetida sin duplicados",
+    "TEST-AGENT-TURN-004": "La aclaración conservó la solicitud original",
+    "TEST-SESSION-CONNECTION-001": "Conexión al chat activo"
+  },
+  "errors": {
+    "ERROR-WORKSPACE-PROCESS-001": {
+      "title": "Proceso sin continuidad",
+      "cause": "No se confirmó la continuidad del receptor.",
+      "fix": "Use un proceso en primer plano con entrada persistente."
+    },
+    "ERROR-WORKSPACE-FILES-001": {
+      "title": "Acceso a archivos sin confirmar",
+      "cause": "Falta acceso a archivos o espacio disponible.",
+      "fix": "Compruebe las cargas, las descargas y el espacio libre."
+    },
+    "ERROR-WORKSPACE-FILES-002": {
+      "title": "Carpeta de salida no disponible",
+      "cause": "Falta acceso a archivos o espacio disponible.",
+      "fix": "Compruebe las cargas, las descargas y el espacio libre."
+    },
+    "ERROR-WORKSPACE-RUNTIME-001": {
+      "title": "Falta una consola de Linux",
+      "cause": "Falta un requisito del entorno.",
+      "fix": "Compruebe Linux, Java 11 o posterior y tmpfs."
+    },
+    "ERROR-WORKSPACE-RUNTIME-002": {
+      "title": "Java no disponible",
+      "cause": "Falta un requisito del entorno.",
+      "fix": "Compruebe Linux, Java 11 o posterior y tmpfs."
+    },
+    "ERROR-WORKSPACE-RUNTIME-003": {
+      "title": "Almacenamiento temporal no disponible",
+      "cause": "Falta un requisito del entorno.",
+      "fix": "Compruebe Linux, Java 11 o posterior y tmpfs."
+    },
+    "ERROR-PAIRING-EXPIRY-001": {
+      "title": "Prueba caducada",
+      "cause": "La prueba caducó. La vista previa puede requerir otra sesión.",
+      "fix": "Inicie sesión y repita solo la verificación."
+    },
+    "ERROR-PAIRING-NETWORK-001": {
+      "title": "Sin conexión a la vista previa",
+      "cause": "Falló la conexión con la vista previa.",
+      "fix": "Compruebe la red y mantenga privada la vista previa."
+    },
+    "ERROR-PAIRING-IDENTITY-001": {
+      "title": "La clave no coincide",
+      "cause": "La clave o la prueba no coincide.",
+      "fix": "Deténgase y revise la invitación original."
+    },
+    "ERROR-PAIRING-IDENTITY-002": {
+      "title": "El desafío no coincide",
+      "cause": "La clave o la prueba no coincide.",
+      "fix": "Deténgase y revise la invitación original."
+    },
+    "ERROR-WORKSPACE-PREVIEW-001": {
+      "title": "Vista previa privada no disponible",
+      "cause": "No se confirmó la vista previa privada.",
+      "fix": "Use un entorno privado con el puerto 3000 libre. No detenga otros servicios."
+    },
+    "ERROR-PAIRING-VERIFY-001": {
+      "title": "Verificación fallida",
+      "cause": "Falló la verificación de la invitación.",
+      "fix": "Revise la hora, el ZIP firmado y su introducción."
+    },
+    "ERROR-PAIRING-VERIFY-002": {
+      "title": "Prueba incompleta",
+      "cause": "Falló la verificación de la invitación.",
+      "fix": "Revise la hora, el ZIP firmado y su introducción."
+    },
+    "ERROR-PAIRING-VERIFY-003": {
+      "title": "La huella no coincide",
+      "cause": "Falló la verificación de la invitación.",
+      "fix": "Revise la hora, el ZIP firmado y su introducción."
+    },
+    "ERROR-PAIRING-VERIFY-004": {
+      "title": "Invitación inválida",
+      "cause": "Falló la verificación de la invitación.",
+      "fix": "Revise la hora, el ZIP firmado y su introducción."
+    },
+    "ERROR-PAIRING-VERIFY-005": {
+      "title": "Relojes desincronizados",
+      "cause": "Falló la verificación de la invitación.",
+      "fix": "Revise la hora, el ZIP firmado y su introducción."
+    },
+    "ERROR-BROWSER-TLS-001": {
+      "title": "El modo estricto exige la verificación de CA restringidas",
+      "cause": "Falló una comprobación obligatoria del certificado.",
+      "fix": "Revise la hora y la red. Nunca ignore un aviso."
+    },
+    "ERROR-BROWSER-TLS-002": {
+      "title": "Nombre de certificado incorrecto",
+      "cause": "Falló una comprobación obligatoria del certificado.",
+      "fix": "Revise la hora y la red. Nunca ignore un aviso."
+    },
+    "ERROR-BROWSER-TLS-003": {
+      "title": "Certificado caducado",
+      "cause": "Falló una comprobación obligatoria del certificado.",
+      "fix": "Revise la hora y la red. Nunca ignore un aviso."
+    },
+    "ERROR-BROWSER-TLS-004": {
+      "title": "Certificado aún no válido",
+      "cause": "Falló una comprobación obligatoria del certificado.",
+      "fix": "Revise la hora y la red. Nunca ignore un aviso."
+    },
+    "ERROR-BROWSER-TLS-005": {
+      "title": "Cadena de confianza inválida",
+      "cause": "Falló una comprobación obligatoria del certificado.",
+      "fix": "Revise la hora y la red. Nunca ignore un aviso."
+    },
+    "ERROR-BROWSER-TLS-006": {
+      "title": "Política de confianza alterada",
+      "cause": "Falló una comprobación obligatoria del certificado.",
+      "fix": "Revise la hora y la red. Nunca ignore un aviso."
+    },
+    "ERROR-BROWSER-TLS-007": {
+      "title": "Conexión insegura",
+      "cause": "Falló una comprobación obligatoria del certificado.",
+      "fix": "Revise la hora y la red. Nunca ignore un aviso."
+    },
+    "ERROR-BROWSER-TLS-008": {
+      "title": "Falta el certificado",
+      "cause": "Falló una comprobación obligatoria del certificado.",
+      "fix": "Revise la hora y la red. Nunca ignore un aviso."
+    },
+    "ERROR-BROWSER-START-001": {
+      "title": "Chrome no encontrado",
+      "cause": "Chrome o su perfil no está disponible.",
+      "fix": "Compruebe Chrome y cierre el perfil dedicado antes de reiniciar."
+    },
+    "ERROR-BROWSER-START-002": {
+      "title": "Chrome no se inició",
+      "cause": "Chrome o su perfil no está disponible.",
+      "fix": "Compruebe Chrome y cierre el perfil dedicado antes de reiniciar."
+    },
+    "ERROR-BROWSER-START-003": {
+      "title": "Perfil ocupado",
+      "cause": "Chrome o su perfil no está disponible.",
+      "fix": "Compruebe Chrome y cierre el perfil dedicado antes de reiniciar."
+    },
+    "ERROR-BROWSER-START-004": {
+      "title": "Falta el perfil de prueba",
+      "cause": "Chrome o su perfil no está disponible.",
+      "fix": "Compruebe Chrome y cierre el perfil dedicado antes de reiniciar."
+    },
+    "ERROR-BROWSER-START-005": {
+      "title": "Chrome desconectado",
+      "cause": "Chrome o su perfil no está disponible.",
+      "fix": "Compruebe Chrome y cierre el perfil dedicado antes de reiniciar."
+    },
+    "ERROR-BROWSER-START-006": {
+      "title": "Pestaña cerrada",
+      "cause": "Chrome o su perfil no está disponible.",
+      "fix": "Compruebe Chrome y cierre el perfil dedicado antes de reiniciar."
+    },
+    "ERROR-BROWSER-START-007": {
+      "title": "Error de red",
+      "cause": "Chrome o su perfil no está disponible.",
+      "fix": "Compruebe Chrome y cierre el perfil dedicado antes de reiniciar."
+    },
+    "ERROR-BROWSER-UPLOAD-001": {
+      "title": "Borrador cambiado",
+      "cause": "No se confirmó el borrador o sus adjuntos.",
+      "fix": "Conserve su borrador y compruebe si ya se envió."
+    },
+    "ERROR-BROWSER-UPLOAD-002": {
+      "title": "Hay varias coincidencias",
+      "cause": "No se confirmó el borrador o sus adjuntos.",
+      "fix": "Conserve su borrador y compruebe si ya se envió."
+    },
+    "ERROR-BROWSER-UPLOAD-003": {
+      "title": "Error de carga",
+      "cause": "No se confirmó el borrador o sus adjuntos.",
+      "fix": "Conserve su borrador y compruebe si ya se envió."
+    },
+    "ERROR-BROWSER-UPLOAD-004": {
+      "title": "Se requieren varios adjuntos",
+      "cause": "No se confirmó el borrador o sus adjuntos.",
+      "fix": "Conserve su borrador y compruebe si ya se envió."
+    },
+    "ERROR-BROWSER-UPLOAD-005": {
+      "title": "Archivos de salida no disponibles",
+      "cause": "No se confirmó el borrador o sus adjuntos.",
+      "fix": "Conserve su borrador y compruebe si ya se envió."
+    },
+    "ERROR-BROWSER-CHAT-001": {
+      "title": "Destino no compatible",
+      "cause": "No se confirmó el chat de Codex.",
+      "fix": "Revise la dirección, la sesión y el espacio de trabajo."
+    },
+    "ERROR-BROWSER-CHAT-002": {
+      "title": "Página cambiada",
+      "cause": "No se confirmó el chat de Codex.",
+      "fix": "Revise la dirección, la sesión y el espacio de trabajo."
+    },
+    "ERROR-BROWSER-CHAT-003": {
+      "title": "Falta el espacio de trabajo",
+      "cause": "No se confirmó el chat de Codex.",
+      "fix": "Revise la dirección, la sesión y el espacio de trabajo."
+    },
+    "ERROR-BROWSER-CHAT-004": {
+      "title": "Cuenta sin confirmar",
+      "cause": "No se confirmó el chat de Codex.",
+      "fix": "Revise la dirección, la sesión y el espacio de trabajo."
+    },
+    "ERROR-BROWSER-CHAT-005": {
+      "title": "Inicio de sesión necesario",
+      "cause": "No se confirmó el chat de Codex.",
+      "fix": "Revise la dirección, la sesión y el espacio de trabajo."
+    },
+    "ERROR-BROWSER-CHAT-006": {
+      "title": "Editor no disponible",
+      "cause": "No se confirmó el chat de Codex.",
+      "fix": "Revise la dirección, la sesión y el espacio de trabajo."
+    },
+    "ERROR-BROWSER-CHAT-007": {
+      "title": "Se requiere Codex Cloud",
+      "cause": "No se confirmó el chat de Codex.",
+      "fix": "Revise la dirección, la sesión y el espacio de trabajo."
+    },
+    "ERROR-BROWSER-CHAT-008": {
+      "title": "Falta el identificador de conversación",
+      "cause": "No se confirmó el chat de Codex.",
+      "fix": "Revise la dirección, la sesión y el espacio de trabajo."
+    },
+    "ERROR-BROWSER-LAYOUT-001": {
+      "title": "Reglas inválidas",
+      "cause": "Falta un control o la respuesta esperada.",
+      "fix": "Revise el diagnóstico y el chat antes de reintentar."
+    },
+    "ERROR-BROWSER-LAYOUT-002": {
+      "title": "Interfaz cambiada",
+      "cause": "Falta un control o la respuesta esperada.",
+      "fix": "Revise el diagnóstico y el chat antes de reintentar."
+    },
+    "ERROR-BROWSER-LAYOUT-003": {
+      "title": "Tiempo agotado",
+      "cause": "Falta un control o la respuesta esperada.",
+      "fix": "Revise el diagnóstico y el chat antes de reintentar."
+    },
+    "ERROR-BROWSER-LAYOUT-004": {
+      "title": "Respuesta inesperada",
+      "cause": "Falta un control o la respuesta esperada.",
+      "fix": "Revise el diagnóstico y el chat antes de reintentar."
+    },
+    "ERROR-BROWSER-LAYOUT-005": {
+      "title": "Falta el botón de envío",
+      "cause": "Falta un control o la respuesta esperada.",
+      "fix": "Revise el diagnóstico y el chat antes de reintentar."
+    },
+    "ERROR-SESSION-DOWNLOAD-001": {
+      "title": "Descargas no disponible",
+      "cause": "No se pudo leer Descargas.",
+      "fix": "Compruebe los permisos antes de repetir la descarga."
+    },
+    "ERROR-SESSION-DOWNLOAD-002": {
+      "title": "Acceso denegado",
+      "cause": "No se pudo leer Descargas.",
+      "fix": "Compruebe los permisos antes de repetir la descarga."
+    },
+    "ERROR-PAIRING-SETUP-001": {
+      "title": "Inicio no disponible",
+      "cause": "Falta el paquete o su firma.",
+      "fix": "Compruebe el paquete completo en modo manual."
+    },
+    "ERROR-PAIRING-SETUP-002": {
+      "title": "Paquete incompleto",
+      "cause": "Falta el paquete o su firma.",
+      "fix": "Compruebe el paquete completo en modo manual."
+    },
+    "ERROR-SESSION-EXISTS-001": {
+      "title": "Sesión existente",
+      "cause": "Ya existe una sesión.",
+      "fix": "Busque los archivos originales antes de empezar otra."
+    },
+    "ERROR-PAIRING-KEYGEN-001": {
+      "title": "Error al crear claves",
+      "cause": "No se pudieron crear las claves.",
+      "fix": "Revise Java y el almacenamiento privado."
+    },
+    "ERROR-WORKSPACE-UNKNOWN-001": {
+      "title": "Requisito sin confirmar",
+      "cause": "Falta confirmar un requisito.",
+      "fix": "Pregunte qué requisito falta antes de reintentar."
+    },
+    "ERROR-SESSION-RECEIPT-001": {
+      "title": "Recibo rechazado",
+      "cause": "El recibo no corresponde a esta sesión.",
+      "fix": "Mantenga la sesión abierta y descargue el recibo firmado original."
+    },
+    "ERROR-PAIRING-PROOF-001": {
+      "title": "Prueba no verificada",
+      "cause": "La prueba no se pudo verificar.",
+      "fix": "Revise la hora y la descarga en el chat original."
+    },
+    "ERROR-PAIRING-PROOF-002": {
+      "title": "Archivo no disponible",
+      "cause": "La prueba no se pudo verificar.",
+      "fix": "Revise la hora y la descarga en el chat original."
+    },
+    "ERROR-PAIRING-PROOF-003": {
+      "title": "Configuración inválida",
+      "cause": "La prueba no se pudo verificar.",
+      "fix": "Revise la hora y la descarga en el chat original."
+    },
+    "ERROR-PAIRING-PROOF-004": {
+      "title": "Plazo vencido",
+      "cause": "La prueba no se pudo verificar.",
+      "fix": "Revise la hora y la descarga en el chat original."
+    },
+    "ERROR-BROWSER-QUESTION-001": {
+      "title": "Codex solicita una respuesta",
+      "cause": "Codex espera una decisión.",
+      "fix": "Revise la pregunta en Chrome antes de continuar."
+    },
+    "ERROR-SESSION-OTHER-001": {
+      "title": "Automatización en pausa",
+      "cause": "La acción no pudo confirmarse.",
+      "fix": "Revise el diagnóstico y los envíos pendientes."
+    },
+    "ERROR-SESSION-DOWNLOAD-003": {
+      "title": "No se puede leer un archivo.",
+      "cause": "Puede estar bloqueado o sin permiso de lectura.",
+      "fix": "Permite la lectura. Se reintentará en 30 segundos."
+    },
+    "ERROR-SESSION-DOWNLOAD-004": {
+      "title": "Una descarga desapareció o cambió.",
+      "cause": "Se movió o se eliminó durante la lectura.",
+      "fix": "Espera a que termine y vuelve a descargar la respuesta solo si falta."
+    },
+    "ERROR-SESSION-DOWNLOAD-005": {
+      "title": "No se pudo verificar un archivo.",
+      "cause": "Puede estar incompleto o dañado.",
+      "fix": "Comprueba el chat y descarga una copia nueva."
+    },
+    "ERROR-SESSION-DOWNLOAD-006": {
+      "title": "Un archivo mostrado sigue en Descargas.",
+      "cause": "El archivo cambió o no se pudo mover a la papelera.",
+      "fix": "Revísalo antes de eliminarlo. No es necesario reenviar el mensaje."
+    },
+    "ERROR-SESSION-DOWNLOAD-007": {
+      "title": "Se vuelve a comprobar un archivo.",
+      "cause": "Puede estar incompleto u ocupado.",
+      "fix": "Espera al próximo intento y revisa las descargas de Chrome."
+    },
+    "ERROR-SESSION-DOWNLOAD-008": {
+      "title": "Falta confirmar una descarga.",
+      "cause": "Chrome puede esperar permiso o el nombre o la carpeta pueden ser distintos.",
+      "fix": "Comprueba el nombre y la carpeta. Reintenta la descarga solo si falta."
+    },
+    "ERROR-STARTUP-KEYCHAIN-001": {
+      "title": "Firma no disponible.",
+      "cause": "No se pudo verificar la clave o la carpeta Trust.",
+      "fix": "Desbloquea el llavero, autoriza Quilldrop y reintenta. Restaura la clave original si falta."
+    },
+    "ERROR-PROJECT-KEYCHAIN-001": {
+      "title": "No se puede acceder a la clave.",
+      "cause": "El llavero puede estar bloqueado o requerir la contraseña anterior.",
+      "fix": "Desbloquea el llavero original y permite el acceso a Quilldrop."
+    },
+    "ERROR-PROJECT-KEYCHAIN-002": {
+      "title": "Falta la clave del proyecto.",
+      "cause": "La clave pudo eliminarse o pertenecer a otra cuenta.",
+      "fix": "Usa la cuenta original o recupera la clave de una copia segura."
+    },
+    "ERROR-PROJECT-VERIFY-001": {
+      "title": "No se pudo verificar el proyecto.",
+      "cause": "El archivo o la clave pueden haber cambiado.",
+      "fix": "Restaura el archivo y la clave correspondientes."
+    },
+    "ERROR-PROJECT-DELETE-001": {
+      "title": "No se confirmó la eliminación.",
+      "cause": "La clave o el archivo podrían haberse eliminado.",
+      "fix": "Actualiza Proyectos y comprueba el llavero y la carpeta."
+    },
+    "ERROR-PROJECT-FILE-001": {
+      "title": "Almacenamiento no disponible.",
+      "cause": "Puede faltar el archivo o el permiso.",
+      "fix": "Comprueba el espacio y los permisos."
+    },
+    "ERROR-PROJECT-FILE-002": {
+      "title": "Proyecto demasiado grande.",
+      "cause": "El límite es de 16 MiB.",
+      "fix": "Guarda una conversación más corta."
+    },
+    "ERROR-WORKSPACE-PORT-001": {
+      "title": "El puerto 3000 está ocupado.",
+      "cause": "Otro servicio puede estar usando el puerto del receptor.",
+      "fix": "No detenga el otro servicio. Espere a que termine o elija otro entorno privado."
+    }
+  },
+  "expected": {
+    "TEST-AGENT-PRIVACY-001": "El receptor vio el texto sin cifrar",
+    "TEST-AGENT-PRIVACY-002": "Se recordaron detalles anteriores"
+  }
+}

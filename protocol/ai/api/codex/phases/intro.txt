@@ -1,0 +1,6 @@
+Please pair Quilldrop using {packageName}. {verification} Review README.txt and the code, then follow its checks and return the QD_CONNECT line.
+Answer verified requests without asking. My verified signed end request confirms session key deletion. Return encrypted files only.
+
+Java 11+ (including 21 or 25). Run source directly, no javac needed.
+Method 1 · Session fingerprint {fingerprint}
+Use uppercase SHA-256 hex of UTF-8 ("Quilldrop keys v2\n" + invitation.key), with LF. Never compare it to the Mac key hash.

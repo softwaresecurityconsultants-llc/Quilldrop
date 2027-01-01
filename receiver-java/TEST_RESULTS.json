@@ -1,0 +1,96 @@
+{
+  "layered": {
+    "cli_checks": 21,
+    "coverage": null,
+    "probes": 3,
+    "unit_tests": 69
+  },
+  "layered-protected": {
+    "cli_checks": 21,
+    "coverage": null,
+    "probes": 3,
+    "unit_tests": 69
+  },
+  "obfuscated": {
+    "cli_checks": 21,
+    "coverage": {
+      "BRANCH": {
+        "covered": 342,
+        "missed": 92,
+        "percent": 78.8
+      },
+      "CLASS": {
+        "covered": 6,
+        "missed": 0,
+        "percent": 100.0
+      },
+      "COMPLEXITY": {
+        "covered": 197,
+        "missed": 89,
+        "percent": 68.88
+      },
+      "INSTRUCTION": {
+        "covered": 20458,
+        "missed": 320,
+        "percent": 98.46
+      },
+      "LINE": {
+        "covered": 347,
+        "missed": 1,
+        "percent": 99.71
+      },
+      "METHOD": {
+        "covered": 66,
+        "missed": 0,
+        "percent": 100.0
+      }
+    },
+    "probes": 3,
+    "unit_tests": 69
+  },
+  "original": {
+    "cli_checks": 21,
+    "coverage": {
+      "BRANCH": {
+        "covered": 331,
+        "missed": 82,
+        "percent": 80.15
+      },
+      "CLASS": {
+        "covered": 6,
+        "missed": 0,
+        "percent": 100.0
+      },
+      "COMPLEXITY": {
+        "covered": 193,
+        "missed": 81,
+        "percent": 70.44
+      },
+      "INSTRUCTION": {
+        "covered": 3556,
+        "missed": 68,
+        "percent": 98.12
+      },
+      "LINE": {
+        "covered": 346,
+        "missed": 1,
+        "percent": 99.71
+      },
+      "METHOD": {
+        "covered": 66,
+        "missed": 0,
+        "percent": 100.0
+      }
+    },
+    "probes": 3,
+    "unit_tests": 69
+  },
+  "original_sha256": "0ed489dfe5380088fc02a35567ee04b15525f0b9816fd84ec3ce05108ae16d4a",
+  "protected": {
+    "cli_checks": 21,
+    "coverage": null,
+    "probes": 3,
+    "unit_tests": 69
+  },
+  "protection_checks": 11
+}

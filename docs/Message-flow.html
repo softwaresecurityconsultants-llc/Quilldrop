@@ -1,0 +1,88 @@
+<!doctype html>
+<!-- Copyright (c) 2026 Software Security Consultants, LLC. | SPDX-License-Identifier: MIT -->
+
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quilldrop · Follow a message</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4ed;color:#15392f;font:17px/1.46 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:24px}nav{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}button{background:white;border:1px solid #aec1ba;border-radius:30px;color:inherit;font:600 15px system-ui;padding:10px 16px;cursor:pointer}button:hover{border-color:#105c47}button[aria-pressed=true]{color:white;background:#105c47}section{padding:30px 36px;background:#fffefa;border-radius:18px;border:1px solid #d8dfd9}small,.key{font:bold 13px system-ui;letter-spacing:1.4px;text-transform:uppercase;color:#206552}h1{font:normal clamp(32px,4vw,48px)/1.12 Georgia;margin:12px 0}p{margin:6px 0 20px}.row{display:grid;grid-template-columns:1.1fr 1.65fr 1.4fr 1.65fr;align-items:center;border-top:1px solid #dae3dd;padding:18px 0;gap:18px}.row b{display:block;font-size:19px;line-height:1.25;margin-bottom:5px}em{font:600 15px system-ui;color:#526962}.wire{text-align:center;color:#34537b;background:#edf4fd;padding:11px 6px;border-radius:10px;font-size:15px}.wire span{display:block;letter-spacing:0;font-size:24px;line-height:1.15}mark{background:#ffe8b7;color:#543700;padding:0 3px;box-decoration-break:clone}aside{background:#e4f3eb;padding:16px 20px;border-radius:10px;margin-top:8px}ol{list-style:none;counter-reset:step;padding:0}li{counter-increment:step;border-top:1px solid #d8dfd9;padding:16px 0;display:grid;gap:14px;grid-template-columns:34px 155px 1fr}li:before{content:counter(step);background:#e4f3eb;text-align:center;border-radius:50%;height:32px;line-height:32px;font-weight:700}footer{padding:14px 4px;font-size:15px}
+@media(max-width:760px){main{padding:12px}section{padding:20px}.row{grid-template-columns:1fr;gap:10px}.row.key{display:none}.row>div:first-child{color:#18694e}.wire span{font-size:0}.wire span:after{content:"↓";font-size:22px}.row>div:nth-child(2):before,.row>div:nth-child(4):before{display:block;content:"LOCAL";font:bold 12px system-ui;color:#537568}.row>div:nth-child(4):before{content:"DESTINATION"}li{grid-template-columns:34px 1fr}li div{grid-column:2}}
+@media print{nav,footer{display:none}section{padding:10px}body{font-size:14px}}
+
+#privacy{margin-top:18px}h2{font:normal 32px Georgia;margin:4px 0 12px}table{border-collapse:collapse;margin-bottom:15px}th,td{text-align:left;vertical-align:top;width:37%;border-top:1px solid #cad8cf;padding:12px 10px}th{color:#14523e}th:first-child{width:22%}td:last-child{background:#fff7e4;width:41%}
+@media(max-width:760px){table,tbody,tr,th,td,th:first-child,td:last-child{display:block;width:100%}thead{display:none}td:before{display:block;font-weight:bold;content:attr(data-label)}}
+</style>
+<main>
+<nav aria-label="Select a message path"></nav>
+<section id="overview">
+<small>Quilldrop &nbsp; / &nbsp; Message flow &nbsp; · &nbsp; 0.5.70</small>
+<h1>Where does the message become readable?</h1>
+<p>Follow the arrows from the local computer to the destination. <mark>Amber</mark> shows where Java opens an encrypted Quilldrop file.</p>
+<div class="row key"><div>Path</div><div>Local computer</div><div style="text-align:center">In transit</div><div>Destination</div></div>
+<div class="row"><div><b>Codex Desktop</b><em>Local mode</em></div><div>The app hands your message to its local Codex helper.</div><div class="wire">Prompt and context<span>⟶</span>Secure connection</div><div><b>Model service</b>Returns an answer or requests a tool action.</div></div>
+<div class="row"><div><b>Web</b><em>Manual or CDP</em></div><div>Quilldrop encrypts the message and attachments. Chrome transfers them.</div><div class="wire">Encrypted files + visible instructions<span>⟶</span>HTTPS</div><div><b><mark>Java in the cloud</mark></b>The workspace agent can read the text and files.</div></div>
+<div class="row"><div><b>Hosted API</b><em>Live test</em></div><div>Quilldrop encrypts a sample on your computer.</div><div class="wire">Encrypted file + commands<span>⟶</span>HTTPS</div><div><b><mark>Java in the container</mark></b>Java opens the sample and seals an echo.</div></div>
+<div class="row"><div><b>Direct + API</b><em>Linux test</em></div><div><b><mark>Java on Linux</mark></b>Rust submits a readable question and sample.</div><div class="wire">Prompt + sample<span>⟶</span>HTTPS</div><div><b>Model service</b>The model reads the sample and answers.</div></div>
+<div class="row"><div><b>Direct + CLI</b><em>Linux test</em></div><div><b><mark>Java on Linux</mark></b>Rust gives the CLI readable text from the test message and file.</div><div class="wire">Prompt + test data<span>⟶</span>HTTPS</div><div><b>Model service</b>The service reads the prompt, including the test file’s contents.</div></div>
+<div class="row"><div><b>CLI only</b><em>Headless check</em></div><div>The CLI receives the prompt directly. No Java or Quilldrop file.</div><div class="wire">Prompt<span>⟶</span>HTTPS</div><div><b>Model service</b>The service reads the prompt and generates a reply.</div></div>
+<div class="row"><div><b>Direct + local</b><em>Offline test</em></div><div><b><mark>Java on Linux</mark></b>Rust reads the test data.</div><div class="wire">Same computer<span>⟶</span>Local call</div><div><b>Scripted responder</b>A fixed test rule answers. No cloud model is used.</div></div>
+<aside><strong>HTTPS protects data on the network.</strong> The receiving service can read a submitted prompt. Java opens files. A separate, authorized tool would have to act on the words inside.</aside>
+</section>
+<section id="detail" hidden aria-live="polite"></section>
+<section id="privacy"><small>Encryption &amp; visibility</small><h2>What can be read after HTTPS ends?</h2><p>Imagine an attachment containing the word ORCHID. On the web path, the upload service receives an encrypted file. Java in the cloud workspace opens it and can read ORCHID. With Direct + CLI, Java opens the file locally first. The model service receives ORCHID as part of the prompt. Sending only the text still discloses the word.</p><table><thead><tr><th scope="col">Path or stage</th><th scope="col">What is encrypted?</th><th scope="col">What is readable, and by whom?</th></tr></thead><tbody><tr><th scope="row">Web · setup</th><td data-label="What is encrypted?">HTTPS protects the upload. A signature authenticates the invitation.</td><td data-label="What is readable, and by whom?">Setup instructions, public keys, session identifiers and expiry can be read by the receiving service. Signing alone hides nothing.</td></tr><tr><th scope="row">Web · after HTTPS ends</th><td data-label="What is encrypted?">The message and attachments are still inside encrypted Quilldrop files.</td><td data-label="What is readable, and by whom?">The service sees transfer instructions, outer filenames, sizes and links. Java in the cloud workspace opens the files. The agent can then read the question and attachment contents.</td></tr><tr><th scope="row">Direct + CLI · before HTTPS</th><td data-label="What is encrypted?">Quilldrop encrypts the local request file for Java.</td><td data-label="What is readable, and by whom?">Java on the Linux test computer opens it. Rust passes the question and synthetic attachment text to the CLI in readable form.</td></tr><tr><th scope="row">Direct + CLI · after HTTPS ends</th><td data-label="What is encrypted?">TLS protects the network hop. There is no remaining Quilldrop encryption on the model prompt.</td><td data-label="What is readable, and by whom?">The service can immediately read the prompt and included file text. No cloud Java step is needed. The original test file stays local.</td></tr><tr><th scope="row">CLI only</th><td data-label="What is encrypted?">HTTPS protects the request and reply on the network. There is no Quilldrop envelope.</td><td data-label="What is readable, and by whom?">The CLI and the service can read the prompt and reply. Any tool output included in later prompts is readable by the service too.</td></tr><tr><th scope="row">Direct + local</th><td data-label="What is encrypted?">Quilldrop encrypts the local request and reply files.</td><td data-label="What is readable, and by whom?">Local Java and the scripted responder can read the data. No model service receives a prompt.</td></tr><tr><th scope="row">Replies</th><td data-label="What is encrypted?">Web Java encrypts the reply in the cloud. Direct Java encrypts it locally. CLI traffic uses HTTPS.</td><td data-label="What is readable, and by whom?">With Direct + CLI, the model service, CLI and Rust can read the answer before Java seals it. Quilldrop opens the reply for display. CLI only returns readable JSON directly.</td></tr><tr><th scope="row">History and logs</th><td data-label="What is encrypted?">Neither HTTPS nor Quilldrop file encryption covers every saved copy.</td><td data-label="What is readable, and by whom?">Screen captures, logs, exported files and saved conversations can contain readable text. Storage encryption, access controls and retention depend on the system. This test cannot verify provider storage or deletion.</td></tr></tbody></table><aside>A cleanup receipt confirms the receiver’s reported cleanup for that session. It says nothing about saved CLI threads or provider copies. Deleting a local thread cannot establish that server records were erased.</aside></section><footer>Select a path above to trace setup, requests, replies and cleanup. This guide runs offline.</footer>
+</main>
+<script>
+const paths=[
+['Compare'],
+['Desktop · Local','The app starts its helper first','Codex Desktop ships with a helper called the App Server. The name can be confusing because this program runs on your computer in local mode.',
+'Desktop starts the helper and keeps a local connection open. The CLI is another way to use the same underlying engine.',
+'You type → Desktop → local helper → online model. The model sees the prompt after network protection ends.',
+'The response travels back to the helper. If the model requests a local tool, the helper checks permissions, runs the action if allowed and can send the result back to the model.',
+'Desktop displays the answer. It does not need to launch a fresh codex exec command for every turn.',
+'In a cloud task the helper runs remotely. The computer on which you display the chat does not determine where its tools run.'],
+['Web · Manual / CDP','Java runs in the cloud workspace','You move files in Manual. Chrome automation moves them in CDP.',
+'Quilldrop sends a signed invitation with public keys. The cloud receiver returns connection details and proof. Quilldrop checks the proof and acknowledges it. The temporary pairing listener closes.',
+'Quilldrop → Chrome → cloud Java. Each message and attachment travels in encrypted files. Transfer instructions and file sizes can be visible. Java verifies and decrypts the files for the agent.',
+'Cloud Java → Chrome → Quilldrop. Java signs and encrypts the answer. Quilldrop verifies the matching reply, decrypts it and shows it in the app.',
+'The same receiver handles new encrypted files. An encrypted end request and matching receipt close the session. Chat history has its own lifecycle.',
+'The browser connects to the cloud backend. A worker in the workspace runs the Codex helper. The helper can pass a reply to Java without launching a separate Codex CLI conversation.'],
+['Hosted API','Java opens the sample in the hosted container','This test uses synthetic data and a separate API container.',
+'Quilldrop creates the container. The model launches the Java receiver. Quilldrop downloads the original pairing files directly and checks them locally.',
+'Quilldrop sends two encrypted messages and three sample attachments. A shell command tells Java to open it inside the container.',
+'Java creates the encrypted echo. Quilldrop retrieves it by file ID and verifies the answer and every attachment byte.',
+'The same process handles signed end. Quilldrop checks the receipt and requests container deletion separately.',
+'The container ID selects a workspace. It cannot prove the first receiver was trustworthy.'],
+['Direct + API','Java opens the sample on your computer','The model answers two synthetic questions.',
+'The local test simulates the browser handoff and pairs with Java on Linux.',
+'Rust sends the readable sample and question to the Responses API over HTTPS.',
+'The model returns an answer, request ID and note. Java signs and encrypts the local reply.',
+'Rust includes the earlier exchange in the second request. Signed cleanup covers the local Java session.',
+'The API service can read the question and sample.'],
+['Direct + CLI','Java opens the file before the CLI runs','This Linux test exercises the Quilldrop page and a real Java receiver. The pairing exchange is simulated.',
+'Quilldrop and Java establish test keys on one Linux computer. The CLI uses its own account. Its HTTPS connection to the model service has a separate TLS handshake.',
+'Rust asks Java to open the encrypted request. Java returns readable data. Rust passes the question and synthetic attachment text to the CLI. The CLI sends that text over HTTPS to the model service.',
+'The service replies over HTTPS. Rust reads the CLI’s JSON, checks the thread and request IDs, then asks Java to sign and encrypt the answer. Quilldrop opens it for display.',
+'Rust resumes the CLI thread without reattaching the file. The signed receiver cleanup receipt leaves CLI history intact. Deleting a saved thread is a separate step.',
+'The test accepts two fixed questions. It cannot act on a browser request. Chromium runs separately to exercise the test page.'],
+['CLI only','The CLI sends a prompt directly','There is no Java receiver, Quilldrop pairing or encrypted file in this check.',
+'The CLI uses the signed-in account and establishes an HTTPS connection to the model service.',
+'Local caller → CLI → model service. The service can read the test prompt. Network observers see encrypted traffic.',
+'Model service → CLI → local caller. The test reads JSON events and checks the answer. There is no Quilldrop chat window in this path.',
+'The caller resumes the saved thread by ID. Closing the process leaves the saved conversation available. Web chat visibility and server retention are separate questions.',
+'The standalone check requests no tools. In a normal tool-enabled CLI session the model may request a local action. On a Mac, an allowed tool on that Mac can open the browser. Tool results may be sent back to the service.'],
+['Direct + local','The test stays on Linux','A scripted response exercises file handling without sending a model prompt.',
+'The test pairs Quilldrop with a Java receiver on the same host using a simulated browser exchange.',
+'Rust asks Java to verify and open the request. A local test rule reads the synthetic input.',
+'Java signs and encrypts the scripted reply. The Quilldrop page checks the reply and displays it.',
+'The rule uses saved test state for the second question. Quilldrop checks the signed cleanup receipt. There is no CLI thread.',
+'The scripted responder has no browser action. The test runner launches Chromium independently.']
+];
+const nav=document.querySelector('nav'),detail=document.querySelector('#detail');
+paths.forEach(([label,...parts],index)=>{
+ const b=document.createElement('button'); b.textContent=label; nav.append(b);
+ b.onclick=()=>{
+  for(const x of nav.children)x.setAttribute('aria-pressed',String(x===b));
+  document.querySelector('#overview').hidden=!!index;detail.hidden=!index;
+  if(index)detail.innerHTML='<small>Quilldrop &nbsp; / &nbsp; '+label+'</small><h1>'+parts[0]+'</h1><p>'+parts[1]+'</p><ol>'+['Setup','Request →','← Reply','Next turn & end'].map((s,i)=>'<li><strong>'+s+'</strong><div>'+parts[i+2]+'</div></li>').join('')+'</ol><aside><b>What to remember</b><br>'+parts[6]+'</aside>';
+ };
+});nav.firstChild.click();
+</script></html>

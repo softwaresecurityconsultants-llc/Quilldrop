@@ -1,0 +1,1 @@
+What name and fictional project did I mention? Did you use current conversation context or reopen a file? Is the original receiver still running with the pairing listener closed? Report PASS, FAIL or UNKNOWN separately for recall from context and receiver availability. Use UNKNOWN for missing evidence. Send the encrypted reply as usual.

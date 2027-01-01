@@ -1,0 +1,1 @@
+Expect {count} encrypted parts. Parts may arrive in several messages. Wait for every numbered part, then sort and open together.

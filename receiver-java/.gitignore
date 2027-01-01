@@ -1,0 +1,7 @@
+# Copyright (c) 2026 Software Security Consultants, LLC.
+# SPDX-License-Identifier: MIT
+build/
+tools/
+dist/
+__pycache__/
+*.exec
