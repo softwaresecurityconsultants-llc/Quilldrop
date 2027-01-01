@@ -39,6 +39,7 @@ These checks cover the active ChatGPT document at the times Quilldrop interacts 
 
 ## Recovery
 
+- **Private preview shows “404 — No portal here”** — In the browser profile Quilldrop opened, check that you are using the same OpenAI account and workspace as the Codex chat. The embedded preview can work while a separate browser is signed in to another account. If the proof download times out, select **Got a 404? Try these steps** in Manual or Automatic. Check Downloads and choose **Retry verification** while pairing is active. If the preview has expired, start a new pairing. A missing download alone cannot establish the HTTP status.
 - **Chrome or tab closed** — Choose **Restart Chrome & reconnect**. A paired session reopens its chat. Inspect any unsent draft or previous send before retrying. A new pairing requires a fresh **Check & pair** action. If a proof request failed, inspect the existing connection line in Manual before sending another setup ZIP.
 - **A reply did not arrive** — Quilldrop offers **Retry download** after 60 seconds or on reconnect with a pending file. Check Downloads first. The button makes the previous link eligible again, without resending the message. Verified files are moved to Trash when unchanged. Keep unrelated and edited files for manual review.
 

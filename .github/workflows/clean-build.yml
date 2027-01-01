@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-15]
+        os: [ubuntu-24.04, macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
@@ -31,6 +31,9 @@ jobs:
             --disable-background-networking --user-data-dir="$profile" \
             --dump-dom 'data:text/html,<title>Quilldrop</title>' | grep -F '<title>Quilldrop</title>'
           echo "QD_CHROME=$chrome" >> "$GITHUB_ENV"
-      - run: bash certify.sh --only setup --only preflight --only installer
+      - run: bash certify.sh --only setup --only automatic-ui --only preflight --only installer
+      - name: Verify private preview retries and expiration with a local receiver
+        if: runner.os == 'Linux'
+        run: bash certify.sh --only direct --only thread
       - run: QD_OFFLINE=1 bash scripts/build.sh --assets
       - run: git diff --exit-code && test -z "$(git status --porcelain)"

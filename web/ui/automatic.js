@@ -127,6 +127,7 @@ if(invoke)window.autoUI=(()=>{
  const show=(text,error=false,code)=>{
   $('retryProof').hidden=$('retryProof').disabled=true;
   $('autoRecovery').hidden=!error||!active;
+  $('autoPreviewHelp').hidden=true;
   $('autoRetry').hidden=$('autoRetry').disabled=true;
   if(error)explain(text,code);
   const status=$('autoStatus');
@@ -813,7 +814,8 @@ if(invoke)window.autoUI=(()=>{
      return;
     }
     const expired=['timeout','time'].includes(c.proofError);
-    show(expired?'Proof expired. Finish preview sign-in and check Downloads, then retry verification.':$('challengeStatus').textContent,true,expired?'previewWait':c.proofError);
+    show($('challengeStatus').textContent,true,expired?'previewWait':c.proofError);
+    $('autoPreviewHelp').hidden=c.proofError!=='timeout';
     $('autoProgress').hidden=true;
     const retry=$('retryProof');
     retry.hidden=retry.disabled=false;

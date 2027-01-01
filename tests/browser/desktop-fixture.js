@@ -71,7 +71,7 @@ async function desktop(width=660,height=800,thread=url,recipient,block){
    if(cmd==='browser_challenge'){
     window.challenge=args;
     window.challengeCount=(window.challengeCount||0)+1;
-    if(window.expired){window.expired=false;return 'timeout'}
+    if(window.proofErrors?.length&&!args.config.startsWith('ACK '))return window.proofErrors.shift();
     if(window.holdProof)await new Promise(resolve=>window.resumeProof=resolve);
     if(window.directProof&&!args.config.startsWith('ACK '))return JSON.stringify(await window.directProof);
     if(!window.pair&&!window.directProof)return 'pin';

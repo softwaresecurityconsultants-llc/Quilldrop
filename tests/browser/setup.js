@@ -95,7 +95,29 @@ test('Desktop setup, invitation identity, verification and manual pairing',async
  await paste(line+'\n');assert.ok(await p.isHidden('#challengeProgress')&&await p.isEnabled('#challengeRun'));assert.match(await inner('#challengeStatus'),/Downloads/);
  assert.equal(await p.inputValue('#challengeURL'),url);assert.equal(await p.inputValue('#challengeConfig'),line);assert.equal(await ev('session.id'),original);
  assert.ok(await ev("session.state===State.WAIT&&session.engine.status().phase==='pairing'"));assert.equal(await inner('#challengeRun'),'Open in browser');
+ const simulate=code=>p.evaluate(async code=>{
+  const collect=manualBrowserProvider.collect;
+  try{
+   manualBrowserProvider.collect=async()=>code;
+   await document.querySelector('#challengeRun').onclick();
+  }finally{manualBrowserProvider.collect=collect}
+ },code);
+ await simulate('timeout');
+ assert.doesNotMatch(await inner('#challengeStatus'),/404|expired/i);
+ await p.press('#manualPreviewHelp','Enter');
+ await p.waitForSelector('#previewHelp[open]');
+ const guide=await inner('#previewHelp');
+ for(const hint of ['same OpenAI account and workspace','browser profile','Downloads','Retry verification','60-second','10 minutes','New Chat'])assert.ok(guide.includes(hint),hint);
+ await p.keyboard.press('Escape');
+ await wait("document.activeElement.id==='manualPreviewHelp'");
+ for(const [code,reason] of [['tls',/System TLS/],['issuer',/Strict mode/],['pin',/signing key changed/],['binding',/did not match/],['time',/response expired/]]){
+  await simulate(code);
+  assert.match(await inner('#challengeStatus'),reason);
+  assert.ok(await p.isHidden('#manualPreviewHelp'));
+  assert.ok(await ev("session.state===State.WAIT&&session.engine.status().phase==='pairing'"));
+ }
  await ev('window.noBrowser=true');await click('#challengeRun');await wait("!session.busy&&document.querySelector('#challengeStatus').textContent.includes('default browser')");
+ assert.ok(await p.isHidden('#manualPreviewHelp'));
  assert.ok(await ev("session.engine.status().phase==='pairing'"));await ev('window.noBrowser=false');await click('#challengeRun');assert.ok(await ev("session.engine.status().phase==='pairing'"));
  await p.evaluate(async()=>{
    const api=session.engine, me=await QD.generate(),invite=JSON.parse(api.invitation);
@@ -105,7 +127,11 @@ test('Desktop setup, invitation identity, verification and manual pairing',async
    try{await api.pair('proof',raw);throw Error('bypass')}catch(e){if(!e.message.includes('Browser challenge'))throw e}
    window.proofData=JSON.stringify({file:{},proof:raw,method:api.method,id:api.id,ready:'QD_READY_1',nonce:'c'.repeat(64),fingerprint:me.fp});
   });
+ await simulate('timeout');
+ assert.ok(await p.isVisible('#manualPreviewHelp'));
  const prev=await ev('intro');await click('#challengeRun');
+ assert.ok(await ev("document.querySelector('#manualPreviewHelp').hidden"));
+ assert.equal(await ev('session.id'),original);
  for(const n of [1,2]){
   await wait('window.opens?.length==='+n);assert.ok((await inner('#challengeRun')).startsWith(n+' of 2'));
   assert.ok(await p.isDisabled('#challengeRun'));assert.equal(await p.count('#copyPairLink'),0);assert.deepEqual(await ev('window.opens'),[1,2].slice(0,n));assert.equal(await ev('intro'),prev);await ev('window.advance()')

@@ -509,19 +509,40 @@ test('stress · distinct chats, single sends, signed end, rejected receipt and k
  const sorted=[...times].sort((a,b)=>a-b);
  t.diagnostic('Fixture consistency 5/5, median '+sorted[2]+' ms, p95 '+sorted[4]+' ms');
 });
-test('expired preview · retry only proof without resending files',async()=>{
+test('missing proof download · retry only proof without resending files',async()=>{
  const p=await desktop();
  try{
-  await p.evaluate(()=>{window.pair=true;window.expired=true});
+  await p.evaluate(()=>{window.pair=true;window.proofErrors=['timeout']});
   await p.click('#autoLaunch');await p.click('#autoNext');await p.click('#autoStart');
   await p.waitForSelector('#retryProof:enabled');
+  assert.doesNotMatch(await p.innerText('#autoStatus'),/404|Proof expired/);
+  await p.press('#autoPreviewHelp','Enter');
+  await p.waitForSelector('#previewHelp[open]');
+  assert.match(await p.innerText('#previewHelp'),/same OpenAI account and workspace/);
+  await p.keyboard.press('Escape');
+  await p.waitForFunction(()=>document.activeElement.id==='autoPreviewHelp');
   assert.ok(await p.isDisabled('#autoLaunch'));
   await p.click('#autoExplain');assert.match(await p.innerText('#cause'),/separate OpenAI sign-in/);
   await p.click('#autoHelp button');
   await burst(p,'retryProof');await p.waitForSelector('#review[open]');
+  assert.ok(await p.isHidden('#autoPreviewHelp'));
   assert.deepEqual(await p.evaluate(()=>[challengeCount,calls.filter(a=>a.kind==='send').length]),[3,2]);
  }finally{await p.close()}
 });
+for(const [error,reason] of [['time',/response expired/],['tls',/System TLS/],['pin',/signing key changed/],['binding',/did not match/]]){
+ test('Automatic proof failure · '+error+' stays distinct from a missing download',async()=>{
+  const p=await desktop();
+  try{
+   await p.evaluate(code=>{window.pair=true;window.proofErrors=[code]},error);
+   await p.click('#autoLaunch');await p.click('#autoNext');await p.click('#autoStart');
+   await p.waitForSelector('#autoRecovery');
+   assert.match(await p.innerText('#autoStatus'),reason);
+   assert.ok(await p.isHidden('#autoPreviewHelp'));
+   assert.equal(await p.isVisible('#retryProof'),error==='time');
+   assert.ok(await p.evaluate(()=>session.state===State.WAIT));
+  }finally{await p.close()}
+ });
+}
 test('question interrupts the wizard until Resume and never resends',async()=>{
  const p=await desktop();
  try{

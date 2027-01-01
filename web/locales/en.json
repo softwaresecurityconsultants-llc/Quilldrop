@@ -90,9 +90,9 @@
       "fix": "Check the missing capability in Codex Cloud. Select a compatible environment before retrying."
     },
     "ERROR-PAIRING-EXPIRY-001": {
-      "title": "Proof expired.",
+      "title": "Verification did not finish in time.",
       "cause": "The private preview may need a separate OpenAI sign-in. A proof is valid for only 60 seconds.",
-      "fix": "Finish signing in to the private preview, check Downloads and choose Retry verification. This requests a fresh proof without sending another ZIP."
+      "fix": "Use the same OpenAI account and workspace as this chat. Check Downloads and choose Retry verification for a fresh proof."
     },
     "ERROR-PAIRING-NETWORK-001": {
       "title": "Preview connection failed.",

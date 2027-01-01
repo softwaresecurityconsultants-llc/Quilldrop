@@ -46,10 +46,15 @@ fn preview_browser_dispatch(){
  }
  assert_eq!(run(&config.replacen("bbbb","dead",1),&folder,|_|panic!()),Err("tls"));
  assert_eq!(monitored(&config,&folder,|_|true,||false),Err("closed"));
- assert_eq!(run(&config,&folder,|url|{
-    assert!(valid(url.strip_prefix(&format!("https://{host}/download/")).unwrap(),64));
-    false
- }),Err("browser"));
+ let mut challenges=std::collections::HashSet::new();
+ for _ in 0..2 {
+    assert_eq!(run(&config,&folder,|url|{
+       let nonce=url.strip_prefix(&format!("https://{host}/download/")).unwrap();
+       assert!(valid(nonce,64));
+       assert!(challenges.insert(nonce.to_owned()),"retry reused a challenge");
+       false
+    }),Err("browser"));
+ }
  let nonce="c".repeat(64);
  let sig="A".repeat(86);
  assert_eq!(run(&format!("ACK {host} {nonce} {sig} {pin} {id}"),&folder,|url|{
@@ -67,11 +72,11 @@ pub fn check_sample(){
  let check=|v:&[u8],h:&str,p:&str,i:&str,n:&str,t:u64,ack:Option<&str>| verify(v,h,p,i,n,t,ack);
  let response=check(&data,host,pin,id,nonce,start,a).unwrap();
  if a.is_some(){assert_eq!(response["receipt"],true)}else{assert_eq!(response["ready"],"QD_READY_1")}
- assert!(check(&data,host,"wrong",id,nonce,start,a).is_err());
- assert!(check(&data,host,pin,"other",nonce,start,a).is_err());
- assert!(check(&data,"other",pin,id,nonce,start,a).is_err());
- assert!(check(&data,host,pin,id,"other",start,a).is_err());
- assert!(check(&data,host,pin,id,nonce,start-60000,a).is_err());
+ assert_eq!(check(&data,host,"wrong",id,nonce,start,a).unwrap_err(),"pin");
+ assert_eq!(check(&data,host,pin,"other",nonce,start,a).unwrap_err(),"binding");
+ assert_eq!(check(&data,"other",pin,id,nonce,start,a).unwrap_err(),"binding");
+ assert_eq!(check(&data,host,pin,id,"other",start,a).unwrap_err(),"binding");
+ assert_eq!(check(&data,host,pin,id,nonce,start-60000,a).unwrap_err(),"time");
  assert!(check(&data,host,pin,id,nonce,start,Some("invalid")).is_err());
  let mut bad:Value=serde_json::from_slice(&data).unwrap();
  bad["body"]=json!("{}");

@@ -77,6 +77,7 @@ for(const method of ['01-java21']){
    const blob=await r.json()
    await assert.rejects(()=>c.check({...blob,body:'{}'}))
    const next=challenge(thread,origin,pin)
+   assert.ok(next.nonce!==c.nonce)
    acceptedNonce=next.nonce
    bridgeResult=(await next.check(await preview(await fetch(url+next.nonce),next.nonce,'proof'))).payload
    assert.equal(bridgeResult.id,api.id);assert.equal(bridgeResult.method,method)
@@ -86,6 +87,13 @@ for(const method of ['01-java21']){
    await assert.rejects(api.pair('proof',bridgeResult.proof))
    await assert.rejects(api.pairBrowser({...bridgeResult,ready:'wrong'}))
    await assert.rejects(api.pairBrowser({...bridgeResult,id:'wrong'}))
+   // The invitation lifetime is independent of the short proof download window.
+   const clock=Date.now
+   try{
+    Date.now=()=>JSON.parse(api.invitation).expires*1000
+    await assert.rejects(api.pairBrowser(bridgeResult),/Session expired/)
+    assert.equal(api.status().phase,'pairing')
+   }finally{Date.now=clock}
    if(issue){
     await assert.rejects(api.pairBrowser(bridgeResult));
     const proof=JSON.parse(bridgeResult.proof);

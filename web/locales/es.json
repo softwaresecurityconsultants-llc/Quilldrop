@@ -90,9 +90,9 @@
       "fix": "Compruebe Linux, Java 11 o posterior y tmpfs."
     },
     "ERROR-PAIRING-EXPIRY-001": {
-      "title": "Prueba caducada",
-      "cause": "La prueba caducó. La vista previa puede requerir otra sesión.",
-      "fix": "Inicie sesión y repita solo la verificación."
+      "title": "La verificación no terminó a tiempo",
+      "cause": "La vista previa puede requerir otro inicio de sesión. La prueba dura 60 segundos.",
+      "fix": "Use la misma cuenta de OpenAI y el mismo espacio de trabajo que en este chat. Revise Descargas y vuelva a intentar la verificación."
     },
     "ERROR-PAIRING-NETWORK-001": {
       "title": "Sin conexión a la vista previa",
