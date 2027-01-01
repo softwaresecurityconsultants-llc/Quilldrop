@@ -30,8 +30,13 @@ function assessHandshake({proof,ack,pinned,clean}){
  if(ack==='timeout')reasons.push('No shutdown receipt arrived. Check that the pairing listener closed.');
  if(!pinned)reasons.push('No independent receiver pin was configured. Receiver identity is unconfirmed.');
  if(!clean)reasons.push('Check Downloads for a remaining pairing file.');
- return {light:reasons.length?'yellow':'green',reason:(ack==='verified'?'Receiver proof, signed acknowledgment and shutdown receipt verified. ':'Receiver proof verified. ')+reasons.join(' ')};
+ return {verified:ack==='verified',light:reasons.length?'yellow':'green',reason:(ack==='verified'?'Receiver proof, signed acknowledgment and shutdown receipt verified. ':'Receiver proof verified. ')+reasons.join(' ')};
 }
+function showTabHint(check,manual){
+ $('tabHint').hidden=!(manual&&check.verified);
+}
+$('showTabs').onclick=()=>$('tabGuide').showModal();
+$('dismissTabs').onclick=()=>{$('tabHint').hidden=true;$('body').focus()};
 $('review').oncancel=e=>e.preventDefault();
 $('proceed').onclick=()=>{
  if(!$('review').open||session?.blocked||session?.state!==State.CHAT||$('reviewTitle').dataset.light!=='yellow')return;
@@ -234,6 +239,7 @@ $('challengeRun').onclick=async()=>{
   await protectSession(true);
   if(s!==session)return;
   notice(check.reason,check.light!=='green');
+  showTabHint(check,provider===manualBrowserProvider);
   if(check.light!=='green'){
    $('reviewTitle').dataset.light=check.light;
    $('reviewTitle').textContent=label;
@@ -309,6 +315,8 @@ $('roundtrip').onclick=()=>reviewSession('roundtrip');
 $('recall').onclick=()=>reviewSession('recall');
 function notice(text,error=false){$('note').textContent=text;$('note').classList.toggle('error',error)}
 function transition(state){
+ $('tabHint').hidden=true;
+ if($('tabGuide').open)$('tabGuide').close();
  session.state=state;
  $('endDrag').hidden=state!==State.CHAT||!invoke;
  disableDrag($('endDrag'));

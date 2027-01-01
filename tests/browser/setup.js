@@ -35,6 +35,10 @@ test('Desktop setup, invitation identity, verification and manual pairing',async
  await click('#aboutLink');assert.match(await inner('#about'),/protects the journey/);await p.keyboard.press('Escape');
  for(const proof of [false,true])for(const ack of ['verified','invalid','timeout'])for(const pinned of [false,true])for(const clean of [false,true]){
   const r=await p.evaluate(o=>assessHandshake(o),{proof,ack,pinned,clean});assert.ok(r.reason);
+  for(const manual of [true,false]){
+   await p.evaluate(({r,manual})=>showTabHint(r,manual),{r,manual});
+   assert.equal(await p.isVisible('#tabHint'),manual&&proof&&ack==='verified');
+  }
   assert.equal(r.light,!proof||ack==='invalid'?'red':clean&&pinned&&ack==='verified'?'green':'yellow')
  }
  await p.setViewportSize({width:410,height:580});await preview('intro');
@@ -116,7 +120,11 @@ test('Desktop setup, invitation identity, verification and manual pairing',async
   assert.ok(await p.isDisabled('#challengeRun'));assert.equal(await p.count('#copyPairLink'),0);assert.deepEqual(await ev('window.opens'),[1,2].slice(0,n));assert.equal(await ev('intro'),prev);await ev('window.advance()')
  }
  await wait("window.labConfig.startsWith('ACK ')&&!session.busy");assert.ok(await p.isVisible('#review'));assert.match(await inner('#reviewReason'),/unconfirmed/);
- await click('#proceed');await preview('send');await preview('finish');assert.ok(await p.isVisible('#composer'));assert.deepEqual(await ev('window.retired'),['proof','shutdown']);
+ await click('#proceed');
+ assert.match(await inner('#tabHint'),/Keep your Codex chat open/);
+ await click('#showTabs');assert.ok(await p.isVisible('#tabGuide'));
+ await click('#tabGuide button');await click('#dismissTabs');assert.ok(await p.isHidden('#tabHint'));
+ await preview('send');await preview('finish');assert.ok(await p.isVisible('#composer'));assert.deepEqual(await ev('window.retired'),['proof','shutdown']);
  await p.evaluate(()=>{bubble('You · #1','Blue Lantern',true);bubble('Verified · #1','<img src=x>');document.querySelector('#body').value='private draft'});
  await click('#projectLink');await preview('projects');await click('#projectSave');await p.waitForSelector('#projectOpen:enabled');
  const saved=JSON.parse(await ev('window.saved'));assert.equal(saved.url,url);assert.deepEqual(Object.keys(saved).sort(),['messages','url','v']);assert.equal(saved.messages.length,2);assert.doesNotMatch(JSON.stringify(saved),/private draft/);

@@ -313,6 +313,14 @@ body.automatic #scroll{padding-top:4px}
 #tlsPanel p{font-size:14px;margin:8px 0 18px}
 #tlsSave{display:block;color:#235b4d;margin-bottom:14px}
 #tlsDone{float:right}
+#tabHint{padding:6px 10px;font-size:14px;color:#165343}
+#tabHint button{font-size:13px;padding:6px 9px}
+#tabGuide span{display:inline-block;padding:10px;background:#e2ebe4;border-radius:8px}
+#tabGuide strong{color:#8c421e}
+@media(prefers-reduced-motion:no-preference){
+ #tabGuide[open] .exampleTab{animation:closeExample 3s forwards}
+ @keyframes closeExample{0%,60%{opacity:1;outline:2px solid #ad5719}100%{opacity:0}}
+}
 </style>
 <div id="dragTip" role="tooltip" hidden></div>
 <dialog id="keyGate" aria-labelledby="keyTitle"><h2 id="keyTitle"></h2><p id="keyPending">Approve the system prompt if you recognize Quilldrop. The app will wait for both signatures.</p><div id="keyFailure" hidden><h3>Why did this happen?</h3><p id="keyReason"></p><h3>What to do</h3><p id="keyFix"></p><button id="keyRetry" disabled>Retry Keychain access</button></div></dialog>
@@ -459,7 +467,17 @@ body.automatic #scroll{padding-top:4px}
 <small>For a fresh report, copy these questions into the same chat. Paste the answer here. This self-report cannot independently prove erasure.</small>
 <button id="askHealth" class="light">Copy final checks</button>
 <input id="healthLine" aria-label="Final check response" placeholder="Paste QD_HEALTH here" autocomplete="off">
-<small role="status" id="healthReason"></small></details><div id="note" role="status"></div><div id="filebar"></div>
+<small role="status" id="healthReason"></small></details><div id="note" role="status"></div>
+<div id="tabHint" hidden><span role="status">You can close the verification tab Quilldrop opened. Keep your Codex chat open.</span>
+<button class="light" id="showTabs" aria-haspopup="dialog">▶ Show me how</button>
+<button class="plain" id="dismissTabs">Dismiss</button></div>
+<dialog id="tabGuide" aria-labelledby="tabTitle">
+<h2 id="tabTitle">Which tab can I close?</h2>
+<div aria-hidden="true"><span>✓ Codex chat</span> <span class="exampleTab">Verification &nbsp; <strong>✕</strong></span></div>
+<p>Keep the chat where you sent the setup ZIP open. You’ll use it to send encrypted messages.</p>
+<p>Click the × on the separate tab Quilldrop opened for verification. If it’s already gone or you’re unsure which tab it is, you can leave everything as it is.</p>
+<form method="dialog"><button>Done</button></form></dialog>
+<div id="filebar"></div>
 <details id="fallback" hidden><summary>Show prompt</summary><textarea readonly rows="6" id="prompt" aria-label="Outgoing prompt"></textarea></details>
 <div hidden id="composer"><input id="uploads" type="file" multiple hidden><div id="staged"></div><small id="progress" role="status"></small><textarea id="body" rows="3" spellcheck="false" autocomplete="off" placeholder="Write a message, drop files or paste a screenshot…" aria-label="Message"></textarea><small><button type="button" data-movie="send" aria-haspopup="dialog" aria-label="How to send and receive messages" title="How to send and receive messages"></button> <span id="enterAction">Enter to prepare</span> · Shift + Enter for a new line · ⌘/Ctrl U for files</small></div>
 <dialog id="review"><h2 id="reviewTitle"></h2><p id="reviewReason"></p><button id="proceed">Continue in degraded mode</button> <button class="light" id="reviewEnd">Prepare end request</button></dialog>
