@@ -211,6 +211,7 @@ fn main() {
         }
     }
     html = html.replace("{{VERSION}}", version);
+    html = html.replace("{{SSC_LOGO}}", &encode("web/ui/ssc.png"));
     for (marker, value) in [
         ("/*assets*/{}", assets),
         ("/*sscRecipient*/null", recipient),

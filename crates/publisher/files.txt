@@ -275,4 +275,5 @@ web/ui/diagnostics.js
 web/ui/index.html
 web/ui/presenter.js
 web/ui/projects.js
+web/ui/ssc.png
 web/ui/tls.js
