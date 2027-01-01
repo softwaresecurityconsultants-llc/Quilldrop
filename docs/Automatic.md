@@ -95,12 +95,12 @@ The default Mac plan omits Linux-only fixtures. It stages the source outside Dow
 
 ## Build and test
 
-On macOS use the existing Install.command. On a Debian or Ubuntu desktop with an unlocked Secret Service keyring use the following.
+On macOS run `bash Install.command`. On a Debian or Ubuntu desktop, unlock the Secret Service keyring and run `bash scripts/start.sh`. To check prerequisites and build separately, use the commands below. See [Linux desktop](Build.md#linux-desktop) for build options.
 
 ```bash
-./scripts/build-linux.sh --check
-./scripts/build-linux.sh --debug
-target/debug/quilldrop
+bash scripts/build-linux.sh --check
+bash scripts/build-linux.sh --debug
+"${CARGO_TARGET_DIR:-target}/debug/quilldrop"
 ```
 
 The check only reports missing prerequisites. A build installs missing Debian packages using apt with administrator privileges where available. It uses existing Rust and Cargo if the versions match the manifest, otherwise provisions the pinned toolchain under the user cache. Run without --debug for a release build. No system Chrome profile or certificate settings are changed. The build uses the Rust asset generator. The app requires no Python, Node, Playwright or Java runtime on the sender.

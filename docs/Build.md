@@ -14,7 +14,22 @@ The build needs a writable checkout, a full JDK 11 or newer (21 recommended), a 
 | `bash certify.sh` | Run platform checks without a paid API call |
 | `bash tests/bootstrap.sh` | Check rejection of missing, modified and linked dependency files |
 
+## Linux desktop
+
+Use a Debian or Ubuntu desktop. Run commands from the repository root.
+
+| Command | Result |
+|---|---|
+| `bash scripts/build-linux.sh --check` | Check prerequisites, including the pinned Rust toolchain, without installing them |
+| `bash scripts/start.sh` | Build and launch a debug copy |
+| `bash scripts/build-linux.sh` | Build the release executable |
+| `"${CARGO_TARGET_DIR:-target}/release/quilldrop"` | Launch the release executable from the default or configured build directory |
+
+These commands run from the checkout. They do not register an application launcher.
+
 On Debian or Ubuntu, the build checks for GTK 3, WebKitGTK 4.1, AppIndicator, D-Bus, Secret Service, Java and Chromium or Chrome. It may request sudo for missing apt packages. Use QD_NO_INSTALL=1 to check without installing system packages or Rust. A graphical session and unlocked secret store are needed for normal use. Set QD_CHROME to the browser executable if detection fails.
+
+## macOS installation
 
 The Mac debug build uses the same user settings as an installed app. Quit other copies before launching. The optional installer uses a local signing identity in Keychain. Keep that identity for subsequent updates. Do not disable Gatekeeper. If a build fails, check the first error and the prerequisites above. Mac certification writes reports to `~/.quilldrop/build-tools/reports/`. Linux writes to `dist/`.
 

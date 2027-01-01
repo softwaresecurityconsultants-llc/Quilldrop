@@ -48,7 +48,7 @@ On macOS, configure both Darwin targets, Xcode, QD_DEVELOPER_ID and QD_NOTARY_PR
 
 ## Optional GitHub Release
 
-People building from source can use Install.command. It signs locally with a Keychain identity and requires no Apple Developer Program membership. A public Mac binary uses a different identity.
+For Linux source builds, see [Linux desktop](Build.md#linux-desktop). On macOS, people building from source can use `bash Install.command`. It signs locally with a Keychain identity and requires no Apple Developer Program membership. A public Mac binary uses a different identity.
 
 For [distribution outside the Mac App Store](https://developer.apple.com/developer-id/), use a Developer ID Application certificate, hardened runtime, timestamp and [Apple notarization](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution). Keep private keys and notarization credentials on the signing Mac. Test the stapled DMG after a fresh download on a clean Mac. Check upgrades from a locally signed installation separately because the signing identity changes.
 
