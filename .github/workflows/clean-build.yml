@@ -1,7 +1,12 @@
 # Copyright (c) 2026 Software Security Consultants, LLC.
 # SPDX-License-Identifier: MIT
 name: Clean source build
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
