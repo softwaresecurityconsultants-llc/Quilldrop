@@ -16,6 +16,9 @@ test('Manual Java transfer, drop, localized timestamps, receipt and health check
  await click('#copyIntro');ok((await ev('copied')).includes('Method 1'));
  const first=await p.textContent('#mine');
  await click('#noticesLink');ok((await inner('#notices')).includes('Tauri'));
+ await click('#notices summary');
+ ok((await inner('#quilldropTerms')).includes('Copyright (c) 2026 Software Security Consultants, LLC.'));
+ ok((await inner('#quilldropTerms')).includes('Permission is hereby granted'));
  await p.keyboard.press('Escape');await click('#advanced summary');await click('#compatibility summary');await click('#copyCheck');
  await wait("copied.includes('Java 11+')");
  const copied=await ev('copied');ok(copied.startsWith('Quilldrop works in Codex Cloud only.')&&!copied.includes(first)&&copied.includes('QD_READY_1'));

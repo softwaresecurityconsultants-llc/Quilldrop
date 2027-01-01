@@ -223,7 +223,10 @@ fn main() {
         ("/*films*/{}", films),
         (
             "/*notices*/{}",
-            json!({"nativeTerms":format!("{}\n{}",read("LICENSE"),read("docs/Native-Notices.txt"))}),
+            json!({
+                "quilldropTerms": read("LICENSE"),
+                "nativeTerms": read("docs/Native-Notices.txt")
+            }),
         ),
         ("/*defaults*/null", json!(prompts)),
     ] {
