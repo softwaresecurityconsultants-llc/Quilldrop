@@ -1,3 +1,5 @@
+.github/ISSUE_TEMPLATE/bug_report.yml
+.github/ISSUE_TEMPLATE/feature_request.yml
 .github/workflows/clean-build.yml
 .gitignore
 Cargo.lock
@@ -78,6 +80,7 @@ docs/Diagnostics.md
 docs/Engine-API.md
 docs/Errors.md
 docs/Handoff.md
+docs/Issue-Management.md
 docs/Launch.md
 docs/Licensing-and-export.md
 docs/Message-flow.html
@@ -192,6 +195,7 @@ scripts/certify.sh
 scripts/certify_linux.sh
 scripts/certify_mac.sh
 scripts/obfuscate-receiver.sh
+scripts/publish-issues.sh
 scripts/publish.sh
 scripts/restore-tutorials.sh
 scripts/rust.sh
@@ -241,6 +245,7 @@ tests/direct/scenario.js
 tests/fixtures/diagnostics/recipient.json
 tests/fixtures/qa/ChatMock.html
 tests/fixtures/qa/Connection.html
+tests/issues.sh
 tests/java-compat.sh
 tests/linux-drag.sh
 tests/linux-keys.sh

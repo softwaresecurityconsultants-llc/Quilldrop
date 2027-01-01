@@ -1,0 +1,26 @@
+name: Feature request
+description: Suggest an improvement to Quilldrop.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue will be public. Use sample data and remove keys, private URLs, account details and message contents.
+        Report vulnerabilities privately using the [security policy](https://github.com/softwaresecurityconsultants-llc/Quilldrop/blob/main/SECURITY.md).
+  - type: textarea
+    id: problem
+    attributes:
+      label: "What are you trying to do?"
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: "What change would help?"
+    validations:
+      required: true
+  - type: textarea
+    id: checks
+    attributes:
+      label: "How could we verify it works?"
+    validations:
+      required: true
