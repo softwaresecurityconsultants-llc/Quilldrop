@@ -98,6 +98,16 @@ pub fn run() {
     let primary = "Experimental Chrome";
     let secondary = "Chrome 2";
     probe("No browsers", "0", "0", false);
+    // Exercise synthetic locks before Chrome can leave a SingletonLock behind.
+    fs::create_dir(base.join(primary)).unwrap();
+    let lock = base.join(primary).join("SingletonLock");
+    for pid in [2147483647, std::process::id()] {
+        let target = std::path::PathBuf::from(format!("test-{pid}"));
+        std::os::unix::fs::symlink(&target, &lock).unwrap();
+        probe("Stale or unrelated PID", "0", "0", false);
+        assert_eq!(fs::read_link(&lock).unwrap(), target);
+        fs::remove_file(&lock).unwrap();
+    }
     let mut everyday = launch("Ordinary", 15);
     probe("15 ordinary tabs", "0", "0", false);
     std::thread::sleep(std::time::Duration::from_millis(500));
@@ -116,13 +126,6 @@ pub fn run() {
     let second = launch(secondary, 4);
     probe("Secondary busy", "0", "1", false);
     drop(second);
-    let lock = base.join(primary).join("SingletonLock");
-    for pid in [2147483647, std::process::id()] {
-        std::os::unix::fs::symlink(format!("test-{pid}"), &lock).unwrap();
-        probe("Stale or unrelated PID", "0", "0", false);
-        assert!(lock.is_symlink());
-        fs::remove_file(&lock).unwrap();
-    }
     for _ in 0..3 {
         let ctx = launch(primary, 3);
         probe("Restart", "1", "0", false);
