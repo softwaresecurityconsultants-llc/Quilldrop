@@ -170,3 +170,7 @@ Copyright © 2026 [Software Security Consultants, LLC.](https://www.softwaresecu
 *Illustration of the Chrome setup screen. The API tab is experimental.*
 
 <!-- Copyright (c) 2026 Software Security Consultants, LLC. | SPDX-License-Identifier: MIT -->
+
+### Issue management
+
+See [Issue management](docs/Issue-Management.md) for public bug reports, feature requests and the optional maintainer publishing tool.

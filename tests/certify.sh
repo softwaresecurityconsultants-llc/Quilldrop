@@ -67,6 +67,7 @@ printf '%s\n' '#!/bin/bash' 'echo Darwin' >fake-mac/uname
 chmod +x fake-mac/uname
 [[ $(PATH="$PWD/fake-mac:$PATH" plan) == "$(plan --mac)" ]]
 [[ $(PATH="$PWD/fake-mac:$PATH" plan --all) == "$(plan --all)" ]]
+plan --mac | grep -Fx issues >/dev/null
 plan --mac | grep -Fx publisher >/dev/null
 if plan --mac | grep -Ex 'methods|drag|codex|chat|legacy|direct|java|keyring|publisher-keys|projects'; then exit 1; fi
 [[ $(plan --manual) == "$(printf 'setup\nmethods\ndrag')" ]]
@@ -130,13 +131,14 @@ mv scripts/linux.stub scripts/certify_linux.sh
 : >calls
 if [[ $(uname -s) == Linux && -w /dev/shm ]]; then
  # Assert actual no-argument dispatch, independently of --list.
- for file in tests/{preview,linux-drag,java-compat,linux-keys,publisher-keys,projects,mac-restart,mac-stage2,certify}.sh tests/test_install.sh; do
+ for file in tests/{preview,linux-drag,java-compat,linux-keys,publisher-keys,projects,mac-restart,mac-stage2,issues,certify}.sh tests/test_install.sh; do
   echo 'echo "$0 ${QD_MOCK:-direct}" >>calls' >"$file"
  done
  bash scripts/certify.sh >default.log
  grep -q 'automatic-ui' calls
  grep -Fxq 'setup' calls
  grep -Fxq 'methods' calls
+ grep -Fxq 'tests/issues.sh direct' calls
  for layout in direct codex chat legacy; do
   [[ $(grep -Fxc "tests/preview.sh $layout" calls) == 1 ]]
  done

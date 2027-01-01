@@ -9,7 +9,7 @@ automatic="automatic-ui contract watcher cdp profiles pipe codex chat legacy"
 ui="automatic-ui rules engine trust contract watcher"
 native="desktop preflight pipe"
 keys="keyring publisher-keys projects"
-all="$ui $manual cdp profiles pipe codex chat legacy direct java desktop preflight $keys chrome restart stage2 installer thread actions publisher runner"
+all="$ui $manual cdp profiles pipe codex chat legacy direct java desktop preflight $keys chrome restart stage2 installer thread actions publisher issues runner"
 usage() {
  cat <<EOF
 Usage: bash scripts/certify.sh [--all | --manual | --automatic | --only NAME ...] [options]
@@ -42,7 +42,7 @@ Individual suites:
   $ui
   $manual cdp profiles pipe codex chat legacy direct java
   desktop preflight $keys
-  chrome restart stage2 installer thread actions publisher runner
+  chrome restart stage2 installer thread actions publisher issues runner
 EOF
 }
 invalid(){ echo "Invalid selection '$1'. See bash scripts/certify.sh --help." >&2; exit 2; }
@@ -50,7 +50,7 @@ selection=""
 select_tests(){
  case "$1" in
   all) selection="$selection $all" ;;
-  mac) selection="$selection $ui setup cdp profiles pipe desktop preflight chrome restart stage2 installer thread actions publisher runner" ;;
+  mac) selection="$selection $ui setup cdp profiles pipe desktop preflight chrome restart stage2 installer thread actions publisher issues runner" ;;
   manual) selection="$selection $manual" ;;
   automatic) selection="$selection $automatic" ;;
   ui) selection="$selection $ui" ;;
@@ -186,7 +186,7 @@ run_suite(){
    fi ;;
   preflight) cargo test --locked --manifest-path crates/preflight/Cargo.toml --bin quilldrop-check --test tls ;;
   keyring) bash tests/linux-keys.sh ;;
-  projects|publisher-keys) bash "tests/$1.sh" ;;
+  issues|projects|publisher-keys) bash "tests/$1.sh" ;;
   chrome|restart|stage2) bash "tests/mac-$1.sh" ;;
   installer) bash tests/test_install.sh ;;
   runner) bash tests/certify.sh ;;
