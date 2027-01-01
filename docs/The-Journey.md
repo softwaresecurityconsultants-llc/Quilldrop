@@ -6,6 +6,8 @@ Quilldrop provides encrypted file exchange with verified replies. Anyone who can
 
 If your main concern is the AI provider seeing or retaining plaintext, Quilldrop does not solve that. The recipient needs to process the content. A complete record of tool inputs and results could reveal both sides of the conversation.
 
+In experimental API Chat, tool commands and results may travel in an HTTPS response outside the encrypted reply file. A TLS inspection gateway can see those fields and potentially the API key. Use non-sensitive samples. See [API limitations](API.md).
+
 ## Where protection applies
 
 | Stage | What someone with access can see |

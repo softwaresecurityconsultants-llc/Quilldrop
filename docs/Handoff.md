@@ -1,4 +1,6 @@
-# Quilldrop 0.5.62 handoff
+# Archived Quilldrop 0.5.62 handoff
+
+For current instructions see the [README](../README.md) and [build guide](Build.md).
 
 Start with [manual pairing](Browser-Verification.md), [projects](Projects.md), [providers](Providers.md) and [tests](Test-report.md). Keep the native relay isolated from the shipping manual UI. No extension installation is needed. For the next Mac acceptance run, verify both requests in the default browser, Keychain creation and removal, Finder drag, inline media playback and a signed end. Finish older sessions before updating.
 

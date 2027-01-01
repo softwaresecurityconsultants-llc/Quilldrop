@@ -1,4 +1,10 @@
-# Distribution review for the 0.5.62 source package
+# Third-party notices and redistribution
+
+The inventory below was prepared for 0.5.62. The 0.5.71 lockfile still lists 499 registry packages. A matching count alone does not verify license coverage. Recheck the exact dependencies and notices for each binary before distribution.
+
+The 0.5.71 source checkout excludes compiled Java artifacts. The [build](Build.md) downloads verified dependencies and generates the receiver locally. The packaging discussion below also covers built artifacts.
+
+## Historical distribution review for 0.5.62
 
 ## Bottom line
 

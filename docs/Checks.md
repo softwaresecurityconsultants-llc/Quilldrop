@@ -49,7 +49,7 @@ PASS means the named check succeeded. FAIL means evidence contradicted it. UNKNO
 
 Running `bash certify.sh` requires no Codex login. The browser and transfer fixtures use disposable profiles and synthetic data. A passing result cannot verify your live Codex session.
 
-For a live check, open **Advanced → Test Chrome sign-in** on a trusted connection. Sign in yourself with automation off, then quit the dedicated Chrome instance using Exit on Linux or ⌘Q on macOS. Quilldrop reopens that profile and checks the page without sending a message or file. If you see a certificate warning or an unrecognized issuer, stop and use a trusted network. Adding a proxy root to Chrome does not change Quilldrop’s independent verification.
+For a live check, open **Chrome → Sign-in test → Test Chrome sign-in** on a trusted connection. Sign in yourself with automation off, then quit the dedicated Chrome instance using Exit on Linux or ⌘Q on macOS. Quilldrop reopens that profile and checks the page without sending a message or file. If you see a certificate warning or an unrecognized issuer, stop and use a trusted network. Adding a proxy root to Chrome does not change Quilldrop’s independent verification.
 
 
 Use the technical name to locate each test in the source or JUnit report. IDs stay fixed when tests move. Assign the next unused suffix in each group. The application displays runtime checks separately from the release regression tests.

@@ -1,4 +1,4 @@
-# Browser pairing in 0.5.62
+# Browser pairing and receiver verification
 
 **Quilldrop protects the journey, but the recipient still needs to read the message.** Platform logs may retain decrypted messages. A verified challenge means the proof matched the connection line, conversation and invitation. The platform has not certified ownership of the key.
 

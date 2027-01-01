@@ -4,11 +4,11 @@
 
 **Want to build and run Quilldrop?** [Skip to the macOS quick start](#build-and-run-on-macos).
 
-Your messages and attachments stay encrypted throughout their journey, even where HTTPS protection ends and begins again.
+In Codex Web, the introduction and setup files travel over HTTPS before Quilldrop’s message encryption begins. After pairing, Quilldrop encrypts your messages and attachments on your computer. Copies of that payload stay encrypted across proxies, caches and servers, even when one HTTPS connection ends and another begins.
 
-An initial protocol handshake takes place in clear text over HTTPS. Once paired, Quilldrop encrypts messages and attachments on your computer.
+Code in the agent’s cloud workspace opens the payload and encrypts the reply file. The model and its tools can read the contents, and logs may retain them after cleanup. Pairing checks consistency. Neither mode independently proves the receiving program’s identity.
 
-At the far end of the journey, after traversing the Internet, proxy servers, web servers and other intermediate infrastructure, code running in the AI agent’s workspace decrypts your messages and attachments. At this point, the model, tools and logs may have access to their contents. Replies are encrypted before making the return journey to your computer.
+**Experimental API Chat** can also return readable tool output outside the encrypted file. A gateway that inspects HTTPS could see that output and your API key. Use [non-sensitive samples](docs/API.md) only.
 
 ## Why use it if you already have HTTPS?
 
@@ -61,13 +61,13 @@ Quilldrop performs additional verification using a separate communication path, 
 
 These checks help detect inconsistencies during pairing and reduce reliance on information exchanged through the chat itself.
 
-**An important security limitation:** Neither method currently provides independent cryptographic attestation of the receiving program's identity. Quilldrop displays **Receiver identity unconfirmed** when that assurance is unavailable.
+**An important security limitation:** Neither method currently provides independent cryptographic attestation of the receiving program's identity. If Quilldrop reports an unconfirmed identity, treat the receiving environment as unverified. A successful exchange alone cannot rule out an active intermediary.
 
 [Pairing and verification](docs/Browser-Verification.md) · [Connection architecture](docs/Chat-strategies.svg)
 
 ## Build and run on macOS
 
-Install Apple’s Command Line Tools (run `xcode-select --install` if needed), a full JDK (we recommend `brew install openjdk@21`) and Google Chrome for Automatic mode. The first build needs internet access. While this repository is private, use a GitHub account with access.
+Install Apple’s Command Line Tools (run `xcode-select --install` if needed), a full JDK (we recommend `brew install openjdk@21`) and Google Chrome for Automatic mode. The first build needs internet access.
 
 ```bash
 git clone https://github.com/softwaresecurityconsultants-llc/Quilldrop.git
@@ -90,9 +90,9 @@ Already have the source ZIP? Extract it, open Terminal in the project folder and
 
 1. Launch Quilldrop.
 2. Select **Automatic → Chrome**.
-3. Complete the handshake with your Codex Cloud workspace.
+3. Select **Start**, follow the Chrome sign-in instructions and choose your Codex Cloud workspace. Select **Check & pair**, review any warnings and choose **Finish**.
 4. Type a message or drag and drop a sample document into Quilldrop.
-5. Press **Send** and receive your encrypted reply.
+5. Press **Enter** to send. Quilldrop verifies the encrypted reply before displaying it.
 6. Select **End Session** when finished.
 
 [Step-by-step walkthrough](docs/Automatic.md)

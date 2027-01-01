@@ -54,6 +54,6 @@ For [distribution outside the Mac App Store](https://developer.apple.com/develop
 
 After review, manually attach the DMG, signed release.json, checksum and required notices to a [GitHub Release](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository). Check the downloaded digest against the signed metadata. Release hosting does not enable any in-app update checks.
 
-The README uses relative GIF previews with links to MP4 files. To enable GitHub’s native player where supported, upload the videos in GitHub and use the resulting attachment links. Review public access before sharing.
+The README includes an SVG illustration. Tutorial videos are optional and excluded from the source checkout. To enable GitHub’s native player where supported, upload the videos in GitHub and use the resulting attachment links. Review public access before sharing.
 
 <!-- Copyright (c) 2026 Software Security Consultants, LLC. | SPDX-License-Identifier: MIT -->
