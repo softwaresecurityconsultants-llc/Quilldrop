@@ -158,6 +158,9 @@ details{margin-top:14px}details textarea{background:#f1f4ee;font-size:13px}
 [data-transfer=ready]:is(:hover,:focus-visible){cursor:grab;outline:2px solid #478d7c;outline-offset:2px}
 #endDrag:is(:hover,:focus-visible){outline-color:#b95a23}
 [data-transfer=ready]:active{cursor:grabbing}
+.bubble .showTime{color:inherit;background:transparent;padding:2px 0;max-width:100%;text-decoration:underline dotted;text-underline-offset:3px}
+.bubble .showTime:focus-visible{outline:2px solid currentColor}
+#timeDetails{overflow-wrap:anywhere;line-height:1.6}
 time{font-size:12px;font-weight:500;opacity:.95}
 @media(max-width:520px){header{flex-wrap:wrap;gap:5px}#endDrag{font-size:12px;padding:5px 7px}header strong{font-size:18px}header svg{width:25px}}
 #advanced,#tests{padding:8px 0;font-size:14px;color:#235b4d}
@@ -325,6 +328,9 @@ body.automatic #scroll{padding-top:4px}
 #tlsSave{display:block;color:#235b4d;margin-bottom:14px}
 #tlsDone{float:right}
 </style>
+<dialog id="messageTime" aria-labelledby="timeTitle" aria-describedby="timeDetails">
+<h2 id="timeTitle">Local date and time</h2><p id="timeDetails"></p>
+<form method="dialog"><button autofocus>Close</button></form></dialog>
 <div id="dragTip" role="tooltip" hidden></div>
 <dialog id="keyGate" aria-labelledby="keyTitle"><h2 id="keyTitle"></h2><p id="keyPending">Approve the system prompt if you recognize Quilldrop. The app will wait for both signatures.</p><div id="keyFailure" hidden><h3>Why did this happen?</h3><p id="keyReason"></p><h3>What to do</h3><p id="keyFix"></p><button id="keyRetry" disabled>Retry Keychain access</button></div></dialog>
 <main>

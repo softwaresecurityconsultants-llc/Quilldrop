@@ -855,11 +855,17 @@ async function start(apply=false,localConfirmed=false){
   if(s===session){if(s.trustPending){s.engine?.dispose();s.engine=null;s.last=null;s.tag=null;signingGate(true)}else signingReady();transition(State.FAIL);notice(s.trustPending?'Check Keychain access and the Trust folder. Signing stopped. No replacement key was requested for a saved identity.':'Check Web Crypto support and use New Chat to retry.',true)}
  }finally{s.busy=false;if(s===session){lockSettings(false);refreshChallenge()}}
 }
+function localTimeDetails(d){
+ const minutes=-d.getTimezoneOffset(),pad=n=>String(n).padStart(2,'0');
+ const offset='UTC'+(minutes<0?'-':'+')+pad(Math.floor(Math.abs(minutes)/60))+':'+pad(Math.abs(minutes)%60);
+ const zone=Intl.DateTimeFormat().resolvedOptions().timeZone;
+ return [d.toLocaleString(undefined,{dateStyle:'full',timeStyle:'long'}),zone,offset].filter(Boolean).join(' · ');
+}
 function stampTime(time,event){
  const d=new Date();
  time.dateTime=d.toISOString();
  time.textContent=event+' '+d.toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
- time.title=event+' · '+d.toLocaleString(undefined,{dateStyle:'full',timeStyle:'long'});
+ time.title=event+' · '+localTimeDetails(d);
 }
 function bubble(label,text,mine=false){
  if(session.projectURL)(session.transcript??=[]).push({label,text,time:Date.now()});
@@ -867,7 +873,16 @@ function bubble(label,text,mine=false){
  div.className=mine?'bubble mine':'bubble';
  if(mine)div.addEventListener('dragstart',event=>event.preventDefault());
  const time=document.createElement('time');
- tag.append(document.createTextNode(label+' · '),time);
+ const showTime=document.createElement('button');
+ showTime.type='button';showTime.className='showTime';
+ showTime.setAttribute('aria-haspopup','dialog');
+ showTime.title='Show date and time zone';
+ showTime.append(time);
+ showTime.onclick=()=>{
+  $('timeDetails').textContent=time.title;
+  $('messageTime').showModal();
+ };
+ tag.append(document.createTextNode(label+' · '),showTime);
  stampTime(time,mine?'Prepared':'Received');
  if(!mine&&text){
   const copy=document.createElement('button');

@@ -101,6 +101,15 @@ test('Manual Java transfer, drop, localized timestamps, receipt and health check
  ok((await frame({op:'reply',id:result.id,text:'Mock reply'})).report);
  await p.files('#incoming',file('reply-0001.1.asc'));await p.waitForSelector('.bubble:not(.mine)');
  ok(await ev("[...document.querySelectorAll('.bubble time')].every(t=>t.textContent.endsWith(new Date(t.dateTime).toLocaleString('de-DE',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})))"));
+ for(const selector of ['.mine .showTime','.bubble:not(.mine) .showTime']){
+  if(selector.startsWith('.mine '))await p.press(selector,'Enter');else await click(selector);
+  ok((await inner('#timeDetails')).includes('Europe/Berlin'));
+  await p.keyboard.press('Escape');
+  ok(await p.isHidden('#messageTime'));
+ }
+ for(const [month,offset] of [[0,'UTC+01:00'],[6,'UTC+02:00']]){
+  ok(await ev('localTimeDetails(new Date(2026,'+month+',15))').then(value=>value.includes(offset)));
+ }
  await click('#tests summary');ok(await p.isVisible('#recall'));await click('#tests summary');await click('#end');
  const end=await download(()=>click('#requestCleanup'));
  ok(await ev("['roundtrip','loadTest','recall','postCleanup'].every(id=>document.getElementById(id).hidden)"));
