@@ -98,7 +98,15 @@ Already have the source ZIP? Extract it, open Terminal in the project folder and
 - **Test first** with `bash scripts/start.sh --certify`. To run the local checks alone, use `bash certify.sh`. Keychain prompts are possible.
 - **Install for daily use** with `bash Install.command`. This installs or updates `~/Applications/Quilldrop.app` and opens it. The installer signs the app locally. This source build has no Apple Developer ID signature or Apple notarization.
 
-**Linux** · TODO for the quick start. [Developer build](docs/Build.md)
+## Build and run on Linux
+
+On a Debian or Ubuntu desktop, unlock the Secret Service keyring. From the repository root, run the following to build and launch a local copy. The first build needs internet access and may request sudo for missing system packages.
+
+```bash
+bash scripts/start.sh
+```
+
+To check prerequisites without installing anything, use `bash scripts/build-linux.sh --check`. See [Linux build options](docs/Build.md#linux-desktop) for a release build. The current `Install.command` is macOS-only.
 
 **Windows** · TODO. No supported native installer yet.
 
