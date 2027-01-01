@@ -6,7 +6,7 @@ rust_deps(){
  local version host bin tools manager
  # Keep Cargo's temporary directories and build products outside Downloads.
  if [[ $(uname -s) == Darwin && -z ${CARGO_TARGET_DIR:-} ]]; then
-  export CARGO_TARGET_DIR="$HOME/.quilldrop/build-tools/target/certify-0.5.70"
+  export CARGO_TARGET_DIR="$HOME/.quilldrop/build-tools/target/certify-0.5.71"
   mkdir -p "$CARGO_TARGET_DIR"
  fi
  version=$(awk -F'"' '/^rust-version *=/ {print $2;exit}' crates/desktop/Cargo.toml)
@@ -62,8 +62,7 @@ rust_deps(){
   echo "Installing private Rust $version for $host in $tools"
   manager="$CARGO_HOME/bin/rustup"
   if ! "$manager" --version >/dev/null 2>&1; then
-   curl --proto '=https' --proto-redir '=https' -fsSL --retry 3 https://sh.rustup.rs -o "$qd_rust_work/rustup-init.sh"
-   sh "$qd_rust_work/rustup-init.sh" -y --no-modify-path --profile minimal --default-toolchain none
+   bash scripts/rustup-bootstrap.sh "$host" "$qd_rust_work"
   fi
   "$manager" toolchain install "$version-$host" --profile minimal --no-self-update
   bin="$private"

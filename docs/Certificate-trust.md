@@ -1,6 +1,6 @@
 # Certificate trust
 
-[Watch the 110-second captioned guide](video/tls.mp4). The same video plays offline from **▶ Why did this happen?** in the warning.
+Watch the 110-second captioned guide (optional media). The same video plays offline from **▶ Why did this happen?** in the warning.
 
 The API tab can check api.openai.com without a key or model request. The native API client uses the desktop’s restricted bundle and reports OpenAI separately from Chrome and private previews. The command-line tests print warnings to standard error.
 

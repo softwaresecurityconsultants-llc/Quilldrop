@@ -114,6 +114,10 @@ for suite in $all; do
   automatic-ui|rules|engine|trust|contract|setup|methods|drag|codex|chat|legacy|direct|java|desktop|installer) build=yes ;;
  esac
 done
+if [[ -f scripts/bootstrap.sh ]]; then
+ . scripts/bootstrap.sh
+ qd_offline
+fi
 platform_prepare
 if [[ $browser == yes && ! -x ${QD_CHROME:-} ]]; then echo 'Set QD_CHROME to Chrome or Chromium.' >&2; exit 1; fi
 . scripts/rust.sh
@@ -123,6 +127,10 @@ if [[ $qa == yes ]]; then
  export QD_TEST="${CARGO_TARGET_DIR:-$PWD/target}/debug/qd-test"
 fi
 if [[ $build == yes ]]; then bash scripts/build.sh --assets; fi
+if [[ -f scripts/bootstrap.sh ]]; then
+ if selected java; then qd_dependencies test; fi
+ if [[ $build == no ]] && { selected pipe || selected profiles || selected preflight; }; then bash scripts/bootstrap.sh; fi
+fi
 suite_deps(){
  case "$1" in
   methods|drag|codex|chat|legacy|direct|java)

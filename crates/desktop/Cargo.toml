@@ -3,7 +3,7 @@
 [package]
 license = "MIT"
 name = "quilldrop"
-version = "0.5.70"
+version = "0.5.71"
 edition = "2021"
 rust-version = "1.93.0"
 [build-dependencies]

@@ -16,7 +16,13 @@ function base64(bytes){
  return btoa(text);
 }
 const State=Object.freeze({START:'starting',WAIT:'waiting',CHECK:'checking',ISSUE:'pairing-failed',CHAT:'chat',ENDING:'ending',CLOSED:'closed',FAIL:'failed'});
-$('aboutLink').onclick=()=>$('about').showModal();
+function copyrightYears(year){
+ return year>2026?'2026–'+year:'2026';
+}
+$('aboutLink').onclick=()=>{
+ $('aboutYears').textContent=copyrightYears(new Date().getFullYear());
+ $('about').showModal();
+};
 function assessHandshake({proof,ack,pinned,clean}){
  if(!proof)return {light:'red',reason:'Receiver proof failed. Check the invitation and chat address.'};
  if(ack!=='verified'&&ack!=='timeout')return {light:'red',reason:'The acknowledgment or shutdown receipt failed verification. End this session and start again.'};
@@ -93,6 +99,12 @@ const topics={tls:'Why did this happen?',pairing:'What happens during pairing?',
 function playMovie(key){
  $('movieTitle').textContent=topics[key];
  $('movieCaption').textContent=({tls:'A company can use its own certificates for internal sites or to inspect traffic. Choose Advanced → Strict mode to connect only when your device and Quilldrop agree.',pairing:'This can take several minutes. Check Diagnostics for the actual progress.',automatic:'Quilldrop clicks Send. Keep Chrome open and leave its draft unchanged.',login:"Quit twice for the Chrome sign-in test. During transfers, leave the second window open.",finish:'Save attachments before clearing the conversation.',send:'Press Enter in Quilldrop to prepare. Press Send in the paired chat.',projects:'Each saved copy has its own Keychain key.'})[key]||'Stop if the chat reports QD_BLOCKED.';
+ lesson.hidden=!films[key];
+ if(lesson.hidden){
+   const steps={intro:'Copy the introduction into a new chat.',zip:'Attach the setup ZIP to that same chat before sending.',url:'Copy the address of this conversation from Chrome.',line:'Paste the entire QD_CONNECT line, including its prefix.',all:'Select Automatic and Chrome. Sign in, select a cloud workspace and follow the pairing prompts. Send a sample and end the session when finished.'};
+   if(steps[key]) $('movieCaption').textContent=steps[key];
+   movie.showModal();return;
+ }
  const bytes=Uint8Array.from(atob(films[key]),c=>c.charCodeAt(0));
  lesson.src=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));
  movie.showModal();
@@ -1388,7 +1400,6 @@ $('end').onclick=newChat;
 const catalogs=/*catalogs*/null;
 const builtInContent={schema:'v1',automatic:/*automaticCheck*/null,prompts:assets['01-java21'].defaults,locales:{en:catalogs.en,es:catalogs.es}};
 const agentContent=builtInContent,contentRevision=0;
-$('ruleStatus').textContent='Bundled rules, prompts and translations';
 threadPattern=QDRules.pattern(bundledRules);
 engine=makeEngine(chatLab?{partSize:1000000,maxFiles:3}:QDRules.settings(bundledRules));
 start();

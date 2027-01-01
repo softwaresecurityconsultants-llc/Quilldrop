@@ -2,16 +2,13 @@
 
 **Secure Codex chat with payload-level encryption.** Quilldrop is free and open source. It supports Codex Web through Chrome, with experimental support for the OpenAI Responses API.
 
+**Want to build and run Quilldrop?** [Skip to the macOS quick start](#build-and-run-on-macos).
+
 Your messages and attachments stay encrypted throughout their journey, even where HTTPS protection ends and begins again.
 
 An initial protocol handshake takes place in clear text over HTTPS. Once paired, Quilldrop encrypts messages and attachments on your computer.
 
 At the far end of the journey, after traversing the Internet, proxy servers, web servers and other intermediate infrastructure, code running in the AI agent’s workspace decrypts your messages and attachments. At this point, the model, tools and logs may have access to their contents. Replies are encrypted before making the return journey to your computer.
-
-| [Chrome CDP · 63 seconds](docs/video/cdp.mp4) | [API test · 56 seconds](docs/video/api.mp4) |
-|---|---|
-| [![Watch a simulated Chrome exchange with real encryption](docs/video/cdp.gif)](docs/video/cdp.mp4) | [![Watch a live API test with generated attachments](docs/video/api.gif)](docs/video/api.mp4) |
-| Simulated receiver, real encryption | Live GPT-5.4 mini, generated files only |
 
 ## Why use it if you already have HTTPS?
 
@@ -21,7 +18,7 @@ Even without corporate TLS inspection, your data may travel through multiple lay
 
 HTTPS protects individual connections. Along the journey, TLS may terminate at a hardware appliance, security gateway or intermediary server. The next connection may use TLS again or transmit data in clear text across an internal network. Some of these systems may be operated by third parties.
 
-Imagine sending a confidential contract to an AI agent for review. Quilldrop encrypts the document before handing it to the browser. Even if the upload is cached, logged or stored along the way, those copies contain encrypted data rather than the readable contract.
+Imagine sending a sensitive artifact, such as a confidential document, to an AI agent for review. Quilldrop encrypts the document before handing it to the browser. Even if the upload is cached, logged or stored along the way, those copies contain only the encrypted payload and any visible metadata.
 
 Quilldrop encrypts messages and attachments **before they leave your computer**, helping protect their contents from exposure through:
 
@@ -68,20 +65,26 @@ These checks help detect inconsistencies during pairing and reduce reliance on i
 
 [Pairing and verification](docs/Browser-Verification.md) · [Connection architecture](docs/Chat-strategies.svg)
 
-## Getting Started
+## Build and run on macOS
 
-Quilldrop is free and open source. Build it locally from source on macOS or Linux.
+Install Apple’s Command Line Tools (run `xcode-select --install` if needed), a full JDK (we recommend `brew install openjdk@21`) and Google Chrome for Automatic mode. The first build needs internet access. While this repository is private, use a GitHub account with access.
 
-### Build and install
+```bash
+git clone https://github.com/softwaresecurityconsultants-llc/Quilldrop.git
+cd Quilldrop
+bash scripts/start.sh
+```
 
-Download and extract the source ZIP, or clone the repository.
+Already have the source ZIP? Extract it, open Terminal in the project folder and run just the last command. The script builds the receiver and desktop app, then opens Quilldrop. No manual file restoration is required.
 
-| Platform | Instructions |
-|---|---|
-| macOS | Open `Install.command` to build, sign locally and install. |
-| Linux | Run `bash scripts/build.sh` from the project directory. |
+- **Test first** with `bash scripts/start.sh --certify`. To run the local checks alone, use `bash certify.sh`. Keychain prompts are possible.
+- **Install for daily use** with `bash Install.command`. This installs or updates `~/Applications/Quilldrop.app` and opens it. The installer signs the app locally. This source build has no Apple Developer ID signature or Apple notarization.
 
-[System requirements and build instructions](docs/Methods.md)
+**Linux** · TODO for the quick start. [Developer build](docs/Build.md)
+
+**Windows** · TODO. No supported native installer yet.
+
+[Build details and troubleshooting](docs/Build.md) · [Connection methods](docs/Methods.md)
 
 ### Start your first encrypted conversation
 
@@ -100,7 +103,7 @@ Interactive API chat supports encrypted messages, follow-up conversations and fi
 
 Use non-sensitive test data. API tool transcripts and HTTPS responses may contain readable content after decryption.
 
-[API setup](docs/API.md) · [Example conversation](docs/video/api-chat.png) · [Live test results](docs/API-handoff.md)
+[API setup](docs/API.md) · [Live test results](docs/API-handoff.md)
 
 ## Documentation
 
@@ -141,5 +144,11 @@ You are free to use, modify and redistribute Quilldrop, including commercially, 
 Copyright © 2026 [Software Security Consultants, LLC.](https://www.softwaresecurityconsultants.com)
 
 [Third-party notices](docs/Redistribution.md) · [Signing and distribution](docs/Publishing.md)
+
+## Quilldrop on screen
+
+![Automatic mode with Chrome selected and the five setup steps](docs/Desktop.svg)
+
+*Illustration of the Chrome setup screen. The API tab is experimental.*
 
 <!-- Copyright (c) 2026 Software Security Consultants, LLC. | SPDX-License-Identifier: MIT -->

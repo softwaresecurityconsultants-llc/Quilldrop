@@ -21,6 +21,12 @@ test('Desktop setup, invitation identity, verification and manual pairing',async
  assert.equal(await p.count('#method'),0);assert.equal(await ev('session.method'),'01-java21');assert.equal(await p.textContent('#copyLabel'),'Copy introduction');
  async function preview(key){
   await click('[data-movie="'+key+'"]');assert.ok(await p.isVisible('#stepMovie')&&await inner('#movieCaption'));
+  if(!await p.evaluate(k=>!!films[k],key)){
+   assert.ok(await p.isHidden('#lesson'));
+   const expected={intro:/introduction/,zip:/setup ZIP/,url:/address/,line:/QD_CONNECT/,send:/Press Send/,finish:/Save attachments/,projects:/Keychain/};
+   assert.match(await inner('#movieCaption'),expected[key]);
+   await p.keyboard.press('Escape');await p.waitForSelector('#stepMovie',{state:'hidden'});return
+  }
   const b=await p.box('#lesson');assert.ok(b.width>0&&b.x>=0&&b.x+b.width<=await ev('innerWidth')+1);
   await wait("document.querySelector('#lesson').currentTime>0");
   assert.ok(await ev("document.querySelector('#lesson').src.startsWith('blob:')"));

@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: MIT
 set -euo pipefail
 cd -- "$(dirname -- "$0")"
+(cd ..; . scripts/bootstrap.sh; qd_dependencies test)
 unit_only=0
 if [ "${1:-}" = --unit-only ]; then unit_only=1; fi
 JAVA_BIN="${JAVA_HOME:+$JAVA_HOME/bin/}java"

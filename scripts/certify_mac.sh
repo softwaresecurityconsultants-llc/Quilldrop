@@ -10,6 +10,7 @@ mac_formula(){
  fi
  prefix=$(brew --prefix "$formula")
  if [[ ! -d "$prefix/bin" ]]; then
+  [[ ${QD_NO_INSTALL:-0} != 1 ]] || { echo "Missing $formula"; exit 1; }
   echo "Installing Homebrew $formula for certification"
   HOMEBREW_NO_AUTO_UPDATE=1 brew install "$formula"
  fi
@@ -20,7 +21,8 @@ platform_prepare(){
   *" engine "*|*" thread "*)
    if ! openssl version 2>/dev/null | grep '^OpenSSL ' >/dev/null; then mac_formula openssl@3; fi ;;
  esac
- if [[ $jdk_tests == yes ]] && ! has_jdk; then
+ if [[ -f scripts/bootstrap.sh ]] && ! qd_java 2>/dev/null; then
+  [[ ${QD_NO_INSTALL:-0} != 1 ]] || { echo "Install a JDK first."; exit 1; }
   mac_formula openjdk@21
   export JAVA_HOME="$(brew --prefix openjdk@21)/libexec/openjdk.jdk/Contents/Home"
   export PATH="$JAVA_HOME/bin:$PATH"
@@ -32,6 +34,7 @@ platform_prepare(){
   done
   if [[ -z ${QD_CHROME:-} ]]; then
    command -v brew >/dev/null || { echo "Install Google Chrome or set QD_CHROME." >&2; return 1; }
+   [[ ${QD_NO_INSTALL:-0} != 1 ]] || { echo "Missing Chrome"; exit 1; }
    HOMEBREW_NO_AUTO_UPDATE=1 brew install --cask google-chrome
    export QD_CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
   fi

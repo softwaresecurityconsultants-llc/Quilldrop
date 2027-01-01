@@ -1,6 +1,6 @@
 # Save, open and delete a project
 
-Use **Projects** in the footer. Select ▶ inside the panel for an offline [walkthrough](video/projects.mp4).
+Use **Projects** in the footer. Select ▶ inside the panel for an offline walkthrough (optional media).
 
 1. After preparing a message or receiving a reply, choose **Save Project**. Each save creates an independent snapshot with its own date, ID and key. Save again to include later messages.
 2. Pick the date and ID and choose **Open Project**. The snapshot opens read-only. Closing the panel preserves your current draft and session. Reading an archive cannot restart the receiver.

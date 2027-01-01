@@ -1,5 +1,9 @@
 # Changes from Quilldrop Automatic v5
 
+## 0.5.71
+
+Build from a text-only checkout. Generate the receiver, icons and certificate fixtures locally, verify cached dependencies and use written help when tutorial media is absent.
+
 ## 0.5.70
 
 Updated the README and desktop release metadata.

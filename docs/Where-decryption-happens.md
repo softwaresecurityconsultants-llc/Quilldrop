@@ -2,8 +2,6 @@
 
 [Explore each path in the interactive guide](Message-flow.html)
 
-![Where Java opens a message on each path](Message-flow.png)
-
 **HTTPS goes from the CLI to the cloud service.** It protects traffic in transit. The service terminates TLS and can read the submitted prompt. Running the CLI locally does not mean the model runs locally.
 
 | Path | Who decrypts the request? | What goes to the cloud? |

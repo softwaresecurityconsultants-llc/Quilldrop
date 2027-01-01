@@ -6,8 +6,6 @@ The desktop requires a signed browser challenge. The independent GitHub lab is d
 
 [Try the four pairing scenarios](Trust-Walkthrough.html) in a local browser. The diagram describes the optional workload design. It does not describe ordinary ChatGPT pairing.
 
-![The substituted key X cannot satisfy a token for R](Key-substitution.png)
-
 | Question | Evidence | Limit |
 |---|---|---|
 | 🔒 Did the challenge pass? | System TLS and selected policy and signed thread binding | The browser uses its own route. The supplied pin is not independent. |

@@ -166,8 +166,7 @@ fn main() {
         let b = a + xml[a..].find("</string>").unwrap();
         xml.replace_range(a..b, version);
     }
-    let mut html =
-        read("web/ui/index.html").replace("{{BRAND}}", &encode("web/ui/company-name.gif"));
+    let mut html = read("web/ui/index.html");
     for name in [
         "ai/api/codex/contract.js",
         "engine/rules.js",
@@ -206,7 +205,10 @@ fn main() {
     for name in
         "tls pairing automatic login intro zip url line send finish projects all".split_whitespace()
     {
-        films[name] = json!(encode(&format!("docs/video/{name}.mp4")));
+        let path = format!("docs/video/{name}.mp4");
+        if Path::new(&path).is_file() {
+            films[name] = json!(encode(&path));
+        }
     }
     html = html.replace("{{VERSION}}", version);
     for (marker, value) in [

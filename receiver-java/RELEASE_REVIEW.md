@@ -28,7 +28,7 @@ Median local launch-to-verified-proof timing: unprotected 1.082 s, obfuscated-on
 - Port 3000 remains fixed. An occupied port still returns QD_BLOCKED_1 PORT and its existing owner is left alone.
 - Large setup bundles use a compact introduction plus an attached ZIP in one message. Automatic mode already uploads the ZIP and verification file. Small bundles retain bounded inline Base85 delivery.
 - Manual health tests now explicitly preserve unknown results for legacy 24-field reports and test all 28 observations for a full pass.
-- Receiver provenance is checked during asset generation. Builds without a local compiler may use a matching checked-in runtime; changing profiles or inputs requires regeneration.
+- Receiver provenance is checked during asset generation. A full JDK is required. The source checkout excludes generated runtimes.
 - The Java package builder, Bash scripts and Rust QA helper replace the temporary Python helpers. No additional source programming language is introduced.
 - Zelix and another obfuscation pass remain deferred.
 

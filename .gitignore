@@ -19,7 +19,7 @@ dist/
 
 /tests/fixtures/qa/Quilldrop Demo.html
 
-# Local binaries and generated desktop page. See scripts/restore-local-assets.sh
+# Local binaries and generated desktop page. See scripts/bootstrap.sh
 *.jar
 *.class
 *.der
@@ -39,3 +39,6 @@ dist/
 *.keystore
 github-recovery-codes*
 /crates/desktop/web/index.html
+!crates/preflight/certs/leaf.pem
+!crates/preflight/certs/we1x.pem
+/receiver-java/runtime-manifest.json

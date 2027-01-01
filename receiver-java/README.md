@@ -123,7 +123,7 @@ Pinned local copies are included: ASM/ASM Tree/ASM Commons 9.8, JUnit Platform C
 
 ## Quilldrop integration
 
-From the project root, `bash scripts/obfuscate-receiver.sh` generates the runtime JAR under `protocol/receivers/01-java21/`. `scripts/build.sh` regenerates it when a full JDK is available. Otherwise qd-assets verifies the checked-in generated JAR and every recorded source/dependency hash before packaging assets. The preserved original lives only under `receiver-java/original/`.
+From the project root, run `bash scripts/build.sh --assets` with a full JDK. This verifies the ASM dependencies, builds the runtime under `protocol/receivers/01-java21/` and checks the generated JAR against its provenance manifest. The original lives under `receiver-java/original/`.
 
 The generator emits a private `mapping.properties` beside build outputs for tests and debugging. It is not added to the runtime setup bundle. Original source and tooling are included in the developer source archive requested here; deploy only the generated runtime setup to end users.
 

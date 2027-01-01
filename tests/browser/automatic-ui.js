@@ -183,7 +183,8 @@ test('Advanced waits for both quits, shows video and verifies session without se
  await p.evaluate(()=>{window.locked=true;window.login=true});
  await p.click('#browserTest');await p.waitForSelector('#loginCheck');
  await p.click('#loginGuide [data-movie=login]');await p.waitForSelector('#stepMovie[open]');
- await p.waitForFunction(()=>document.querySelector('#lesson').duration===30,null,{timeout:5000});
+ if(await p.evaluate(()=>!!films.login)) await p.waitForFunction(()=>document.querySelector('#lesson').duration===30,null,{timeout:5000});
+ else {assert.ok(await p.isHidden('#lesson'));assert.match(await p.innerText('#movieCaption'),/Quit twice/);}
  await p.click('#stepMovie button');await p.evaluate(()=>window.locked=false);
  await p.waitForFunction(()=>document.querySelector('#loginText').textContent.includes('Sign-in required'));
  await p.evaluate(()=>window.login=false);
@@ -814,7 +815,7 @@ for(const scope of ['chat','preview','openai'])test('OS-trusted '+scope+' shows 
   await p.click('#tlsWhy');await p.waitForSelector('#stepMovie[open]');
   assert.equal(await p.innerText('#movieTitle'),'Why did this happen?');
   assert.match(await p.innerText('#movieCaption'),/Strict mode/);
-  assert.ok(await p.evaluate(()=>lesson.src.startsWith('blob:')&&lesson.paused));
+  assert.ok(await p.evaluate(()=>films.tls?lesson.src.startsWith('blob:')&&lesson.paused:lesson.hidden&&!lesson.hasAttribute('src')));
   await p.click('#stepMovie .plain');
   await p.waitForFunction(()=>!lesson.hasAttribute('src'));
  }
@@ -885,6 +886,17 @@ test('About credits the authors and offers no software update',async()=>{
  const p=await desktop();
  await p.click('#aboutLink');
  assert.ok(await p.isVisible('#about'));
+ assert.deepEqual(await p.evaluate(()=>[2025,2026,2027,2030].map(copyrightYears)),['2026','2026','2026–2027','2026–2030']);
+ assert.ok(await p.evaluate(()=>document.querySelector('#aboutYears').textContent===copyrightYears(new Date().getFullYear())));
+ for(const width of [390,660]){
+  await p.setViewportSize({width,height:650});
+  assert.ok(await p.evaluate(()=>{
+   const dialog=document.querySelector('#about'),brand=dialog.querySelector('strong'),tag=dialog.querySelector('.tagline');
+   return !dialog.textContent.includes('Bundled rules')&&dialog.scrollWidth<=dialog.clientWidth+1&&
+    brand.getBoundingClientRect().top-dialog.querySelector('button').getBoundingClientRect().bottom>=16&&
+    getComputedStyle(brand).textAlign==='center'&&getComputedStyle(tag).color==='rgb(187, 48, 57)';
+  }));
+ }
  assert.ok(await p.evaluate(()=>document.querySelector('#about').textContent.includes('MIT License')&&!document.querySelector('#about').querySelector('a,button:not([autofocus])')));
  await p.close();
 });

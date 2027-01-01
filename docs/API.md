@@ -1,8 +1,8 @@
 # Quilldrop API pairing and message flow
 
-## 0.5.70 interactive API Chat
+## 0.5.71 interactive API Chat
 
-[Chart](Chat-strategies.svg) · [API instructions](../protocol/api/Protocol.txt) · [Example reply](video/api-chat.png) · [Results and limitations](API-handoff.md)
+[Chart](Chat-strategies.svg) · [API instructions](../protocol/api/Protocol.txt) · [Results and limitations](API-handoff.md)
 
 Use a Linux test environment with Node 22+, Playwright, Chromium, Java 21+, zip and unzip. Build with `bash scripts/build.sh test`. Set QD_CHROMIUM if Chromium is elsewhere. The API Chat launcher uses the same Chat UI and encryption engine in an isolated browser. The normal desktop API tab performs disposable pairing and does not launch this chat. The test launcher does not read the desktop Keychain.
 
@@ -48,7 +48,7 @@ The test accepts up to 3,000,000 bytes per encrypted file download to accommodat
 
 ### Live results for 0.5.68
 
-Both models passed three consecutive final hosted tests each. A recorded mini panel test also passed. See the [startup investigation and budget](API-handoff.md) and [video](video/api.mp4). These checks use real encrypted samples and a Java echo receiver. API authentication still lacks independent receiver attestation.
+Both models passed three consecutive final hosted tests each. A recorded mini panel test also passed. See the [startup investigation and budget](API-handoff.md) and video (optional media). These checks use real encrypted samples and a Java echo receiver. API authentication still lacks independent receiver attestation.
 
 ### Historical live results for 0.5.67
 

@@ -1,6 +1,6 @@
 # Quilldrop API handoff · 0.5.69
 
-**Interactive chat works in a separate test launcher.** The desktop API tab remains a disposable pairing check. See [run instructions](API.md), [class diagram](Chat-strategies.svg) and [live mini screenshot](video/api-chat.png).
+**Interactive chat works in a separate test launcher.** The desktop API tab remains a disposable pairing check. See [run instructions](API.md), [class diagram](Chat-strategies.svg) and live mini screenshot (optional media).
 
 Four fresh final sessions each passed pairing, a dropped numbers.txt, a model answer, a follow-up with a 1,010,000-byte random binary and an empty file selected through the file picker, all three browser download comparisons, signed cleanup, session key release and container deletion.
 
@@ -21,7 +21,7 @@ Earlier development runs included three headless probes and two UI runs. Two com
 
 ## Historical handoff · 0.5.68
 
-**At 0.5.68** API test mode exercises real encrypted transfers using generated samples. The desktop API controls manage credentials and run checks. Connect discards the test container. Dropping a file into Chat does not route it through the API. [Watch the live sample](video/api.mp4).
+**At 0.5.68** API test mode exercises real encrypted transfers using generated samples. The desktop API controls manage credentials and run checks. Connect discards the test container. Dropping a file into Chat does not route it through the API. Watch the live sample (optional media).
 
 ## 0.5.68 startup investigation
 

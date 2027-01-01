@@ -38,9 +38,12 @@ if [[ $(uname -s) == Linux ]];then
  . scripts/certify_linux.sh
  linux_packages install jdk
 fi
+. scripts/bootstrap.sh
+qd_offline
+qd_java
+qd_dependencies build
 if [ -n "${JAVA_HOME:-}" ];then compiler="$JAVA_HOME/bin/javac";java_bin="$JAVA_HOME/bin/java";else compiler=javac;java_bin=java;fi
 if ! command -v "$compiler" >/dev/null 2>&1;then
- if [ "$optional" = 1 ];then printf '%s\n' 'Using checked-in Receiver.jar; qd-assets verifies its profile and provenance.';exit 0;fi
  echo 'A full JDK 11+ is required to regenerate Receiver.jar.' >&2;exit 1
 fi
 mkdir -p receiver-java/build/runtime/classes receiver-java/build/cli-tool

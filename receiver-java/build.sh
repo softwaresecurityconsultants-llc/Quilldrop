@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: MIT
 set -euo pipefail
 cd -- "$(dirname -- "$0")"
+(cd ..; . scripts/bootstrap.sh; qd_dependencies build)
 if [[ $(uname -s) == Linux ]];then
  . ../scripts/certify_linux.sh
  linux_packages install jdk

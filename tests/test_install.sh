@@ -26,7 +26,15 @@ cp crates/preflight/src/platform.rs crates/preflight/src/chat_trust.rs "$testdir
 cp crates/preflight/policy.json "$testdir/app/crates/preflight/"
 cp crates/preflight/certs/roots.pem "$testdir/app/crates/preflight/certs/"
 cp -R crates/desktop/src crates/desktop/icons crates/desktop/web "$testdir/app/crates/desktop/"
+mkdir -p "$testdir/app/scripts" "$testdir/app/protocol/receivers/01-java21"
+cp protocol/receivers/01-java21/Receiver.jar "$testdir/app/protocol/receivers/01-java21/"
 cd "$testdir/app"
+echo '[[ "$1" == --assets ]]' > scripts/build.sh
+cat > scripts/rustup-bootstrap.sh <<'STUB'
+echo fetch >> "$HOME/fetches"
+mkdir -p "$CARGO_HOME/bin"
+ln -s "$MOCK_BIN/mock" "$CARGO_HOME/bin/rustup"
+STUB
 touch crates/desktop/{build.rs,tauri.conf.json} "$HOME/login.keychain-db"
 export RUSTUP_HOME="$HOME/user-rustup" RUSTC=/broken/compiler RUSTC_WRAPPER=/bad/wrapper
 export MOCK_BIN="$testdir/bin" MOCK_ARCH=x86_64
@@ -63,15 +71,6 @@ xcrun)
  esac;;
 compiler)
  cp /usr/bin/true "${!#}";;
-curl)
- [[ "$*" == *https://sh.rustup.rs* ]] || exit 1
- echo fetch >> "$HOME/fetches"
- cat > "${!#}" <<'SH'
-#!/bin/sh
-mkdir -p "$CARGO_HOME/bin"
-ln -s "$MOCK_BIN/mock" "$CARGO_HOME/bin/rustup"
-SH
- ;;
 rustup)
  if [[ "$1" = toolchain ]]; then
   [[ "$3" = "1.93.0-$MOCK_HOST" ]] || exit 1
@@ -94,7 +93,7 @@ cargo)
  fi
  [[ "$RUSTC" == "${0%/*}/rustc" && -z "${RUSTC_WRAPPER:-}" && "$RUSTDOC" == "${0%/*}/rustdoc" ]] || exit 1
  [[ "$PWD" == "$HOME/.quilldrop/build-tools/source."* ]] || exit 1
- [[ -f protocol/prompts/Prompts.txt && -f crates/desktop/src/main.rs && -s crates/desktop/src/browser/browser.js && -s crates/preflight/src/chat_trust.rs && -s crates/preflight/policy.json && -s crates/preflight/certs/roots.pem && -f crates/desktop/web/index.html && -f crates/desktop/icons/icon.png ]] || exit 1
+ [[ -s protocol/receivers/01-java21/Receiver.jar && -f protocol/prompts/Prompts.txt && -f crates/desktop/src/main.rs && -s crates/desktop/src/browser/browser.js && -s crates/preflight/src/chat_trust.rs && -s crates/preflight/policy.json && -s crates/preflight/certs/roots.pem && -f crates/desktop/web/index.html && -f crates/desktop/icons/icon.png ]] || exit 1
  mkdir -p crates/desktop/gen/schemas
  echo check > crates/desktop/gen/schemas/acl-manifests.json
  echo "$0" >> "$HOME/used"

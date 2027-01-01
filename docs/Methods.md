@@ -1,4 +1,4 @@
-# Quilldrop 0.5.70 · Connections and data flow
+# Quilldrop 0.5.71 · Connections and data flow
 
 [Where messages are decrypted](Where-decryption-happens.md)
 
@@ -25,7 +25,7 @@ Run commands from the source root. Building sends no prompts. The test build may
 
 Run `codex --version` and `codex login status` on the test computer. If necessary, run `codex login` and complete the browser flow. A saved login can expire. The live checks consume usage and create saved CLI threads. Use synthetic inputs only. To override discovery, set QD_CODEX_BIN to an absolute executable path.
 
-[Watch the Linux CLI test](video/cli.mp4) · [Direct operator guide](../tests/direct/README.md) · [Automatic setup](Automatic.md)
+[Direct operator guide](../tests/direct/README.md) · [Automatic setup](Automatic.md)
 
 ### Check local command launch on macOS or Linux
 

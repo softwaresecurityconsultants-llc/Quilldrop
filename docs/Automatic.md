@@ -13,7 +13,7 @@
 
 ## Progress, retries and diagnostics
 
-Watch the [Automatic walkthrough](video/automatic.mp4) from any setup step. Keep the second Chrome window open. Quilldrop fills the composer and clicks Send. Never edit or manually submit a draft during a check.
+Watch the Automatic walkthrough (optional media) from any setup step. Keep the second Chrome window open. Quilldrop fills the composer and clicks Send. Never edit or manually submit a draft during a check.
 
 The progress bar indicates ongoing work. Elapsed time and the limit apply to the current check. Quilldrop polls about once a second. It waits up to 15 minutes for discovery, 45 seconds for the prerequisite Send button, three minutes for attachments and ten minutes for a setup answer. It stops sooner if the chat reference cannot be matched or an unexpected prerequisite answer persists. It will not click an ambiguous Send control or repeat an uncertain submission.
 
@@ -23,7 +23,7 @@ Choose **Why did this happen?** for an explanation and a suggested fix. **Retry 
 
 ## Test Chrome before pairing
 
-In Automatic, open **Advanced → Test Chrome sign-in**. Manual → Advanced has the same shortcut. The ▶ button plays a [30-second walkthrough](video/login.mp4). If you already used the Mac helper, first select **Use Quilldrop Chrome Test** in Automatic to reuse `~/Library/Application Support/Quilldrop Chrome Test`. Quilldrop remembers your choice when it prepares the browser. Quit that helper browser before switching profiles.
+In Automatic, open **Advanced → Test Chrome sign-in**. Manual → Advanced has the same shortcut. The ▶ button plays a 30-second walkthrough (optional media). If you already used the Mac helper, first select **Use Quilldrop Chrome Test** in Automatic to reuse `~/Library/Application Support/Quilldrop Chrome Test`. Quilldrop remembers your choice when it prepares the browser. Quit that helper browser before switching profiles.
 
 1. Sign in normally, then quit the dedicated Chrome instance. If it stays on step one after quitting, select **Check again**. Quilldrop never deletes a lock or copies cookies.
 2. Wait for the reopened page. Quilldrop checks for visible sign-in prompts, a profile control or chat history, a Codex route or workspace marker and one editable composer. Expand the sidebar and choose a workspace if needed. These are interface signals. Only the separate prerequisite handshake tests shell and file availability.
@@ -119,7 +119,7 @@ The native restart test creates a temporary Chrome profile. The browser and desk
 
 The private preview opens in a foreground tab before navigation. Quilldrop blocks its own controls during each proof or shutdown download. Sign in personally in Chrome if requested. A direct download closes its temporary tab. A page requiring attention stays open. The original chat stays separate. If the proof times out after 60 seconds, finish signing in and choose **Retry verification**. This rechecks the original conversation and requests a new proof without uploading setup again. A late, unverified download may need manual review. A missing shutdown receipt remains a warning or block.
 
-If Codex asks a question, use **Show chat**, respond in Chrome, then **Resume**. Quilldrop does not answer approval questions. Resume checks the same reference. It does not send the request again. A changed interface can require Manual. Watch the [pairing explanation](video/pairing.mp4) while waiting.
+If Codex asks a question, use **Show chat**, respond in Chrome, then **Resume**. Quilldrop does not answer approval questions. Resume checks the same reference. It does not send the request again. A changed interface can require Manual. Watch the pairing explanation (optional media) while waiting.
 
 ## Checks and localization v1
 

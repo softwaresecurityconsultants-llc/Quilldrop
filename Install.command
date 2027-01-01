@@ -36,8 +36,9 @@ if [[ -f "$source_pin" ]]; then
 fi
 requirement(){ printf 'identifier "%s" and certificate leaf = H"%s"' "${1:-$bundle}" "$identity"; }
 verify_app(){ codesign --verify --strict -R="$(requirement "${2:-$bundle}")" "$1"; }
+bash scripts/build.sh --assets || fail "Could not prepare build inputs."
 # Record the actual build inputs inside the signed app. User overrides stay external.
-inputs=(Cargo.toml Cargo.lock rust-toolchain.toml crates/{desktop,preflight,publisher}/Cargo.toml
+inputs=(protocol/receivers/01-java21/Receiver.jar Cargo.toml Cargo.lock rust-toolchain.toml crates/{desktop,preflight,publisher}/Cargo.toml
   crates/{preflight,publisher}/src/main.rs crates/preflight/src/chat_trust.rs crates/preflight/src/platform.rs crates/preflight/policy.json crates/preflight/certs/roots.pem
   packaging/macos/Info.plist protocol/prompts/Prompts.txt protocol/prompts/JavaPrompts.txt crates/desktop/build.rs crates/desktop/tauri.conf.json
   crates/desktop/src/*.rs crates/desktop/src/*/*.rs crates/desktop/src/browser/browser.js crates/desktop/src/preview/preview.pem crates/desktop/icons/* crates/desktop/web/index.html)
@@ -122,10 +123,7 @@ if [[ -z "$selected" ]]; then
   echo "Installing matched Rust and Cargo in $tools. Homebrew will be left alone."
   manager="$CARGO_HOME/bin/rustup"
   if ! "$manager" --version >/dev/null 2>&1; then
-    curl --proto '=https' --tlsv1.2 -fsSL --retry 3 https://sh.rustup.rs -o "$work/rustup-init.sh" \
-      || fail "Could not download the official rustup installer. Check internet access and rerun."
-    sh "$work/rustup-init.sh" -y --profile minimal --no-modify-path --default-toolchain none \
-      || fail "Private rustup setup failed. See the message above and rerun."
+    bash scripts/rustup-bootstrap.sh "$host" "$work" || fail "Private rustup setup failed."
   fi
   # Repair only a failed Quilldrop-managed installation, never a user's toolchain.
   if [[ -d "$RUSTUP_HOME/toolchains/$toolchain" ]]; then

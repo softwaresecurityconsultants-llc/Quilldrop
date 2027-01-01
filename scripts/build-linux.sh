@@ -16,7 +16,7 @@ for option in "$@"; do
 done
 . scripts/certify_linux.sh
 if [[ $install == no ]]; then
- linux_packages check rust desktop runtime browser
+ linux_packages check rust desktop runtime browser jdk
  version=$(awk -F'"' '/^rust-version *=/ {print $2;exit}' crates/desktop/Cargo.toml)
  export PATH="$HOME/.quilldrop/build-tools/rustup/toolchains/$version-$(uname -m)-unknown-linux-gnu/bin:$PATH"
  [[ $(rustc --version) == "rustc $version "* && $(cargo --version) == "cargo $version "* ]] || { echo "Need Rust $version"; exit 1; }

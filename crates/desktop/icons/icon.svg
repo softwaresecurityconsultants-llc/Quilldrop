@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Copyright (c) 2026 Software Security Consultants, LLC. | SPDX-License-Identifier: MIT -->
+  <rect x="0" y="8" width="128" height="112" rx="24" fill="#14594d"/>
+  <polyline points="6,27 64,72 122,27" fill="none" stroke="#faf9f2" stroke-width="8"/>
+  <circle cx="64" cy="72" r="17" fill="#efb75e"/>
+</svg>

@@ -213,7 +213,14 @@ button[data-movie]:is(:hover,:focus-visible){background:#166654;color:white}
 #projectErase{background:#973512}
 #projectStatus[data-error]{color:#923b21}#projectStatus{color:#166452;font-size:14px}
 #about,#review{max-width:min(440px,90vw);line-height:1.55}
-#about blockquote{margin:18px 0;color:#145f50;font:24px/1.28 Georgia}
+#about{width:440px;padding:20px 24px 24px;text-align:center}
+#about .row{justify-content:space-between;text-align:left;flex-wrap:nowrap}
+#about .row button{flex:none}
+#about strong{display:block;margin:20px 0 4px;font:bold clamp(17px,4.3vw,20px)/1.3 Georgia,serif;letter-spacing:-.4px;text-wrap:balance}
+#about .tagline{font-size:14px;font-weight:600;color:#bb3039;text-wrap:balance}
+#about small{display:block;margin-top:12px;font-size:12px;line-height:1.6;color:#526b62;text-wrap:balance}
+#about blockquote{margin:20px 0 12px;padding-top:18px;border-top:1px solid #dce5e0;color:#145f50;font:19px/1.4 Georgia,serif;text-wrap:balance}
+#about p{margin:0;color:#526b62;font-size:13px;text-wrap:balance}
 [data-light=yellow]{color:#895000!important}
 [data-light=red]{color:#9a301b!important}
 [data-light=green]{color:#166452!important}
@@ -383,7 +390,7 @@ body.automatic #scroll{padding-top:4px}
 <small id="autoPackage" hidden></small>
 <progress hidden id="autoProgress" aria-label="Waiting for Chrome or Codex"></progress>
 <small id="autoElapsed" hidden></small>
-<div class="row"><button data-movie="automatic" aria-label="Watch Automatic setup" aria-haspopup="dialog"></button>Watch the steps<button class="plain" id="autoWhy" aria-haspopup="dialog">What is this?</button></div>
+<div class="row"><button data-movie="automatic" aria-label="Watch Automatic setup" aria-haspopup="dialog"></button>Setup guide<button class="plain" id="autoWhy" aria-haspopup="dialog">What is this?</button></div>
 <div class="row" id="pairFilm" hidden><button data-movie="pairing" aria-label="Watch the pairing checks" aria-haspopup="dialog"></button>Why pairing can take several minutes</div>
 <dialog id="stepHelp"><h2></h2><p></p><form method="dialog"><button>Close</button></form></dialog>
 <details id="autoAdvanced"><summary>Sign-in test</summary><div class="row"><button id="autoTest" class="light">Test Chrome sign-in</button><button data-movie="login" aria-label="Watch Chrome setup" title="Watch Chrome setup" aria-haspopup="dialog"></button></div></details>
@@ -456,11 +463,11 @@ body.automatic #scroll{padding-top:4px}
 <details id="fallback" hidden><summary>Show prompt</summary><textarea readonly rows="6" id="prompt" aria-label="Outgoing prompt"></textarea></details>
 <div hidden id="composer"><input id="uploads" type="file" multiple hidden><div id="staged"></div><small id="progress" role="status"></small><textarea id="body" rows="3" spellcheck="false" autocomplete="off" placeholder="Write a message, drop files or paste a screenshot…" aria-label="Message"></textarea><small><button type="button" data-movie="send" aria-haspopup="dialog" aria-label="How to send and receive messages" title="How to send and receive messages"></button> <span id="enterAction">Enter to prepare</span> · Shift + Enter for a new line · ⌘/Ctrl U for files</small></div>
 <dialog id="review"><h2 id="reviewTitle"></h2><p id="reviewReason"></p><button id="proceed">Continue in degraded mode</button> <button class="light" id="reviewEnd">Prepare end request</button></dialog>
-<dialog id="about"><form method="dialog"><div class="row"><b>About Quilldrop · {{VERSION}}</b><div class="spacer"></div><button autofocus class="plain">Close</button></div>
-<img src="data:image/gif;base64,{{BRAND}}" style="display:block;width:100%;margin:14px 0 5px" alt="Software Security Consultants, LLC.">
-<div style="text-align:center;color:#145f50;font-size:14px;font-weight:600">Protecting Your Most Valuable Assets</div>
-<small>© 2026 Software Security Consultants, LLC. · MIT License</small>
-<small id="ruleStatus"></small><blockquote>“Quilldrop protects the journey, but the recipient still needs to read the message.”</blockquote>
+<dialog id="about" aria-labelledby="aboutTitle"><form method="dialog"><div class="row"><b id="aboutTitle">About Quilldrop · {{VERSION}}</b><button autofocus class="plain">Close</button></div>
+<strong>Software Security Consultants, LLC.</strong>
+<div class="tagline">Protecting Your Most Valuable Assets</div>
+<small>© <span id="aboutYears">2026</span> Software Security Consultants, LLC.<br>MIT License</small>
+<blockquote>“Quilldrop protects the journey, but the recipient still needs to read the message.”</blockquote>
 <p>The recipient reads decrypted messages. Platform logs may retain them after cleanup.</p>
 </form></dialog>
 <footer><button id="aboutLink" class="plain">About</button><button id="projectLink" hidden class="plain">Projects</button><button type="button" class="plain" id="noticesLink">Notices</button><button type="button" hidden id="inboxHealth" aria-label="Downloads health" aria-haspopup="dialog">…</button><span id="watch">Starting inbox…</span><button hidden id="inboxHelp" type="button" aria-label="Play Downloads troubleshooting" title="Downloads walkthrough" class="light">▶</button>
@@ -512,7 +519,7 @@ body.automatic #scroll{padding-top:4px}
 <dialog id="helpDialog"><form method="dialog"><div class="row"><b>Pairing help</b><div class="spacer"></div><button class="plain">Close</button></div>
 <ol><li>Paste the introduction and attach the ZIP in one message.</li><li>Copy the chat URL and the whole QD_CONNECT reply into Quilldrop. A new line clears a failed readiness check.</li><li>Choose Open in browser. Your default browser handles both verification requests automatically. Save both files unchanged in Downloads if prompted. Quilldrop checks them automatically.</li></ol>
 <p>If no download arrives, check the browser profile and Downloads folder. Retry within ten minutes using the same invitation.</p>
-<button type="button" id="watchGuide">▶ Watch walkthrough</button></form></dialog>
+<button type="button" id="watchGuide">Walkthrough</button></form></dialog>
 <dialog id="diagnostics"><form method="dialog"><b>Transfer diagnostics</b>
 <p>Session only · Select and copy to share</p>
 <textarea readonly rows="9" id="report" aria-label="Transfer events"></textarea>
