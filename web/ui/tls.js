@@ -27,7 +27,7 @@
   el('tlsTitle').textContent=state.unreadable?'Strict mode active · Settings unreadable':
    invalid?subject+' · TLS verification failed':blocked?subject+' · Blocked by strict mode':subject+' · Only your device trusts this certificate';
   el('tlsText').textContent=state.unreadable?'Quilldrop could not read your preference. Review and save it in Advanced.':
-   invalid?'A secure connection could not be verified. The affected request was blocked. Check your clock and network or contact IT.':
+   invalid?'A secure connection could not be verified. The affected request was blocked. Check your clock. If a VPN or proxy inspects HTTPS, ask IT to verify the trusted certificate authority on your device.':
    blocked?'Your device trusts this certificate, but Quilldrop couldn’t verify it. Strict mode blocks the connection until the certificate passes both checks.':
    'Quilldrop couldn’t verify this certificate using its own list of trusted authorities. Your organization may be able to inspect HTTPS traffic. To block this connection next time, turn on Strict mode in Advanced.';
   const list=el('tlsList');list.replaceChildren();

@@ -336,7 +336,8 @@ body.automatic #scroll{padding-top:4px}
 <small id="tlsSave" role="status"></small><button id="tlsDone">Done</button></dialog>
 <div id="autoStatus" role="status" aria-live="polite" hidden></div>
 <div class="row" hidden id="autoPrompt"><button class="light" id="autoFocus">Show chat</button><button id="autoResume">Resume</button></div>
-<div class="row" hidden id="autoRecovery"><button class="light" id="autoExplain">Why did this happen?</button><button hidden id="retryProof" title="Request a new proof for this invitation without resending the setup files">Retry verification</button><button hidden id="autoRetry">Retry check</button></div>
+<div class="row" hidden id="autoRecovery"><button class="light" id="autoExplain">Why did this happen?</button><button type="button" class="light" hidden id="autoPreviewHelp" aria-haspopup="dialog" aria-controls="previewHelp">Got a 404? Try these steps</button>
+<button hidden id="retryProof" title="Request a new proof for this invitation without resending the setup files">Retry verification</button><button hidden id="autoRetry">Retry check</button></div>
 <div class="row" id="manualOffer" hidden><button class="light" id="browseManually">Browse manually</button><button id="checkChat">Check chat again</button></div>
 <dialog id="sscDialog" aria-labelledby="sscTitle">
 <h2 id="sscTitle">Review your diagnostic report</h2>
@@ -350,8 +351,18 @@ body.automatic #scroll{padding-top:4px}
 <div class="row"><button disabled id="sscSave">Download encrypted report</button><button class="light" id="sscClose">Close</button></div>
 </dialog>
 <dialog id="previewWait" aria-labelledby="previewHeading"><h2 id="previewHeading">Waiting for Chrome</h2>
-<p id="previewAction"></p><p>Sign in yourself if asked. Keep Chrome open. Quilldrop will continue when the signed download arrives.</p>
+<p id="previewAction"></p><p>Sign in yourself if asked. Use the same OpenAI account and workspace as this Codex chat. Keep Chrome open. Quilldrop will continue when the signed download arrives.</p>
 <progress max="60" value="0" aria-label="Verification time elapsed"></progress><small id="previewTime"></small></dialog>
+<dialog id="previewHelp" aria-labelledby="previewHelpTitle">
+<h2 id="previewHelpTitle">Got a 404? Try these steps</h2>
+<p>“No portal here” can appear when your browser uses a different OpenAI account.</p>
+<ol>
+<li>In the browser window Quilldrop opened, sign in with the same OpenAI account and workspace as this Codex chat. Check the browser profile even if the embedded preview works.</li>
+<li>Check Downloads. Each proof has a 60-second window. The receiver normally closes its preview after 10 minutes. If it has closed, clean up the old receiver in the original chat and choose New Chat to start a new pairing.</li>
+<li>If pairing is still active, close this guide and choose <b>Retry verification</b> for a fresh link. Leave the setup ZIP in the original chat.</li>
+</ol>
+<p>Still blocked? Ask IT whether your VPN or proxy allows private previews. Keep certificate checks enabled. Keep private links and cookies out of support reports.</p>
+<form method="dialog"><button>Close</button></form></dialog>
 <dialog id="autoHelp"><h2>What happened</h2><code id="errorId"></code><p id="problem"></p><h3>Why</h3><p id="cause"></p><h3>How to fix it</h3><p id="remedy"></p><form method="dialog"><button>Close</button></form></dialog>
 <section id="scroll">
 <article id="automatic" hidden>
@@ -422,6 +433,7 @@ body.automatic #scroll{padding-top:4px}
 <div class="fieldTitle"><label for="challengeURL">Conversation URL</label><button type="button" data-movie="url" aria-haspopup="dialog" aria-label="Show how to copy the chat address" title="Show how to copy the chat address"></button></div><input id="challengeURL" title="Use the address bar of the same chat that received the ZIP" type="url" placeholder="https://chatgpt.com/local/…" autocomplete="off" spellcheck="false">
 <div class="fieldTitle"><label for="challengeConfig">Connection line from your chat</label><button type="button" data-movie="line" aria-haspopup="dialog" aria-label="Show how to copy the connection line" title="Show how to copy the connection line"></button></div><input id="challengeConfig" title="Copy the entire line beginning with QD_CONNECT, including the host and pin" placeholder="QD_CONNECT …" autocomplete="off" spellcheck="false">
 <small id="challengeStatus" role="status"></small>
+<button type="button" class="light" hidden id="manualPreviewHelp" aria-haspopup="dialog" aria-controls="previewHelp">Got a 404? Try these steps</button>
 <progress hidden id="challengeProgress" aria-label="Pairing" style="width:100%"></progress><button disabled type="button" id="challengeRun">Open in browser</button>
 </section>
 <button hidden id="toConnect" class="light">I sent the setup →</button>

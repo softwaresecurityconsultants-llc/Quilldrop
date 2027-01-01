@@ -73,7 +73,7 @@ $('keyRetry').onclick=()=>{
  if(!gate.open||$('keyRetry').disabled||session?.busy)return;
  $('keyRetry').disabled=true;start();
 };
-const challengeHint='Sign in to Codex in your default browser. Two verification requests will open automatically. Keep both files in Downloads.';
+const challengeHint='In your default browser, use the same OpenAI account and workspace as this Codex chat. Two verification requests will open automatically. Keep both files in Downloads.';
 const codex=globalThis.QuilldropCodex;
 const {connectPattern,scoreReport,finalChecks}=codex;
 const bundledRules=/*rules-defaults*/null;
@@ -116,7 +116,11 @@ movie.onclose=()=>{
 };
 $('watchGuide').onclick=()=>playMovie('all');
 for(const button of document.querySelectorAll('[data-movie]'))button.onclick=()=>playMovie(button.dataset.movie);
+for(const id of ['manualPreviewHelp','autoPreviewHelp']){
+ $(id).onclick=()=>$('previewHelp').showModal();
+}
 function refreshChallenge(recover=false){
+ $('manualPreviewHelp').hidden=true;
  const s=session;
  if(!invoke||!s)return;
  const line=$('challengeConfig').value.trim();
@@ -170,6 +174,7 @@ $('challengeRun').onclick=async()=>{
   $('challengeProgress').hidden=!value;
  };
  busy(true);
+ $('manualPreviewHelp').hidden=true;
  delete status.dataset.light;
  button.textContent="1 of 2 · Waiting for proof…";
  status.textContent='Checking the preview and opening your default browser. Allow the proof download within 60 seconds.';
@@ -177,11 +182,11 @@ $('challengeRun').onclick=async()=>{
   closed:'Quilldrop Chrome closed during the download. Reopen Chrome and review the chat before retrying verification.',
   settings:'Check the host, pin and conversation URL.',
   browser:s.automaticProof?'Could not navigate Quilldrop Chrome to the verification page. Check the connection and retry.':'Could not open the verification page. Check your default browser and retry.',
-  network:'Cannot reach the private preview. Check the network and proxy settings.',
+  network:'Cannot reach the private preview. Check your network, VPN and proxy settings.',
   tls:'System TLS verification failed for the preview. No link was issued.',
   issuer:'Strict mode blocked the preview certificate. Review certificate diagnostics.',
   access:'Allow access to Downloads and try again.',
-  timeout:'No matching download arrived. Check preview access and the download folder. Retry for a fresh challenge.',
+  timeout:'No matching download arrived within 60 seconds. Check preview sign-in and Downloads, then retry verification.',
   time:'The response expired. Check the system clock and retry.',
   pin:'The signing key changed. Stop and check the receiver.',
   binding:'The signed response did not match this challenge, thread or hostname.'
@@ -191,7 +196,10 @@ $('challengeRun').onclick=async()=>{
   const provider=s.automaticProof||manualBrowserProvider;
   const raw=await provider.collect(config);
   if(s!==session||s.state!==State.WAIT)return;
-  if(Object.hasOwn(messages,raw)){status.dataset.light='red';status.textContent='Blocked · '+messages[raw];return}
+  if(Object.hasOwn(messages,raw)){
+   $('manualPreviewHelp').hidden=!!s.automaticProof||raw!=='timeout';
+   status.dataset.light='red';status.textContent='Blocked · '+messages[raw];return
+  }
   button.textContent="Verifying signature…";
   const data=JSON.parse(raw);
   if(data.id!==s.id||data.method!==s.method||data.ready!=='QD_READY_'+Number(s.method.slice(0,2))||
@@ -783,6 +791,7 @@ async function start(apply=false,localConfirmed=false){
  $('challengeProgress').hidden=true;
  $('challengeRun').disabled=$('challengeConfig').disabled=$('challengeURL').disabled=false;
  $('challengeRun').textContent='Open in browser';
+ $('manualPreviewHelp').hidden=true;
  $('challengeStatus').textContent=challengeHint;
  $('challengeConfig').value='';
  if(!apply)$('challengeURL').value='';
