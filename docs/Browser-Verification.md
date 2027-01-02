@@ -6,6 +6,8 @@ Use the default browser and profile signed in to the account that owns the previ
 
 ## Pair a new chat manually
 
+For repeat use, you can [prepare a Codex Cloud environment](Cloud-preparation.md) before pairing.
+
 1. Use the installed Mac app with a signed-in Codex Cloud chat. Use a browser profile that can access the owner-only Cloud preview. Leave Chrome's normal certificate checks on.
 2. Copy the introduction, attach the matching signed setup ZIP and send them together in a new compatible chat. This public package contains the receiver code and invitation. Your private key stays on the Mac.
 3. Choose **Connect** or paste the full QD_CONNECT line directly into the app. Copy the address from your browser. Use https://chatgpt.com/local/ or https://chatgpt.com/c/ followed by a lowercase UUID. The address alone cannot establish receiver capability. Either order works. A syntactically valid connection line clears a previous readiness error. It does not prove identity or unlock chat. The Java 11+ check requires the exact QD_READY_1 from java Receiver.java check. The executable javac need not be on PATH.
