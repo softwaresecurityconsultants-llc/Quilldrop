@@ -68,7 +68,7 @@ Signed end request               ───► Receiver cleans session data
 Verify receipt and release key   ◄─── Signed cleanup receipt
 ```
 
-The browser sees file names, transfer prompts and encrypted parts. The recipient can read the content. For Manual, use Copy introduction, attach the setup ZIP, choose Connect and follow the pairing steps. For Automatic, choose Start, sign in, review the destination and choose Check & pair. A drop or upload alone does not confirm delivery.
+The browser sees file names, transfer prompts and encrypted parts. The recipient can read the content. For Manual, use Copy introduction, attach the setup ZIP, choose Connect and follow the pairing steps. For Automatic, choose Start, sign in, review the destination and choose Start secure pairing. A drop or upload alone does not confirm delivery.
 
 ## 2 · Headless CLI alone
 

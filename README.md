@@ -115,8 +115,8 @@ To check prerequisites without installing anything, use `bash scripts/build-linu
 ### Start your first encrypted conversation
 
 1. Launch Quilldrop.
-2. Select **Automatic → Chrome**.
-3. Select **Start**, follow the Chrome sign-in instructions and choose your Codex Cloud workspace. Select **Check & pair**, review any warnings and choose **Finish**.
+2. Select **Automatic (experimental) → Chrome**.
+3. Select **Start**, follow the Chrome sign-in instructions and choose your Codex Cloud workspace. Select **Start secure pairing**, review any warnings and choose **Finish**.
 4. Type a message or drag and drop a sample document into Quilldrop.
 5. Press **Enter** to send. Quilldrop verifies the encrypted reply before displaying it.
 6. Select **End Session** when finished.
