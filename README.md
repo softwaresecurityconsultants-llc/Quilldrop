@@ -16,6 +16,10 @@ See how Quilldrop protects messages and attachments across the network, includin
 
 ### Codex Web through Chrome
 
+**[▶ Watch Manual pairing from setup to End Session (MP4 · 4:33)](docs/video/Quilldrop-Manual-Session.mp4)**
+
+Follow a live Codex Cloud session in Chrome and Quilldrop. Watch how to send the setup ZIP, use the `QD_CONNECT` reply, exchange an encrypted message and verify the cleanup receipt. Private details are masked.
+
 [![Quilldrop Chrome setup](https://github.com/softwaresecurityconsultants-llc/Quilldrop/releases/download/v0.5.71/Chrome-setup.png)](https://github.com/softwaresecurityconsultants-llc/Quilldrop/releases/download/v0.5.71/Chrome-setup.png)
 
 **[▶ Watch the Chrome demonstration (MP4 · 1:14)](https://github.com/softwaresecurityconsultants-llc/Quilldrop/releases/download/v0.5.71/Quilldrop-cdp.mp4)**
@@ -26,7 +30,7 @@ See how Quilldrop protects messages and attachments across the network, includin
 
 **[▶ Watch the API Chat demonstration (MP4 · 1:08)](https://github.com/softwaresecurityconsultants-llc/Quilldrop/releases/download/v0.5.71/Quilldrop-api.mp4)**
 
-> Both walkthroughs use non-sensitive sample data and a local receiver. The network diagrams illustrate a possible HTTPS route. No hosted AI service was used in these demonstrations.
+> The 1:14 Chrome and 1:08 API walkthroughs use non-sensitive sample data and a local receiver. The network diagrams illustrate a possible HTTPS route. Those two demos run without a hosted AI service.
 
 ## Why use it if you already have HTTPS?
 
