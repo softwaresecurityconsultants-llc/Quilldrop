@@ -145,14 +145,16 @@ test('Manual Java transfer, drop, localized timestamps, receipt and health check
  ok((await p.textContent('#cert')).includes('Pass'));deep(await readdir(storage),[]);
  ok(await p.isVisible('#health'));await click('#healthSummary');
  await click('#askHealth');await wait('!!session.auditToken');
- const legacyToken=await ev('session.auditToken');await p.fill('#healthLine','QD_HEALTH '+legacyToken+' '+'PASS '.repeat(24));
- eq(await p.getAttribute('#healthSummary','data-light'),'yellow');
- ok((await inner('#healthSummary')).includes('Unknown 4'));
+ const currentToken=await ev('session.auditToken');ok(currentToken.startsWith('v2-'));
+ const answers=values=>values.map((v,i)=>'H'+String(i+1).padStart(2,'0')+'='+v).join(' ');
+ await p.fill('#healthLine','QD_HEALTH '+currentToken+' '+'PASS '.repeat(24));
+ eq(await ev('session.auditToken'),currentToken);eq(await p.count('#healthChecks li'),0);
+ ok((await inner('#healthReason')).includes('H01 through H28'));
  await click('#askHealth');await wait('!!session.auditToken');
  eq(await p.count('#healthChecks li'),0);
  const mixed=Array(28).fill('PASS');
  mixed[2]='FAIL';mixed[15]='FAIL';mixed[16]='FAIL';mixed[17]='UNKNOWN';
- await p.fill('#healthLine','QD_HEALTH '+await ev('session.auditToken')+' '+mixed.join(' '));
+ await p.fill('#healthLine','QD_HEALTH '+await ev('session.auditToken')+' '+answers(mixed));
  eq(await inner('#healthSummary'),'Agent report · ✗ Failed 1 · ? Unknown 1 · Expected 2 · ✓ Passed 24');
  eq(await p.count('#healthChecks li'),28);
  ok((await inner('#healthChecks')).startsWith('H03 · ✗ Failed'));
@@ -161,7 +163,7 @@ test('Manual Java transfer, drop, localized timestamps, receipt and health check
  for(const [position,label,conflict] of [[8,'staged decrypted attachments',false],[9,'signed encrypted receipt',true]]){
   await click('#askHealth');await wait('!!session.auditToken');
   const flags=Array(28).fill('PASS');flags[position-1]='FAIL';
-  await p.fill('#healthLine','QD_HEALTH '+await ev('session.auditToken')+' '+flags.join(' '));
+  await p.fill('#healthLine','QD_HEALTH '+await ev('session.auditToken')+' '+answers(flags));
   ok((await inner('#healthChecks')).startsWith('H0'+position+' · ✗ Failed · '+label));
   eq((await inner('#healthReason')).includes('conflicts with the signed receipt'),conflict);
   eq(await p.getAttribute('#healthSummary','data-light'),'red');
@@ -170,7 +172,7 @@ test('Manual Java transfer, drop, localized timestamps, receipt and health check
   await click('#askHealth');await wait('!!session.auditToken');
   const token=await ev('session.auditToken');
   await p.fill('#healthLine','QD_HEALTH old '+'PASS '.repeat(6));eq(await ev('session.auditToken'),token);
-  await p.fill('#healthLine','QD_HEALTH '+token+' '+'PASS '.repeat(27)+flag);
+  await p.fill('#healthLine','QD_HEALTH '+token+' '+answers([...Array(27).fill('PASS'),flag]));
   eq(await p.getAttribute('#healthSummary','data-light'),color);ok(!await ev('session.auditToken'))
  }
  deep(await host('errors',{sid:p.sid}),[])

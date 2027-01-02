@@ -958,7 +958,7 @@ if(invoke)window.autoUI=(()=>{
   c.sending=true;
   try{
    const ending=file.kind==='end';
-   if(ending)s.auditToken=crypto.randomUUID();
+   if(ending)s.auditToken=codex.healthToken();
    const prompt=ending?'Follow Protocol.txt to verify '+file.parts[0].name+' and end this session. Return the receipt and final checks. Checks reference '+s.auditToken:
     'Follow Protocol.txt for '+file.parts[0].name+(file.parts.length>1?' ('+file.parts.length+' parts)':'')+'. Verify before opening. Encrypted reply only.';
    await transfer(c,{...file,prompt});check(c);

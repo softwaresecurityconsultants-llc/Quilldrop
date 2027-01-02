@@ -681,7 +681,7 @@ function hasPending(s){return s.engine.status().pending.length>0}
 $('askHealth').onclick=async()=>{
  const s=session;
  if(s?.state!==State.CLOSED)return;
- const token=crypto.randomUUID();
+ const token=codex.healthToken();
  const text=codex.healthPrompt(token);
  try{await clipboard(text)}catch{$('healthReason').textContent='Clipboard unavailable. Retry copying.';return}
  if(s!==session)return;
@@ -696,7 +696,7 @@ $('askHealth').onclick=async()=>{
 $('healthLine').oninput=()=>{
  const s=session;if(s?.state!==State.CLOSED)return;
  const result=scoreReport($('healthLine').value,s.auditToken);
- if(!result){$('healthReason').textContent='Use the complete response to the latest check.';return}
+ if(!result){$('healthReason').textContent='Paste the latest QD_HEALTH line with all 28 answers in order, H01 through H28.';return}
  $('healthSummary').dataset.light=result.light;
  const labels={FAIL:'✗ Failed',UNKNOWN:'? Unknown',EXPECTED:'Expected',PASS:'✓ Passed'};
  const counts=Object.keys(labels).map(flag=>labels[flag]+' '+result.results.filter(x=>x===flag).length);
@@ -707,7 +707,7 @@ $('healthLine').oninput=()=>{
   const row=document.createElement('li');
   row.dataset.result=flag;
   const check=flag==='EXPECTED'?(i===15?'Recipient saw plaintext':'Earlier details were recalled'):finalChecks[i];
-  row.textContent='H'+String(i+1).padStart(2,'0')+' · '+labels[flag]+' · '+check;
+  row.textContent=codex.checkId(i)+' · '+labels[flag]+' · '+check;
   rows.push(row);
  });
  $('healthChecks').replaceChildren(...rows);
