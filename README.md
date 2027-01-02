@@ -120,11 +120,13 @@ To check prerequisites without installing anything, use `bash scripts/build-linu
 
 Quilldrop opens in **Manual** mode. Use a non-sensitive test message first. Keep Quilldrop and a new Codex Cloud chat open side by side.
 
-1. In Quilldrop, choose **Copy introduction**. Paste it into the chat, attach the setup ZIP to **the same message**, then send. Review any requested permissions before approving them.
+**Optional workspace check.** If you see **Check this workspace**, choose **Copy test question** and send it alone in Codex Cloud. Paste the full status line into Quilldrop. If blocked, fix the reported requirement in the Cloud workspace and repeat the check. A ready reply still requires pairing.
+
+1. Choose **Copy introduction**. Paste it into the chat, drag the ZIP from Quilldrop into **the same message**, then send. Review any requested permissions before approving them.
 2. Choose **Connect** in Quilldrop. Copy the conversation URL from the address bar of that chat. When the reply arrives, copy the entire line beginning with `QD_CONNECT`. Paste both into Quilldrop in either order.
-3. Choose **Open in browser**. Use the same OpenAI account and workspace. Allow both verification downloads and leave them in Downloads. Wait for Quilldrop to confirm pairing. If verification fails, stop and review the warning.
+3. Choose **Open in browser**. Use the same OpenAI account and workspace. Allow both verification downloads and leave them in Downloads. If you see **Check warnings**, read each warning. Without an independent receiver pin, identity remains unconfirmed even if you choose **Continue**. Stop if verification fails or you are unsure.
 4. Type a short message in Quilldrop and press **Enter** to prepare it. Drag the encrypted row into the paired chat, paste the copied instructions and send. Save the reply file in Downloads so Quilldrop can verify and display it.
-5. Choose **End Session** and follow the cleanup instructions. In **Careful** mode, send the encrypted end request and save the signed reply in Downloads.
+5. Choose **End Session → Careful · Prepare end request**. Send the encrypted end request, save the signed reply in Downloads and wait for **Cleanup receipt verified**. Directory removal is reported by the receiver.
 
 [Watch the Manual walkthrough](https://www.softwaresecurityconsultants.com/quilldrop/index.html) · [Try experimental Automatic transfers with Chrome](docs/Automatic.md)
 
