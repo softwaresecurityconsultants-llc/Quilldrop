@@ -169,7 +169,10 @@ function refreshChallenge(recover=false){
  if(!invoke||!s)return;
  const line=$('challengeConfig').value.trim();
  const valid=connectPattern.test(line);
- const url=threadPattern.test($('challengeURL').value.trim());
+ const address=$('challengeURL').value.trim();
+ const url=threadPattern.test(address);
+ const invalidURL=!!address&&!url;
+ $('challengeURL').setAttribute('aria-invalid',String(invalidURL));
  if(recover&&valid&&!s.busy&&s.state===State.ISSUE&&s.engine?.status().phase==='pairing'){
   transition(State.WAIT);
   s.retryReason='';
@@ -184,11 +187,12 @@ function refreshChallenge(recover=false){
  const ready=valid&&url&&s.state===State.WAIT;
  $('challengeRun').disabled=s.busy||!ready;
  if(!s.busy){
-  const waiting=s.state===State.WAIT&&!line;
+  const waiting=s.state===State.WAIT&&!line&&!invalidURL;
   $('challengeProgress').hidden=!waiting;
-  $('challengeRun').textContent=ready?'Open in browser':valid?'Waiting for URL':'Waiting for QD_CONNECT';
+  $('challengeRun').textContent=ready?'Open in browser':invalidURL?'Check URL':valid?'Waiting for URL':'Waiting for QD_CONNECT';
   $('challengeStatus').textContent=s.state===State.ISSUE?'Paste the complete QD_CONNECT line here when the receiver is ready.':
    !valid&&line?'Check the connection line. Paste only QD_CONNECT, the preview host and the key pin.':
+   invalidURL?'Check the conversation URL. Copy the address of the same chat that received the ZIP, not the preview link.':
    !url&&valid?'Paste the full chatgpt.com conversation URL from the address bar.':
    waiting?'Setup may take a few minutes. Watch your chat for updates, then paste the QD_CONNECT line here.':challengeHint;
  }

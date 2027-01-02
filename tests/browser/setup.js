@@ -87,7 +87,14 @@ test('Desktop setup, invitation identity, verification and manual pairing',async
  await click('#fileOption > summary');await p.reload();await ready();await click('#copyIntro');
  assert.match(await ev('intro'),/Method 1/);assert.doesNotMatch(await ev('intro'),/session.mjs/);assert.ok(await p.isDisabled('#challengeRun'));
  const url='https://chatgpt.com/local/12345678-1234-1234-1234-123456789abc';
- await click('#connectView');await p.fill('#challengeURL',url);await preview('url');await preview('line');
+ await click('#connectView');
+ await p.fill('#challengeURL','https://chatgpt.com/');
+ assert.match(await inner('#challengeStatus'),/Check the conversation URL/);
+ assert.ok(await p.isDisabled('#challengeRun')&&await p.isHidden('#challengeProgress'));
+ assert.equal(await ev("document.querySelector('#challengeURL').getAttribute('aria-invalid')"),'true');
+ await p.fill('#challengeURL',url);
+ assert.equal(await ev("document.querySelector('#challengeURL').getAttribute('aria-invalid')"),'false');
+ await preview('url');await preview('line');
  await p.media('reduce');await click('[data-movie="url"]');assert.ok(await ev("document.querySelector('#lesson').paused"));await click('#stepMovie .plain');await p.media('no-preference');
  assert.equal(await p.inputValue('#challengeURL'),url);assert.ok(!await p.inputValue('#challengeConfig'));
  assert.ok(await p.isVisible('#challengeProgress'));assert.match(await inner('#challengeStatus'),/Watch your chat/);
@@ -103,6 +110,9 @@ test('Desktop setup, invitation identity, verification and manual pairing',async
  await paste(line.slice(0,-1));assert.ok(await p.isDisabled('#challengeRun')&&await ev('session.state===State.ISSUE'));
  await paste(line+'\n');assert.ok(await p.isHidden('#challengeProgress')&&await p.isEnabled('#challengeRun'));assert.match(await inner('#challengeStatus'),/Downloads/);
  assert.equal(await p.inputValue('#challengeURL'),url);assert.equal(await p.inputValue('#challengeConfig'),line);assert.equal(await ev('session.id'),original);
+ await p.fill("#challengeURL","https://chatgpt.com/");
+ assert.ok(await p.isDisabled("#challengeRun"));assert.equal(await p.inputValue("#challengeConfig"),line);
+ await p.fill("#challengeURL",url);assert.ok(await p.isEnabled("#challengeRun"));assert.equal(await ev("session.id"),original);
  assert.ok(await ev("session.state===State.WAIT&&session.engine.status().phase==='pairing'"));assert.equal(await inner('#challengeRun'),'Open in browser');
  const simulate=code=>p.evaluate(async code=>{
   const collect=manualBrowserProvider.collect;
