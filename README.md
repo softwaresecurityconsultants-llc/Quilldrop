@@ -118,14 +118,15 @@ To check prerequisites without installing anything, use `bash scripts/build-linu
 
 ### Start your first encrypted conversation
 
-1. Launch Quilldrop.
-2. Select **Automatic (experimental) → Chrome**.
-3. Select **Start**, follow the Chrome sign-in instructions and choose your Codex Cloud workspace. Select **Start secure pairing**, review any warnings and choose **Finish**.
-4. Type a message or drag and drop a sample document into Quilldrop.
-5. Press **Enter** to send. Quilldrop verifies the encrypted reply before displaying it.
-6. Select **End Session** when finished.
+Quilldrop opens in **Manual** mode. Use a non-sensitive test message first. Keep Quilldrop and a new Codex Cloud chat open side by side.
 
-[Step-by-step walkthrough](docs/Automatic.md)
+1. In Quilldrop, choose **Copy introduction**. Paste it into the chat, attach the setup ZIP to **the same message**, then send. Review any requested permissions before approving them.
+2. Choose **Connect** in Quilldrop. Copy the conversation URL from the address bar of that chat. When the reply arrives, copy the entire line beginning with `QD_CONNECT`. Paste both into Quilldrop in either order.
+3. Choose **Open in browser**. Use the same OpenAI account and workspace. Allow both verification downloads and leave them in Downloads. Wait for Quilldrop to confirm pairing. If verification fails, stop and review the warning.
+4. Type a short message in Quilldrop and press **Enter** to prepare it. Drag the encrypted row into the paired chat, paste the copied instructions and send. Save the reply file in Downloads so Quilldrop can verify and display it.
+5. Choose **End Session** and follow the cleanup instructions. In **Careful** mode, send the encrypted end request and save the signed reply in Downloads.
+
+[Watch the Manual walkthrough](https://www.softwaresecurityconsultants.com/quilldrop/index.html) · [Try experimental Automatic transfers with Chrome](docs/Automatic.md)
 
 ### OpenAI Responses API (Experimental)
 
