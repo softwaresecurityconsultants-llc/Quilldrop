@@ -281,8 +281,15 @@ test('stress · repeated launches, resizes and stale completion after switching 
  assert.ok(await p.isVisible('#guide'));assert.ok(await p.isEnabled('#autoLaunch'));
  assert.deepEqual(await host('errors',{sid:p.sid}),[]);assert.deepEqual(errors,[]);await p.close();
 });
+async function checkManualWorkspace(p){
+ assert.ok(await p.isHidden('#filebar'));
+ await p.click('#copyCheck');
+ await p.evaluate(()=>prerequisite(session,'QD_READY_1'));
+ await p.click('#copyIntro');
+}
 test('stress · native drag held during window moves, copy shortcuts and repeated pointer gestures',async t=>{
  const p=await desktop();await p.click('#basicMode');
+ await checkManualWorkspace(p);
  const bar=p.locator('#filebar');await bar.scrollIntoViewIfNeeded();
  const drag=async()=>{
   const {x,y}=await bar.boundingBox();await p.mouse.move(x+20,y+12);
@@ -813,6 +820,7 @@ test('Manual hover and self-drop never accept our own export',async()=>{
  const p=await desktop();
  try{
   await p.click('#basicMode');
+ await checkManualWorkspace(p);
   const bar=p.locator('#filebar');
   await bar.scrollIntoViewIfNeeded();await bar.hover();
   await p.locator('#dragTip').waitFor({state:'visible',timeout:3000});

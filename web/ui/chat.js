@@ -122,7 +122,18 @@ const codex=globalThis.QuilldropCodex;
 const {connectPattern,scoreReport,finalChecks}=codex;
 const bundledRules=/*rules-defaults*/null;
 let threadPattern=QDRules.pattern(bundledRules);
+function needsWorkspace(s){
+ return s?.state===State.WAIT&&!s.connection.interactive&&!s.workspaceReady;
+}
+function workspaceReady(s,ready){
+ s.workspaceReady=ready;
+ document.body.classList.toggle('workspacePending',needsWorkspace(s));
+ if(!ready)$('compatibility').open=true;
+ $('headline').textContent=ready?'Invite this chat':'Check your workspace';
+}
 function viewPairing(connect){
+ if(connect&&needsWorkspace(session))return;
+ if(connect&&session)session.workspaceCheck=false;
  if(!invoke)return;
  $('stageNav').hidden=false;
  $('steps').classList.toggle('connecting',connect);
@@ -132,7 +143,7 @@ function viewPairing(connect){
  $('toConnect').hidden=connect;
  $('inviteView').setAttribute('aria-pressed',String(!connect));
  $('connectView').setAttribute('aria-pressed',String(connect));
- $('headline').textContent=connect?(session.state===State.ISSUE?'Retry pairing':'Connect this chat'):'Start a new chat';
+ $('headline').textContent=connect?(session.state===State.ISSUE?'Retry pairing':'Connect this chat'):needsWorkspace(session)?'Check your workspace':'Invite this chat';
  $('scroll').scrollTop=0;
 }
 $('connectView').onclick=$('toConnect').onclick=()=>viewPairing(true);
@@ -145,7 +156,7 @@ function playMovie(key){
  $('movieCaption').textContent=({tls:'A company can use its own certificates for internal sites or to inspect traffic. Choose Advanced → Strict mode to connect only when your device and Quilldrop agree.',approval:'Commands can vary during the handshake. Expand each request. Choose Allow once only for an expected, verified step. Deny unexpected requests. Quilldrop keeps checking automatically.',pairing:'Expand any Codex command and review it. Choose Allow once only for an expected setup command. Quilldrop keeps checking. Approve for me may allow commands without individual review and is optional.',automatic:'Quilldrop clicks Send. Keep Chrome open and leave its draft unchanged.',login:"Quit twice for the Chrome sign-in test. During transfers, leave the second window open.",finish:'Save attachments before clearing the conversation.',send:'Press Enter in Quilldrop to prepare. Press Send in the paired chat.',projects:'Each saved copy has its own Keychain key.'})[key]||'Stop if the chat reports QD_BLOCKED.';
  lesson.hidden=!films[key];
  if(lesson.hidden){
-   const steps={intro:'Copy the introduction into a new chat.',zip:'Attach the setup ZIP to that same chat before sending.',url:'Copy the address of this conversation from Chrome.',line:'Paste the entire QD_CONNECT line, including its prefix.',all:'Select Automatic and Chrome. Sign in, select a cloud workspace and follow the pairing prompts. Send a sample and end the session when finished.'};
+   const steps={intro:'Copy the introduction into the checked chat.',zip:'Attach the setup ZIP to that same chat before sending.',url:'Copy the address of this conversation from Chrome.',line:'Paste the entire QD_CONNECT line, including its prefix.',all:'Select Automatic and Chrome. Sign in, select a cloud workspace and follow the pairing prompts. Send a sample and end the session when finished.'};
    if(steps[key]) $('movieCaption').textContent=steps[key];
    movie.showModal();return;
  }
@@ -209,6 +220,7 @@ const manualBrowserProvider={
 };
 $('challengeRun').onclick=async()=>{
  const s=session,status=$('challengeStatus'),button=$('challengeRun');
+ if(needsWorkspace(s))return;
  if(!invoke||!s?.engine||s.busy||s.state!==State.WAIT)return;
  const url=$('challengeURL').value.trim(),line=$('challengeConfig').value.trim();
 
@@ -369,6 +381,7 @@ function notice(text,error=false){$('note').textContent=text;$('note').classList
 function transition(state){
  if(state!==State.CHAT)resetPairHelp();
  session.state=state;
+ document.body.classList.toggle('workspacePending',needsWorkspace(session));
  $('tabHint').hidden=true;
  if($('tabGuide').open)$('tabGuide').close();
  $('endDrag').hidden=state!==State.CHAT||!invoke;
@@ -426,8 +439,10 @@ function saveLink(file){
  session.urls.push(a.href);return a;
 }
 $('copyWelcome').onclick=async()=>{
+ if(needsWorkspace(session))return;
  const s=session,file=s.last;
  if(file?.kind!=='setup'||!file.welcome||s.state===State.ISSUE)return;
+ s.workspaceCheck=false;
  try{
   await clipboard(file.welcome);
   if(s!==session||s.last!==file||s.state===State.ISSUE)return;
@@ -436,13 +451,14 @@ $('copyWelcome').onclick=async()=>{
   $('prompt').value=file.welcome;$('copyWelcome').textContent=file.inlineSetup?'✓ Setup copied':'✓ Introduction copied';
   $('checkResult').textContent='';$('manualCheck').hidden=true;
   $('bar').hidden=false;$('status').textContent='Waiting for QD_CONNECT…';
-  $('pasteHint').textContent=file.inlineSetup?'Paste in a new chat and send. Paste the connection line below.':'Paste in chat, attach the setup ZIP and send. Paste the connection line below.';
+  $('pasteHint').textContent=file.inlineSetup?'Paste in the same chat and send. Paste the connection line below.':'Paste in chat, attach the setup ZIP and send. Paste the connection line below.';
   $('fallback').open=false;
   notice('');
  }catch{if(s===session&&s.last===file)notice('Could not copy the full welcome. Use the introduction and setup ZIP instead.',true)}
 };
 function setupSent(s,dropped=false){
  if(s!==session||s.state!==State.WAIT)return;
+ s.workspaceCheck=false;
  notice('');
  $('bar').hidden=false;
  if(dropped&&invoke)viewPairing(true);
@@ -458,13 +474,15 @@ $('copyCheck').onclick=async()=>{
  try{
   const question=await promptFor(s,'compatibility');
   if(!valid())return;
+  s.workspaceCheck=true;
+  workspaceReady(s,false);
   try{
    await clipboard(question);
    if(!valid())return;
    $('steps').classList.remove('copied');
    $('copyLabel').textContent='Copy introduction';
    $('copyWelcome').textContent='Copy setup';
-   feedback.textContent='Paste in chat. Copy the returned keyword line and paste it here.';
+   feedback.textContent='Question copied. Send it alone. Wait for the reply and paste the full status line anywhere in the Quilldrop window.';
   }catch{
    if(!valid())return;
    manual.value=question;manual.hidden=false;manual.select();
@@ -473,8 +491,10 @@ $('copyCheck').onclick=async()=>{
  }catch{if(valid())feedback.textContent='Check the prompt templates and try again.'}
 };
 $('copyIntro').onclick=async()=>{
+ if(needsWorkspace(session))return;
  const s=session,file=s.last;
  if(file?.kind!=='setup'||!file.prompt)return;
+ s.workspaceCheck=false;
  const valid=()=>s===session&&s.last===file&&s.state!==State.ISSUE;
  $('prompt').value=file.prompt;
  try{
@@ -482,9 +502,10 @@ $('copyIntro').onclick=async()=>{
   if(!valid())return;
   $('copyWelcome').textContent='Copy setup';
   $('steps').classList.add('copied');
+  $('compatibility').open=false;
   $('checkResult').textContent='';$('manualCheck').hidden=true;
   $('copyLabel').textContent='✓ Introduction copied';
-  $('pasteHint').textContent='Paste in chat, attach the setup ZIP and send.';
+  $('pasteHint').textContent='Paste in chat, attach the setup ZIP and send. Dragging the ZIP opens Connect automatically.';
   notice('');
  }catch{
   if(!valid())return;
@@ -568,7 +589,7 @@ async function present(s,file,reveal=false){
  disableDrag(bar);
  const title=document.createElement('b');title.textContent=file.parts.length===1?file.parts[0].name:file.parts.length+' encrypted parts · #'+file.number;bar.append(title);
  const hint=document.createElement('small');hint.textContent=invoke?'Drag files · ⌘/Ctrl J to reveal':'⌘/Ctrl J to retry';if(file.kind==='setup'){$('combined').hidden=true;file.prompt=null;file.welcome=null;title.textContent='Preparing setup…';
- $('zipLabel').textContent='Attach the ZIP to the same message';$('copyIntro').disabled=true;}else bar.append(hint);
+ $('zipLabel').textContent='Drag the ZIP into the same message, then send';$('copyIntro').disabled=true;}else bar.append(hint);
  let text;
  try{
   text=await promptFor(s,file.kind,file.number);
@@ -606,7 +627,7 @@ async function present(s,file,reveal=false){
  $('fallback').open=false;
  if(file.kind==='setup'){
   $('fileOption').open=false;
-  $('pasteHint').textContent='Send both together. Then choose Connect.';
+  $('pasteHint').textContent='Send both together. If Connect does not open, choose Connect.';
   notice('');
  }else if(window.autoUI?.connected())notice('Preparing encrypted upload…');
  else notice(copied?'Prompt copied. Attach the file, paste and send.':'Open Show prompt to copy manually, then attach the file.',!copied);
@@ -799,6 +820,7 @@ async function beginEnd(s,dropped=false){
  if(!s.inbox.active&&invoke)await s.inbox.start({resume:s.inbox.label});
 }
 async function repeatFile(){
+ if(needsWorkspace(session))return;
  const s=session;
  if(!s?.last||s.busy)return;
  if(s.state===State.ENDING){
@@ -900,14 +922,9 @@ async function start(apply=false,localConfirmed=false){
   $('trustMode').textContent=api.requiresPin?'Trusted receiver proof required':api.mac?'Desktop signed · Receiver identity unconfirmed':'';
 
   $('bar').hidden=true;$('status').textContent='';
-  transition(State.WAIT);viewPairing(false);
+  transition(State.WAIT);workspaceReady(s,false);viewPairing(false);
   await present(s,{parts:[],kind:'setup'});
   if(s!==session)return;
-  if(apply&&!$('copyIntro').disabled){
-   await $('copyIntro').onclick();
-   if(s!==session)return;
-   if($('steps').classList.contains('copied'))$('pasteHint').textContent='Paste the new introduction and attach the new setup ZIP. Replace any earlier draft.';
-  }
   if(s.trustPending)throw Error("Setup signature unavailable");
   signingReady();
   if(!s.last?.prompt)return;
@@ -1204,7 +1221,28 @@ function prerequisite(s,raw){
  if(result?.reportedVersions)s.reportedVersions=result.reportedVersions;
  if(!result)return false;
  if(result.kind==='invalid'){
+  if(s.workspaceCheck&&s.state===State.WAIT){
+   $('checkResult').textContent='Unrecognized reply. Paste the exact status line, including the reason after QD_BLOCKED_1, or repeat the test question.';
+   return true;
+  }
   notice('Unrecognized prerequisite reply. Copy just the exact status line from Codex Cloud.',true);return true;
+ }
+ if(s.workspaceCheck&&s.state===State.WAIT){
+  const help={
+   CODEX:'Open a Codex Cloud chat.',
+   FILES:'Check that this workspace supports ZIP uploads, extraction and downloadable replies.',
+   RUNTIME:'The Cloud workspace needs Java 11+ with source-file support. Choose a workspace with a full JDK or install one there.',
+   VERIFY:'The workspace needs ZIP extraction and Java signature verification. Check both tools in Codex Cloud.'
+  };
+  const ready=result.kind==='ready';
+  workspaceReady(s,ready);
+  $('compatibility').open=true;
+  $('manualCheck').hidden=true;
+  $('checkResult').textContent=ready
+   ?'Workspace reports ready. Choose Copy introduction and send it with the ZIP in the same chat. Pairing is still required.'
+   :'Workspace blocked ['+result.reason+']. '+(help[result.reason]||codex.reasons[result.reason])+' Then choose Copy test question to check again.';
+  notice('');
+  return true;
  }
  if(result.kind==='ready'){
   if(s.state===State.ISSUE){transition(State.WAIT);$('combined').hidden=!s.last?.welcome;}
@@ -1218,6 +1256,15 @@ document.addEventListener('paste',event=>{
  const s=session;
  if(!s||s.busy||![State.WAIT,State.ISSUE,State.CHECK].includes(s.state))return;
  const text=(event.clipboardData?.getData('text/plain')||'').trim();
+ if(needsWorkspace(s)){
+  if(document.body.classList.contains('automatic')||event.target===$('storageRoot'))return;
+  event.preventDefault();
+  if(!s.workspaceCheck||!prerequisite(s,text)){
+   $('compatibility').open=true;
+   $('checkResult').textContent=s.workspaceCheck?'Paste the full workspace status line.':'Choose Copy test question first.';
+  }
+  return;
+ }
  if(invoke&&threadPattern.test(text)){
   event.preventDefault();viewPairing(true);$('challengeURL').value=text;refreshChallenge();
   $(connectPattern.test($('challengeConfig').value.trim())?'challengeRun':'challengeConfig').focus();
@@ -1269,6 +1316,7 @@ $('retry').onclick=async()=>{
  }
 };
 async function receive(s,raw,current=()=>true,name="",item){
+ if(needsWorkspace(s))return false;
  const receipt=item&&{item,raw,generation:s.inbox.generation};
  const valid=()=>s===session&&current();
  if(!valid())return;

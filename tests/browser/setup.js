@@ -16,7 +16,15 @@ test('Desktop setup, invitation identity, verification and manual pairing',async
  const site='http://127.0.0.1:18766/';
  await host('route',{url:site,desktop:true});await p.goto(site);
  const ev=s=>p.evaluate(s),click=q=>p.click(q),inner=q=>p.innerText(q),wait=s=>p.waitForFunction(s,undefined,{timeout:60000});
- const ready=()=>wait('!!window.released && !session.busy');
+ const ready=async()=>{
+  await wait('!!window.released && !session.busy');
+  for(const id of ['copyIntro','setupSlot','connectView','fallback'])assert.ok(await p.isHidden('#'+id));
+  await ev("document.dispatchEvent(new ClipboardEvent('paste',{clipboardData:new DataTransfer(),bubbles:true}))");
+  assert.ok(await p.isHidden('#copyIntro'));
+  await click('#copyCheck');
+  await ev("prerequisite(session,'QD_READY_1')");
+  assert.ok(await p.isVisible('#copyIntro'));
+ };
  await ready();
  assert.equal(await p.count('#method'),0);assert.equal(await ev('session.method'),'01-java21');assert.equal(await p.textContent('#copyLabel'),'Copy introduction');
  async function preview(key){
