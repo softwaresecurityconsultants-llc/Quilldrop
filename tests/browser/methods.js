@@ -19,12 +19,26 @@ test('Manual Java transfer, drop, localized timestamps, receipt and health check
  await click('#notices summary');
  ok((await inner('#quilldropTerms')).includes('Copyright (c) 2026 Software Security Consultants, LLC.'));
  ok((await inner('#quilldropTerms')).includes('Permission is hereby granted'));
- await p.keyboard.press('Escape');await click('#advanced summary');await click('#compatibility summary');await click('#copyCheck');
+ await p.keyboard.press('Escape');ok(await p.isVisible('#compatibility summary'));await click('#compatibility summary');await click('#copyCheck');
  await wait("copied.includes('Java 11+')");
  const copied=await ev('copied');ok(copied.startsWith('Quilldrop works in Codex Cloud only.')&&!copied.includes(first)&&copied.includes('QD_READY_1'));
  eq(await inner('#copyIntro'),'Copy introduction');
  ok(await ev("session.engine.status().phase==='pairing' && session.fingerprint===document.querySelector('#mine').textContent"));
  await ev("prerequisite(session,'QD_BLOCKED_2 RUNTIME')");ok(await ev("session.state==='waiting'"));
+ const reply=text=>p.evaluate(text=>{
+  const data=new DataTransfer();data.setData('text/plain',text);
+  document.dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,bubbles:true,cancelable:true}));
+ },text);
+ const invite=await ev('session.id');
+ await reply('QD_BLOCKED_1 RUNTIME');
+ ok((await inner('#checkResult')).includes('Cloud workspace needs Java 11+'));
+ ok((await inner('#checkResult')).includes('Copy test question'));
+ ok(await p.isEnabled('#copyIntro')&&await p.isVisible('#copyCheck'));
+ await click('#copyCheck');await reply('QD_READY_1');
+ ok((await inner('#checkResult')).includes('Copy introduction'));
+ eq(await ev('session.id'),invite);eq(await p.textContent('#mine'),first);
+ ok(await ev("session.engine.status().phase==='pairing'"));
+ await click('#copyIntro');
  await ev("prerequisite(session,'QD_BLOCKED_1 SHELL')");eq(await inner('#headline'),'Pairing failed');ok((await inner('#status')).includes('shell'));
  await ev("prerequisite(session,'QD_READY_1')");ok(await ev("session.state==='waiting'&&session.engine.status().phase==='pairing'"));
  ok(await p.isVisible('#copyIntro')&&await p.isEnabled('#copyIntro'));

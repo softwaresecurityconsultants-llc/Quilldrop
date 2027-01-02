@@ -123,6 +123,7 @@ const {connectPattern,scoreReport,finalChecks}=codex;
 const bundledRules=/*rules-defaults*/null;
 let threadPattern=QDRules.pattern(bundledRules);
 function viewPairing(connect){
+ if(connect&&session)session.workspaceCheck=false;
  if(!invoke)return;
  $('stageNav').hidden=false;
  $('steps').classList.toggle('connecting',connect);
@@ -424,6 +425,7 @@ function saveLink(file){
 $('copyWelcome').onclick=async()=>{
  const s=session,file=s.last;
  if(file?.kind!=='setup'||!file.welcome||s.state===State.ISSUE)return;
+ s.workspaceCheck=false;
  try{
   await clipboard(file.welcome);
   if(s!==session||s.last!==file||s.state===State.ISSUE)return;
@@ -439,6 +441,7 @@ $('copyWelcome').onclick=async()=>{
 };
 function setupSent(s,dropped=false){
  if(s!==session||s.state!==State.WAIT)return;
+ s.workspaceCheck=false;
  notice('');
  $('bar').hidden=false;
  if(dropped&&invoke)viewPairing(true);
@@ -454,13 +457,14 @@ $('copyCheck').onclick=async()=>{
  try{
   const question=await promptFor(s,'compatibility');
   if(!valid())return;
+  s.workspaceCheck=true;
   try{
    await clipboard(question);
    if(!valid())return;
    $('steps').classList.remove('copied');
    $('copyLabel').textContent='Copy introduction';
    $('copyWelcome').textContent='Copy setup';
-   feedback.textContent='Paste in chat. Copy the returned keyword line and paste it here.';
+   feedback.textContent='Question copied. Send it in Codex Cloud, then paste the status line here.';
   }catch{
    if(!valid())return;
    manual.value=question;manual.hidden=false;manual.select();
@@ -471,6 +475,7 @@ $('copyCheck').onclick=async()=>{
 $('copyIntro').onclick=async()=>{
  const s=session,file=s.last;
  if(file?.kind!=='setup'||!file.prompt)return;
+ s.workspaceCheck=false;
  const valid=()=>s===session&&s.last===file&&s.state!==State.ISSUE;
  $('prompt').value=file.prompt;
  try{
@@ -1201,6 +1206,21 @@ function prerequisite(s,raw){
  if(!result)return false;
  if(result.kind==='invalid'){
   notice('Unrecognized prerequisite reply. Copy just the exact status line from Codex Cloud.',true);return true;
+ }
+ if(s.workspaceCheck&&s.state===State.WAIT){
+  const help={
+   CODEX:'Open a Codex Cloud chat.',
+   RUNTIME:'The Cloud workspace needs Java 11+ with source-file support. Choose a workspace with a full JDK or install one there.',
+   VERIFY:'The workspace needs ZIP extraction and Java signature verification. Check both tools in Codex Cloud.'
+  };
+  const ready=result.kind==='ready';
+  $('compatibility').open=true;
+  $('manualCheck').hidden=true;
+  $('checkResult').textContent=ready
+   ?'Workspace reports ready. Choose Copy introduction to start pairing. The connection is not verified yet.'
+   :'Workspace blocked ['+result.reason+']. '+(help[result.reason]||codex.reasons[result.reason])+' Then choose Copy test question to check again.';
+  notice('');
+  return true;
  }
  if(result.kind==='ready'){
   if(s.state===State.ISSUE){transition(State.WAIT);$('combined').hidden=!s.last?.welcome;}

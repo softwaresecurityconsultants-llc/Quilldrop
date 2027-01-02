@@ -122,6 +122,10 @@ details{margin-top:14px}details textarea{background:#f1f4ee;font-size:13px}
 .stepLabel{display:flex;gap:10px;align-items:center;font-size:15px;font-weight:600;margin:20px 0 10px}
 .stepLabel span{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:#e0ebe4;color:#175d50;font-size:13px}
 #copyIntro{width:100%;padding:13px 10px;display:flex;align-items:center;justify-content:center;gap:7px 12px;flex-wrap:wrap}
+#compatibility{font-size:14px;margin:6px 0;color:#235b4d}
+#compatibility summary{cursor:pointer;padding:4px 0}
+#compatibility small{display:block;margin:6px 0;line-height:1.4}
+#manualCheck{width:100%}
 #steps.copied #copyIntro{background:#e0eee5;color:#175d50}
 #steps.copied .stepLabel:first-child span{background:#175d50;color:white}
 #setupSlot #filebar:not(:empty){margin:0;padding:16px;background:#fff;border-color:#a2b3aa}
@@ -461,6 +465,12 @@ body.automatic #scroll{padding-top:4px}
 <div id="handoff">
 <div class="stepLabel"><span>1</span>Paste the introduction in a new Codex Cloud chat<button type="button" data-movie="intro" aria-haspopup="dialog" aria-label="Show how to copy the introduction" title="Show how to copy the introduction"></button></div>
 <button id="copyIntro" aria-live="polite" disabled><span id="copyLabel">Copy introduction</span></button>
+<details id="compatibility"><summary>Check this workspace (optional)</summary>
+<small>Before sending the ZIP, send the test question in your Codex Cloud chat. Paste the full QD_READY_1 or QD_BLOCKED_1 reply anywhere in Quilldrop.</small>
+<button type="button" class="light" id="copyCheck">Copy test question</button>
+<small id="checkResult" role="status"></small>
+<textarea hidden readonly id="manualCheck" rows="5" aria-label="Compatibility question"></textarea>
+</details>
 <div class="stepLabel"><span>2</span><b id="zipLabel">Attach the ZIP to the same message</b><button type="button" data-movie="zip" aria-haspopup="dialog" aria-label="Show how to attach the ZIP" title="Show how to attach the ZIP"></button></div>
 <div id="setupSlot"></div><details id="fileOption"><summary>Use a single paste instead</summary><div id="combined" hidden><button id="copyWelcome" aria-live="polite">Copy setup</button><small id="sizeHint"></small></div>
 </details></div>
@@ -479,13 +489,6 @@ body.automatic #scroll{padding-top:4px}
 <div hidden id="browserTools" class="row"><button id="browserTest" class="light">Test Chrome sign-in</button><button data-movie="login" aria-label="Watch Chrome setup" title="Watch Chrome setup" aria-haspopup="dialog"></button></div>
 <label>Private tmpfs root <input id="storageRoot" spellcheck="false"></label>
 <small>Changing the storage location replaces the invitation and copies its new introduction.</small>
-<details id="compatibility"><summary>Check Codex Cloud prerequisites</summary>
-<small>Paste the test question in chat. Copy the returned keyword line and paste it anywhere here.</small>
-<button type="button" id="copyCheck">Copy test question</button>
-<small id="checkResult" role="status"></small>
-<textarea hidden readonly id="manualCheck" rows="5" aria-label="Compatibility question"></textarea>
-<small>If uploads, downloads or a required tool are unavailable, use a compatible chat. A sample download alone cannot prove pairing will work.</small>
-</details>
 </details>
 <div id="bar" role="progressbar" aria-label="Pairing files" aria-valuemin="0" aria-valuemax="2"></div>
 <div id="status" role="status"></div><button id="retry">Copy retry message</button>
