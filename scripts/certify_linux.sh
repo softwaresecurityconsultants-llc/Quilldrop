@@ -15,7 +15,9 @@ linux_probe(){
          [[ -s /etc/ssl/certs/ca-certificates.crt ]] || linux_missing ca-certificates ;;
    desktop)
     linux_need pkg-config pkg-config
-    for spec in gtk+-3.0:libgtk-3-dev webkit2gtk-4.1:libwebkit2gtk-4.1-dev ayatana-appindicator3-0.1:libayatana-appindicator3-dev dbus-1:libdbus-1-dev; do
+    for spec in gtk+-3.0:libgtk-3-dev gdk-x11-3.0:libgtk-3-dev gdk-wayland-3.0:libgtk-3-dev \
+      webkit2gtk-4.1:libwebkit2gtk-4.1-dev javascriptcoregtk-4.1:libjavascriptcoregtk-4.1-dev \
+      libsoup-3.0:libsoup-3.0-dev ayatana-appindicator3-0.1:libayatana-appindicator3-dev dbus-1:libdbus-1-dev; do
      pkg-config --exists "${spec%:*}" 2>/dev/null || linux_missing "${spec#*:}"
     done ;;
    keys|runtime)
@@ -42,6 +44,7 @@ linux_probe(){
    installer) linux_need openssl openssl; linux_need shasum libdigest-sha-perl ;;
    publisher-keys) linux_need script util-linux; linux_need tar tar ;;
    browser)
+    if [[ -n ${QD_CHROME:-} && ! -x $QD_CHROME ]]; then echo "Invalid QD_CHROME: $QD_CHROME" >&2; return 1; fi
     if [[ -z ${QD_CHROME:-} ]] && ! command -v chromium google-chrome google-chrome-stable chromium-browser >/dev/null; then
      if grep -q '^ID=debian$' /etc/os-release; then linux_missing chromium
      elif grep -q '^ID=ubuntu$' /etc/os-release; then linux_missing chromium-browser
@@ -60,6 +63,7 @@ linux_packages(){
  linux_probe "$@" || return 1
  if (( ${#packages[@]} == 0 )); then return 0; fi
  echo "Missing Linux packages: ${packages[*]}" >&2
+ if [[ $mode == check ]]; then echo "On Debian or Ubuntu run: sudo apt-get install ${packages[*]}" >&2; fi
  if [[ $mode == check || ${QD_NO_INSTALL:-0} == 1 ]] || ! command -v apt-get >/dev/null; then return 1; fi
  if (( EUID )); then
   command -v sudo >/dev/null || { echo "Ask an administrator to install the listed packages." >&2; return 1; }

@@ -78,7 +78,7 @@ Use a Debian or Ubuntu desktop. Run commands from the repository root.
 
 These commands run from the checkout. They do not register an application launcher.
 
-On Debian or Ubuntu, the build checks for GTK 3, WebKitGTK 4.1, AppIndicator, D-Bus, Secret Service, Java and Chromium or Chrome. It may request sudo for missing apt packages. Use QD_NO_INSTALL=1 to check without installing system packages or Rust. A graphical session and unlocked secret store are needed for normal use. Set QD_CHROME to the browser executable if detection fails.
+On Debian or Ubuntu, the build checks for GTK 3, WebKitGTK 4.1, AppIndicator, D-Bus, Secret Service, Java and Chromium or Chrome. Run `bash scripts/start.sh --check` for a local check without installation. Desktop builds stop on missing packages. Set `QD_INSTALL_DEPS=1` to allow apt installation. GitHub Actions provisions these dependencies automatically. Use QD_NO_INSTALL=1 to check without installing system packages or Rust. A graphical session and unlocked secret store are needed for normal use. Set QD_CHROME to the browser executable if detection fails.
 
 ## macOS installation
 

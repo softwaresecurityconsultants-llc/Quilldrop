@@ -89,28 +89,36 @@ These checks help detect inconsistencies during pairing and reduce reliance on i
 
 ## Build and run on macOS
 
-Install Apple’s Command Line Tools (run `xcode-select --install` if needed), a full JDK (we recommend `brew install openjdk@21`) and Google Chrome for Automatic mode. The first build needs internet access.
+Use a writable folder under your home directory. The first build needs internet access for Rust and Cargo dependencies.
+
+1. Run `xcode-select -p`. If it fails, run `xcode-select --install` and wait for installation to finish.
+2. Install a full JDK 11 or newer. We recommend JDK 21. With [Homebrew](https://brew.sh/), run `brew install openjdk@21`. Quilldrop finds this installation automatically unless you set `JAVA_HOME`.
+3. Install Google Chrome for Automatic mode and browser tests. Manual mode can run without Chrome.
+
+For a fresh checkout, open Terminal and run
 
 ```bash
 git clone https://github.com/softwaresecurityconsultants-llc/Quilldrop.git
 cd Quilldrop
-bash scripts/start.sh
+bash scripts/start.sh --check
 ```
 
-Already have the source ZIP? Extract it, open Terminal in the project folder and run just the last command. The script builds the receiver and desktop app, then opens Quilldrop. No manual file restoration is required.
+For a source ZIP, extract it and run `bash scripts/start.sh --check` from the folder containing `Cargo.toml`. The check prints the Java and compiler versions and paths, checks local tools and makes no installations. If it reports an invalid `JAVA_HOME`, run `unset JAVA_HOME` to retry automatic detection or set it to your JDK home.
+
+Once the check passes, run `bash scripts/start.sh` to build and open Quilldrop. The desktop embeds the original `Receiver.java`. The receiving Linux environment runs the reviewed source with Java 11 or newer. No receiver JAR is built or sent.
 
 - **Test first** with `bash scripts/start.sh --certify`. To run the local checks alone, use `bash certify.sh`. Keychain prompts are possible.
 - **Install for daily use** with `bash Install.command`. This installs or updates `~/Applications/Quilldrop.app` and opens it. The installer signs the app locally. This source build has no Apple Developer ID signature or Apple notarization.
 
 ## Build and run on Linux
 
-On a Debian or Ubuntu desktop, unlock the Secret Service keyring. From the repository root, run the following to build and launch a local copy. The first build needs internet access and may request sudo for missing system packages.
+On a Debian or Ubuntu desktop, unlock the Secret Service keyring. From the repository root, run the following to build and launch a local copy. The first build needs internet access. Run `bash scripts/start.sh --check` to list missing packages before building.
 
 ```bash
 bash scripts/start.sh
 ```
 
-To check prerequisites without installing anything, use `bash scripts/build-linux.sh --check`. See [Linux build options](docs/Build.md#linux-desktop) for a release build. The current `Install.command` is macOS-only.
+To let the build install missing apt packages, use `QD_INSTALL_DEPS=1 bash scripts/start.sh`. This may request sudo. See [Linux build options](docs/Build.md#linux-desktop) for a release build. The current `Install.command` is macOS-only.
 
 **Windows** · TODO. No supported native installer yet.
 
