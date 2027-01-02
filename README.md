@@ -122,9 +122,9 @@ To check prerequisites without installing anything, use `bash scripts/build-linu
 
 Quilldrop opens in **Manual** mode. Use a non-sensitive test message first. Keep Quilldrop and a new Codex Cloud chat open side by side.
 
-**Optional workspace check.** If you see **Check this workspace**, choose **Copy test question** and send it alone in Codex Cloud. Paste the full status line into Quilldrop. If blocked, fix the reported requirement in the Cloud workspace and repeat the check. A ready reply still requires pairing.
+**First, check the workspace.** Choose **Copy test question** under **Check this workspace** and send it alone in Codex Cloud. Wait for the reply and paste the full status line into Quilldrop. If you get `QD_BLOCKED_1`, fix the reported problem and repeat the check. Once you get `QD_READY_1`, Quilldrop reveals the introduction and ZIP. Continue in the same chat. Each new Manual invitation needs its own check. A ready reply does not verify receiver identity.
 
-1. Choose **Copy introduction**. Paste it into the chat, drag the ZIP from Quilldrop into **the same message**, then send. Review any requested permissions before approving them.
+1. Choose **Copy introduction**. Paste it into the chat, drag the ZIP from Quilldrop into **the same message**, then send. Review any requested permissions before approving them. Wait for the agent to verify the ZIP before it extracts anything or runs `Receiver.java`. Stop if verification fails.
 2. After you drag the ZIP, Quilldrop opens **Connect** automatically. Make sure you pressed **Send** in the chat. If you still see **Invite**, choose **Connect**. Copy the conversation URL from the address bar of that chat. When the reply arrives, copy the entire line beginning with `QD_CONNECT`. Paste both into Quilldrop in either order.
 3. Choose **Open in browser**. Use the same OpenAI account and workspace. Allow both verification downloads and leave them in Downloads. If you see **Check warnings**, read each warning. Without an independent receiver pin, identity remains unconfirmed even if you choose **Continue**. Stop if verification fails or you are unsure.
 4. Type a short message in Quilldrop and press **Enter** to prepare it. Drag the encrypted row into the paired chat, paste the copied instructions and send. Save the reply file in Downloads so Quilldrop can verify and display it.
