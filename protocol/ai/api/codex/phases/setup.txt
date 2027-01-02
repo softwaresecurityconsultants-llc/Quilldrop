@@ -3,7 +3,7 @@ Quilldrop {id} · Method 1
 {{RECEIVER_DISCLOSURE}} Review Protocol.txt. Keep all signature and pin checks.
 
 2. Check readiness
-Check the actual workspace, even if the optional test passed. Require Linux shell access, ZIP uploads and downloadable replies, a terminal with stdin across turns, writable tmpfs at {storageRoot}, a real CODEX_THREAD_ID UUID and a private owner-only HTTPS preview on port 3000. Confirm that the port is free. Use only the hostname from Cloud environment status for HOST. Never invent a host or publish a service.
+Check the actual workspace, even if the workspace check passed. Require Linux shell access, ZIP uploads and downloadable replies, a terminal with stdin across turns, writable tmpfs at {storageRoot}, a real CODEX_THREAD_ID UUID and a private owner-only HTTPS preview on port 3000. Confirm that the port is free. Use only the hostname from Cloud environment status for HOST. Never invent a host or publish a service.
 Require Java 11+ with source-file support (jdk.compiler). Run java Receiver.java check in the verified folder. Require QD_READY_1. After all checks pass, continue to step 3 without replying QD_READY_1.
 Stop at the first missing or uncertain requirement. Return only QD_BLOCKED_1 followed by a space and one code in chat or {tag}-status.txt. Preserve a receiver's exact status line. Never disclose the thread ID.
 CODEX = initial Cloud or thread UUID check failed

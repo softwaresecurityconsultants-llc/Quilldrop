@@ -19,6 +19,8 @@ test('Codex comes first in both handoffs, check and setup README',async()=>{
  }
  for(const message of [question,introduction,setup.instructions])assert.ok(message.includes('QD_BLOCKED_1 PORT'));
  assert.ok(introduction.includes('stop without extracting and reply exactly QD_BLOCKED_1 VERIFY'));
+ assert.ok(introduction.includes('Wait for verification to succeed before extracting into a fresh folder or running Receiver.java'));
+ assert.ok(introduction.includes('verified ZIP will not open or extract, stop and reply exactly QD_BLOCKED_1 FILES'));
  for(const message of [introduction,welcome,question,setup.instructions]){
   assert.ok(message.startsWith(api.first));
   assert.match(api.first,/QD_BLOCKED_1 CODEX/);

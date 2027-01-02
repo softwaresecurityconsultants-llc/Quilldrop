@@ -8,7 +8,7 @@ const connectPattern=/^QD_CONNECT ([0-9a-f]{32}--3000--preview[.]chatgpt[.]site)
   CODEX:'Quilldrop works in Codex Cloud only. Open a Codex Cloud chat and send the introduction and ZIP together.',
   RUNTIME:'Run java Receiver.java check in the verified folder. Use Java 11+ with source-file support.',
   SHELL:'This chat needs a Linux shell.',
-  FILES:'Check ZIP uploads, a writable output folder and downloadable replies. Try a fresh workspace if files already exist.',
+  FILES:'Check ZIP uploads, extraction into a fresh writable folder and downloadable replies. If a verified ZIP will not open, request a new setup ZIP and matching introduction.',
   PROCESS:'The receiver needs a foreground process that stays available across turns.',
   VERIFY:'Setup verification failed. Check the original ZIP, matching introduction and trusted pin. Do not skip verification.',
   THREAD:'This chat does not supply a thread ID. Try a new Codex Cloud chat. Never invent an ID.',
