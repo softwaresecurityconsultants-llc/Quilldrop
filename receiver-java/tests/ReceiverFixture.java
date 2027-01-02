@@ -36,6 +36,16 @@ class ReceiverFixture {
    }
    case "proof": {var r=sender();var reply=Receiver.parse(Files.readString(Files.list(Path.of(".")).filter(p->p.toString().endsWith("pairing-reply.json")).findFirst().orElseThrow()));System.out.println(Receiver.json(r.unpack((String)reply.get("proof"),"proof")));break;}
    case "request": {var r=sender();save("request.asc",bytes(r.seal(Map.of("kind","request","n",1,"uid",UUID.randomUUID().toString(),"body","CLI hello 😀"))));break;}
+   case "batch": {
+    var r=sender();byte[] key=Receiver.random(32);
+    byte[] block=Receiver.gcm(javax.crypto.Cipher.ENCRYPT_MODE,key,new byte[12],bytes("abc"),null);
+    byte[] header=bytes(r.seal(Map.of("kind","request","n",2,"uid",UUID.randomUUID().toString(),"bodySize",0,
+      "files",List.of(Map.of("name","a.txt","size",3)),"key",Receiver.b64(key),"digests",List.of(Receiver.hash(block)))));
+    try(var out=new java.io.DataOutputStream(Files.newOutputStream(Path.of("batch.asc")))){
+     out.writeInt(header.length);out.write(header);out.write(block);
+    }
+    break;
+   }
    case "end": {var r=sender();save("end.asc",bytes(r.seal(Map.of("kind","end","nonce",UUID.randomUUID().toString()))));break;}
    case "verify": {var r=sender();System.out.println(Receiver.json(r.unpack(Files.readString(Path.of(args[1])),args[2])));break;}
    case "accept": {var r=sender();var claim=new LinkedHashMap<String,Object>();claim.put("purpose","Quilldrop preview accepted v1");claim.put("id",r.id);claim.put("nonce",args[1]);claim.put("receiver",r.recipient);System.out.println(sign(r.signing,claim).split("\\.")[2]);break;}

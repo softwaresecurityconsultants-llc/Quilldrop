@@ -393,7 +393,7 @@ function transition(state){
  $('end').classList.add('plain');
  $('end').textContent=chat?'End Session':'New Chat';
  $('end').title=chat?'Choose verified cleanup or end locally':'Replace this invitation';
- $('closing').hidden=true;
+ $('closing').hidden=true;$('endErrors').hidden=true;
  const waiting=state===State.WAIT||state===State.CHECK;
  $('compatibility').hidden=state!==State.WAIT;
  $('endHelp').hidden=!chat;
@@ -728,6 +728,7 @@ function describeReceipt(s){
 }
 function showClosed(s){
  if(s!==session||s.state!==State.CLOSED)return;
+ $('endErrors').hidden=true;
  $('health').hidden=false;
  const pending=hasPending(s);
  $('tabHint').hidden=true;
@@ -828,6 +829,7 @@ async function beginEnd(s,dropped=false){
  $('fresh').textContent='End locally…';$('fresh').hidden=false;
  $('fresh').classList.add('plain');
  $('composer').hidden=true;$('end').hidden=true;$('closing').hidden=false;
+ $('endErrors').hidden=!!s.connection.interactive;$('endErrors').open=false;
  const bar=$('filebar');disableDrag(bar);bar.replaceChildren();
  $('prompt').value=file.prompt;$('fallback').hidden=false;$('fallback').open=false;
  if(s.connection.interactive){

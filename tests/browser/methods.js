@@ -134,8 +134,11 @@ test('Manual Java transfer, drop, localized timestamps, receipt and health check
  await ev("document.querySelector('#tabHint').hidden=false");
  const end=await download(()=>click('#requestCleanup'));
  ok(await ev("['roundtrip','loadTest','recall','postCleanup'].every(id=>document.getElementById(id).hidden)"));
+ await click('#endErrors summary');
+ for(const code of ['END_REJECTED','CLEANUP_FAILED','RECEIPT_WRITE_FAILED','RECEIPT_MISSING'])ok((await inner('#endErrors')).includes(code));
  deep(await frame({op:'end',path:end.path}),{ended:true});await rpc('exit');
  await p.files('#incoming',file('cleanup.asc'));await wait("session.state==='closed'");
+ ok(await p.isHidden('#endErrors'));
  ok(await p.isHidden('#tabHint'));
  ok((await inner('#closing')).includes('You can close the chat'));
  ok((await inner('#closing')).includes('receiver reports removing its session directory'));

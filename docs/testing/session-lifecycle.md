@@ -7,6 +7,23 @@
 3. Quilldrop checks the signature, the link to this end request and the receiver’s removal flag. The receiver reports removing its own session directory. This does not prove deletion of the extracted setup folder, chat history, original files, downloads, backups or logs.
 4. With a verified receipt and no outstanding replies, you can close the paired chat. Keep it open if you want an optional report. If replies are outstanding, load them before **New Chat** discards the local key. Save attachments first.
 
+### If the receiver returns a status file
+
+During messaging, `REPLY_CLEANUP_PENDING` means the encrypted reply was saved but temporary files may remain. Keep the original receiver running. After restoring access, repeat the reply operation with its original ID. It retries cleanup without regenerating the reply.
+
+Expand **Did the receiver return an error?** while waiting for the receipt. Keep the original chat open. A status file is unsigned and cannot confirm removal.
+
+| Code | What to do |
+|---|---|
+| `END_REJECTED` | Check the session and send its original signed end file to the same running receiver. |
+| `CLEANUP_FAILED` | The receiver could not verify removal. Check the original workspace and permissions. Preserve unfamiliar files. |
+| `RECEIPT_WRITE_FAILED` | The receiver reported a failure saving the receipt after removal. Check output storage and permissions. Cleanup remains unconfirmed. |
+| `RECEIPT_MISSING` | The agent saw the receiver exit without a matching receipt or specific error. Check the original output folder. Do not restart or assume cleanup. |
+
+Only the first case allows a retry. Never start a replacement receiver to obtain a receipt. EOF or JVM shutdown can trigger cleanup without a receipt. Forced termination may skip it entirely.
+
+Run `bash tests/receiver-end.sh` as an ordinary Linux user with writable tmpfs at `/dev/shm` to exercise these cases locally.
+
 ### Optional agent report
 
 Expand **Optional agent report**, choose **Copy final checks**, then paste and send the questions in the original chat. Paste the complete `QD_HEALTH` line into Quilldrop. Use only the reply to the latest questions. A malformed or stale reply does not change the receipt. If a result conflicts with the receipt, keep the chat open, investigate and request fresh checks. Never terminate an unrelated service to improve the score.

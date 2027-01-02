@@ -6,10 +6,17 @@ Send JSON lines directly. No plaintext in shell arguments or message files. Tool
 Include all original parts per request. Check sequence. Allow out-of-order and identical retries only. Use returned id and numbered attachments. For verified uploads continue directly from open to reply. Return only encrypted files or links, including any clarification inside.
 {"op":"reply","id":"returned-id","text":"answer","files":[]}
 Max eight authorized outputs totaling 5 MiB. Recover pending via {"op":"resume"} or reopen identical completed requests. On failure return generic status only. Never re-pair automatically.
+REPLY_CLEANUP_PENDING means the encrypted reply exists but staging cleanup is incomplete. Preserve it. Return only this code in the session status file. After permissions are restored, retry {"op":"reply","id":"returned-id"} on the original receiver. Use cleanupPending from resume if needed. Return the existing reply only after a successful report.
 Cleanup
 My signed end authorizes key removal upon verification. Do not ask for a second confirmation. Never infer consent from a filename alone.
 {"op":"end","path":"/path/to/end.asc"}
 Only after the original receiver reports success and exits, return its encrypted receipt covering session directory removal only.
+On end failure return only the session status file containing the exact error code, without paths, exceptions or message contents. Never treat a status as proof of cleanup.
+END_REJECTED means the end file was rejected. Keep the original receiver alive for the correct signed request.
+CLEANUP_FAILED means session removal could not be verified. Stop and preserve unrelated files.
+RECEIPT_WRITE_FAILED means receipt creation failed after removal. Stop and preserve deliverables. Do not retry a terminal failure or start another receiver.
+If the original receiver exited without a matching receipt or specific error code, return only the session status file containing RECEIPT_MISSING. This is an agent observation. Do not restart or claim removal.
+EOF and normal JVM shutdown attempt cleanup without a receipt. Forced termination can bypass cleanup. Startup failures still use QD_BLOCKED_1 with the stage code.
 Scratch file rules
 Remove only authorized session scratch copies you created. Never follow symlinks. Preserve originals and deliverables. Return the valid receipt even if scratch cleanup is incomplete. No secure erasure claims.
 
