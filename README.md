@@ -8,6 +8,8 @@ In Codex Web, the introduction and setup files travel over HTTPS before Quilldro
 
 Code in the agent’s cloud workspace opens the payload and encrypts the reply file. The model and its tools can read the contents, and logs may retain them after cleanup. Pairing checks consistency. Neither mode independently proves the receiving program’s identity.
 
+**Use Quilldrop as a secure channel alongside chat.** Keep using Codex chat for questions, images, videos and diffs. For sensitive text or files, first confirm the receiver’s identity independently and make sure you trust the workspace. If identity is unconfirmed, stick to non-sensitive samples. Compose the message in Quilldrop and send the encrypted file in the paired chat. You can switch back to ordinary chat at any time. Anything you paste there in plain text is outside Quilldrop’s protection.
+
 **Experimental API Chat** can also return readable tool output outside the encrypted file. A gateway that inspects HTTPS could see that output and your API key. Use [non-sensitive samples](docs/API.md) only.
 
 ## See Quilldrop in Action
