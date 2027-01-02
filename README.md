@@ -10,6 +10,8 @@ In Codex Web, the introduction and setup files travel over HTTPS before Quilldro
 
 Code in the agent’s cloud workspace opens the payload and encrypts the reply file. The model and its tools can read the contents, and logs may retain them after cleanup. Pairing checks consistency. Neither mode independently proves the receiving program’s identity.
 
+**Use Quilldrop as a secure channel alongside chat.** Keep using Codex chat for questions, images, videos and diffs. For sensitive text or files, first confirm the receiver’s identity independently and make sure you trust the workspace. If identity is unconfirmed, stick to non-sensitive samples. Compose the message in Quilldrop and send the encrypted file in the paired chat. You can switch back to ordinary chat at any time. Anything you paste there in plain text is outside Quilldrop’s protection.
+
 **Experimental API Chat** can also return readable tool output outside the encrypted file. A gateway that inspects HTTPS could see that output and your API key. Use [non-sensitive samples](docs/API.md) only.
 
 ## See Quilldrop in Action
@@ -149,14 +151,19 @@ The desktop embeds the original `Receiver.java`. The receiving Linux environment
 
 ### Start your first encrypted conversation
 
-1. Launch Quilldrop.
-2. Select **Automatic (experimental) → Chrome**.
-3. Select **Start**, follow the Chrome sign-in instructions and choose your Codex Cloud workspace. Select **Start secure pairing**, review any warnings and choose **Finish**.
-4. Type a message or drag and drop a sample document into Quilldrop.
-5. Press **Enter** to send. Quilldrop verifies the encrypted reply before displaying it.
-6. Select **End Session** when finished.
+Quilldrop opens in **Manual** mode. Use a non-sensitive test message first. Keep Quilldrop and a new Codex Cloud chat open side by side.
 
-[Step-by-step walkthrough](docs/Automatic.md)
+**First, check the workspace.** Choose **Copy test question** under **Check this workspace** and send it alone in Codex Cloud. Wait for the reply and paste the full status line into Quilldrop. If you get `QD_BLOCKED_1`, fix the reported problem and repeat the check. Once you get `QD_READY_1`, Quilldrop reveals the introduction and ZIP. Continue in the same chat. Each new Manual invitation needs its own check. A ready reply does not verify receiver identity.
+
+1. Choose **Copy introduction**. Paste it into the chat, drag the ZIP from Quilldrop into **the same message**, then send. Review any requested permissions before approving them. Wait for the agent to verify the ZIP before it extracts anything or runs `Receiver.java`. Stop if verification fails.
+2. After you drag the ZIP, Quilldrop opens **Connect** automatically. Make sure you pressed **Send** in the chat. If you still see **Invite**, choose **Connect**. Copy the conversation URL from the address bar of that chat. When the reply arrives, copy the entire line beginning with `QD_CONNECT`. Paste both into Quilldrop in either order.
+3. Choose **Open in browser**. Use the same OpenAI account and workspace. Allow both verification downloads and leave them in Downloads. If you see **Check warnings**, read each warning. Without an independent receiver pin, identity remains unconfirmed even if you choose **Continue**. Stop if verification fails or you are unsure.
+4. Type a short message in Quilldrop and press **Enter** to prepare it. Drag the encrypted row into the paired chat, paste the copied instructions and send. Save the reply file in Downloads so Quilldrop can verify and display it.
+5. Choose **End Session → Careful · Prepare end request**. Send the encrypted end request, save the signed reply in Downloads and wait for **Cleanup receipt verified**. Directory removal is reported by the receiver.
+
+[Watch the Manual walkthrough](https://www.softwaresecurityconsultants.com/quilldrop/index.html) · [Try experimental Automatic transfers with Chrome](docs/Automatic.md)
+
+[Read the simulated Manual pairing review](docs/testing/quilldrop-manual-review.md)
 
 ### OpenAI Responses API (Experimental)
 
