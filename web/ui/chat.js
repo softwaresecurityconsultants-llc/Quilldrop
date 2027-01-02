@@ -486,7 +486,7 @@ $('copyIntro').onclick=async()=>{
   $('compatibility').open=false;
   $('checkResult').textContent='';$('manualCheck').hidden=true;
   $('copyLabel').textContent='✓ Introduction copied';
-  $('pasteHint').textContent='Paste in chat, attach the setup ZIP and send.';
+  $('pasteHint').textContent='Paste in chat, attach the setup ZIP and send. Dragging the ZIP opens Connect automatically.';
   notice('');
  }catch{
   if(!valid())return;
@@ -608,7 +608,7 @@ async function present(s,file,reveal=false){
  $('fallback').open=false;
  if(file.kind==='setup'){
   $('fileOption').open=false;
-  $('pasteHint').textContent='Send both together. Then choose Connect.';
+  $('pasteHint').textContent='Send both together. If Connect does not open, choose Connect.';
   notice('');
  }else if(window.autoUI?.connected())notice('Preparing encrypted upload…');
  else notice(copied?'Prompt copied. Attach the file, paste and send.':'Open Show prompt to copy manually, then attach the file.',!copied);
@@ -1206,6 +1206,10 @@ function prerequisite(s,raw){
  if(result?.reportedVersions)s.reportedVersions=result.reportedVersions;
  if(!result)return false;
  if(result.kind==='invalid'){
+  if(s.workspaceCheck&&s.state===State.WAIT){
+   $('checkResult').textContent='Unrecognized reply. Paste the exact status line, including the reason after QD_BLOCKED_1, or repeat the test question.';
+   return true;
+  }
   notice('Unrecognized prerequisite reply. Copy just the exact status line from Codex Cloud.',true);return true;
  }
  if(s.workspaceCheck&&s.state===State.WAIT){

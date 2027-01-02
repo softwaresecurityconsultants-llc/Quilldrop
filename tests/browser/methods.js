@@ -30,6 +30,8 @@ test('Manual Java transfer, drop, localized timestamps, receipt and health check
   document.dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,bubbles:true,cancelable:true}));
  },text);
  const invite=await ev('session.id');
+ await reply('QD_BLOCKED_1 43567');ok((await inner('#checkResult')).includes('Unrecognized reply'));
+ eq(await ev('session.id'),invite);
  await reply('QD_BLOCKED_1 RUNTIME');
  ok((await inner('#checkResult')).includes('Cloud workspace needs Java 11+'));
  ok((await inner('#checkResult')).includes('Copy test question'));
