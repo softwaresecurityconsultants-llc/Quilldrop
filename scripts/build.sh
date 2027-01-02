@@ -18,7 +18,14 @@ if [[ $(uname -s) == Linux ]]; then
  case "$build" in
   --assets) linux_packages install rust jdk ;;
   test) linux_packages install rust browser jdk ;;
-  *) linux_packages install rust desktop runtime browser jdk ;;
+  *)
+   mode=check
+   if [[ ${QD_INSTALL_DEPS:-0} == 1 || ${GITHUB_ACTIONS:-} == true ]]; then mode=install; fi
+   if [[ $mode == check ]]; then
+    linux_packages check rust desktop runtime browser jdk || { qd_java || true; exit 1; }
+   else
+    linux_packages install rust desktop runtime browser jdk
+   fi ;;
  esac
 fi
 qd_prepare build
