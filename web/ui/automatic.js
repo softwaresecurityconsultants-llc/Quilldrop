@@ -784,6 +784,7 @@ if(invoke)window.autoUI=(()=>{
    outcome('TEST-PAIRING-WORKSPACE-001',parsed?.kind==='ready'?'PASS':parsed?.reason==='UNKNOWN'?'UNKNOWN':'FAIL');
    if(parsed?.kind!=='ready'){c.preflightBlocked=true;throw parsed?.reason||'response'}
    if(!threadPattern.test(c.url)||file!==s.last||s.state!==State.WAIT)throw 'changed';
+   workspaceReady(s,true);s.workspaceCheck=false;
    show('Prerequisites passed. Sending signed setup…');
    $('autoPackage').textContent='Prerequisites passed · Attaching setup ZIP';
    // Keep the independent verification material outside the ZIP. Bind it to this turn.

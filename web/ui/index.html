@@ -123,6 +123,7 @@ details{margin-top:14px}details textarea{background:#f1f4ee;font-size:13px}
 .stepLabel span{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:#e0ebe4;color:#175d50;font-size:13px}
 #copyIntro{width:100%;padding:13px 10px;display:flex;align-items:center;justify-content:center;gap:7px 12px;flex-wrap:wrap}
 #compatibility{font-size:14px;margin:6px 0;color:#235b4d}
+body.workspacePending:not(.automatic) :is(#handoff > :not(#compatibility),#stageNav,#pasteHint,#toConnect,#fallback,#challengePanel){display:none!important}
 #compatibility summary{cursor:pointer;padding:4px 0}
 #compatibility small{display:block;margin:6px 0;line-height:1.4}
 #manualCheck{width:100%}
@@ -463,13 +464,13 @@ body.automatic #scroll{padding-top:4px}
 <button id="connectView" class="light" title="Paste the conversation address and the QD_CONNECT line">2 · Connect</button>
 <button id="pairHelp" class="plain" title="See pairing steps, retry help and a short video" aria-label="Pairing help">?</button></div>
 <div id="handoff">
-<details id="compatibility"><summary>Check this workspace (optional)</summary>
-<small>Before copying the introduction, send the test question in your Codex Cloud chat. Paste the full QD_READY_1 or QD_BLOCKED_1 reply anywhere in Quilldrop.</small>
+<details id="compatibility"><summary>Check this workspace</summary>
+<small>Send the test question alone in Codex Cloud. Paste the full reply anywhere in the Quilldrop window. Wait for QD_READY_1 before sending the introduction and ZIP in the same chat. If blocked, fix the problem and check again.</small>
 <button type="button" class="light" id="copyCheck">Copy test question</button>
 <small id="checkResult" role="status"></small>
 <textarea hidden readonly id="manualCheck" rows="5" aria-label="Compatibility question"></textarea>
 </details>
-<div class="stepLabel"><span>1</span>Paste the introduction in a new Codex Cloud chat<button type="button" data-movie="intro" aria-haspopup="dialog" aria-label="Show how to copy the introduction" title="Show how to copy the introduction"></button></div>
+<div class="stepLabel"><span>1</span>Paste the introduction in the same Codex Cloud chat<button type="button" data-movie="intro" aria-haspopup="dialog" aria-label="Show how to copy the introduction" title="Show how to copy the introduction"></button></div>
 <button id="copyIntro" aria-live="polite" disabled><span id="copyLabel">Copy introduction</span></button>
 <div class="stepLabel"><span>2</span><b id="zipLabel">Drag the ZIP into the same message, then send</b><button type="button" data-movie="zip" aria-haspopup="dialog" aria-label="Show how to attach the ZIP" title="Show how to attach the ZIP"></button></div>
 <div id="setupSlot"></div><details id="fileOption"><summary>Use a single paste instead</summary><div id="combined" hidden><button id="copyWelcome" aria-live="polite">Copy setup</button><small id="sizeHint"></small></div>
@@ -488,7 +489,7 @@ body.automatic #scroll{padding-top:4px}
 <details id="advanced"><summary>Advanced</summary>
 <div hidden id="browserTools" class="row"><button id="browserTest" class="light">Test Chrome sign-in</button><button data-movie="login" aria-label="Watch Chrome setup" title="Watch Chrome setup" aria-haspopup="dialog"></button></div>
 <label>Private tmpfs root <input id="storageRoot" spellcheck="false"></label>
-<small>Changing the storage location replaces the invitation and copies its new introduction.</small>
+<small>Changing the storage location replaces the invitation. Check the workspace again.</small>
 </details>
 <div id="bar" role="progressbar" aria-label="Pairing files" aria-valuemin="0" aria-valuemax="2"></div>
 <div id="status" role="status"></div><button id="retry">Copy retry message</button>

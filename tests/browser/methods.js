@@ -10,19 +10,17 @@ test('Manual Java transfer, drop, localized timestamps, receipt and health check
  await p.addInitScript("Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>window.copied=t}});Object.defineProperty(navigator,'language',{value:'de-DE'});Object.defineProperty(navigator,'languages',{value:['de-DE']})");
  const url='http://127.0.0.1:18765/';
  await host('route',{url,demo:true});await p.goto(url);
- await p.waitForSelector('#copyIntro:enabled');await wait('!session.busy');
+ await p.waitForSelector('#copyCheck');await wait('!session.busy');
  eq(await p.count('#method'),0);eq(await ev('session.method'),'01-java21');
- eq(await inner('#copyIntro'),'Copy introduction');
- await click('#copyIntro');ok((await ev('copied')).includes('Method 1'));
+ ok(await p.isHidden('#copyIntro')&&await p.isHidden('#filebar'));
  const first=await p.textContent('#mine');
  await click('#noticesLink');ok((await inner('#notices')).includes('Tauri'));
  await click('#notices summary');
  ok((await inner('#quilldropTerms')).includes('Copyright (c) 2026 Software Security Consultants, LLC.'));
  ok((await inner('#quilldropTerms')).includes('Permission is hereby granted'));
- await p.keyboard.press('Escape');ok(await p.isVisible('#compatibility summary'));await click('#compatibility summary');await click('#copyCheck');
+ await p.keyboard.press('Escape');ok(await p.isVisible('#compatibility summary'));await click('#copyCheck');
  await wait("copied.includes('Java 11+')");
  const copied=await ev('copied');ok(copied.startsWith('Quilldrop works in Codex Cloud only.')&&!copied.includes(first)&&copied.includes('QD_READY_1'));
- eq(await inner('#copyIntro'),'Copy introduction');
  ok(await ev("session.engine.status().phase==='pairing' && session.fingerprint===document.querySelector('#mine').textContent"));
  await ev("prerequisite(session,'QD_BLOCKED_2 RUNTIME')");ok(await ev("session.state==='waiting'"));
  const reply=text=>p.evaluate(text=>{
@@ -30,12 +28,14 @@ test('Manual Java transfer, drop, localized timestamps, receipt and health check
   document.dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,bubbles:true,cancelable:true}));
  },text);
  const invite=await ev('session.id');
+ ok((await inner('#compatibility')).includes('Wait for QD_READY_1'));
+ await reply('QD_BLOCKED_1 FILES');ok((await inner('#checkResult')).includes('supports ZIP uploads'));
  await reply('QD_BLOCKED_1 43567');ok((await inner('#checkResult')).includes('Unrecognized reply'));
  eq(await ev('session.id'),invite);
  await reply('QD_BLOCKED_1 RUNTIME');
  ok((await inner('#checkResult')).includes('Cloud workspace needs Java 11+'));
  ok((await inner('#checkResult')).includes('Copy test question'));
- ok(await p.isEnabled('#copyIntro')&&await p.isVisible('#copyCheck'));
+ ok(await p.isHidden('#copyIntro')&&await p.isVisible('#copyCheck'));
  await click('#copyCheck');await reply('QD_READY_1');
  ok((await inner('#checkResult')).includes('Copy introduction'));
  eq(await ev('session.id'),invite);eq(await p.textContent('#mine'),first);
@@ -50,6 +50,9 @@ test('Manual Java transfer, drop, localized timestamps, receipt and health check
  async function root(value){await p.fill('#storageRoot',value);await ev("document.querySelector('#storageRoot').blur()")}
  await root('../bad');eq(await p.textContent('#mine'),first);ok((await inner('#note')).includes('absolute'));
  await root(storage);await wait("!session.busy && session.storageRoot===document.querySelector('#storageRoot').value");
+ ok(await p.isHidden('#copyIntro')&&await p.isHidden('#filebar'));
+ await reply('QD_READY_1');ok(await p.isHidden('#copyIntro'));
+ await click('#copyCheck');await reply('QD_READY_1');await click('#copyIntro');
  ok((await ev('copied')).includes('Method 1'));
  await click('#advanced summary');await click('#advanced summary');await wait("session.method==='01-java21'&&!session.busy");
  eq(await inner('#copyIntro'),'✓ Introduction copied');
