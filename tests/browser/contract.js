@@ -177,3 +177,26 @@ test('Old JAR setup overrides fall back to reviewable source instructions',async
   assert.ok(!instructions.includes('Receiver.jar'));
  }finally{session.dispose()}
 });
+
+test('new health references require all labeled answers in order',()=>{
+ const token='v2-'+crypto.randomUUID(),answers=api.finalChecks.map((_,i)=>'H'+String(i+1).padStart(2,'0')+'=PASS');
+ const line=fields=>'QD_HEALTH '+token+' '+fields.join(' ');
+ const parse=fields=>api.scoreReport(line(fields),token);
+ for(const n of [6,24,27,28,29])assert.equal(parse(Array(n).fill('PASS')),null);
+ assert.equal(parse(answers).count,28);
+ for(const n of [6,24,27])assert.equal(parse(answers.slice(0,n)),null);
+ assert.equal(parse([...answers,answers[0]]),null);
+ assert.equal(api.scoreReport(line(answers),'v2-other'),null);
+ assert.equal(api.scoreReport(line(answers)+'\n'+line(answers),token),null);
+ assert.equal(api.scoreReport(line(answers).replace(' H02','\nH02'),token),null);
+ for(let i=0;i<answers.length;i++){
+  const values=answers.slice(),j=(i+1)%values.length;
+  [values[i],values[j]]=[values[j],values[i]];
+  assert.equal(parse(values),null);
+  values[j]=answers[j];assert.equal(parse(values),null);
+  values[i]=answers[i].replace('PASS','MAYBE');assert.equal(parse(values),null);
+  values[i]=answers[i].replace('PASS','UNKNOWN');assert.equal(parse(values).light,'yellow');
+ }
+ const mixed=answers.slice();mixed[0]='H01=PASS';mixed[1]='H02=FAIL';mixed[27]='H28=UNKNOWN';
+ assert.equal(parse(mixed).light,'red');assert.equal(parse(mixed).results[27],'UNKNOWN');
+});

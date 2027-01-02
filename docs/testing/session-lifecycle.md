@@ -11,13 +11,13 @@
 
 Expand **Optional agent report**, choose **Copy final checks**, then paste and send the questions in the original chat. Paste the complete `QD_HEALTH` line into Quilldrop. Use only the reply to the latest questions. A malformed or stale reply does not change the receipt. If a result conflicts with the receipt, keep the chat open, investigate and request fresh checks. Never terminate an unrelated service to improve the score.
 
-Each H code is the position in the existing list of 28 questions. It is a display label. The agent still returns the original status line. The UI puts failures first and shows the statement each result assesses.
+Each H code is the position in the existing list of 28 questions. New checks require a single line with the current reference and 28 labeled values in order, such as `H01=PASS H02=UNKNOWN` followed by H03 through H28. If a field is missing, duplicated or out of order, request the complete line. Labels cannot prove that an agent made the right observation. The UI puts failures first and shows the statement each result assesses.
 
 | Result | Meaning |
 | --- | --- |
 | ✓ Passed | The agent reports that the statement holds. |
 | ✗ Failed | The agent reports that the statement does not hold. Investigate even one failure. |
-| ? Unknown | Evidence was missing. Shorter reports leave omitted checks unknown. |
+| ? Unknown | Evidence was missing. Only legacy requests can accept shorter reports. |
 | Expected | The recipient saw plaintext (H16) or recalled earlier details (H17). These observations are shown separately from passes. |
 
 H01 checks receiver exit. H02 checks whether port 3000 is clear. It cannot identify the listener. Even after the receiver exits, another process can use that port. Check both independently and leave unrelated services running. H03 checks the original session directory. H05 covers the extracted setup folder. H08 covers staged attachments and routing records. H09 concerns receipt generation. A failure on H03 or H09 conflicts with what the receipt reports. An unknown result for H18 means retention of backend copies, logs or snapshots could not be ruled out.

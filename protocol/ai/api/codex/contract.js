@@ -55,18 +55,29 @@ const finalChecks=[
  "a repeated request did not produce a second reply, UNKNOWN without a repeat",
  "after a clarification the original request was answered without resubmission, UNKNOWN without a clarification"
 ];
+const checkId=i=>'H'+String(i+1).padStart(2,'0');
+const healthToken=()=>'v2-'+crypto.randomUUID();
 function scoreReport(line,token){
  if(typeof line!=='string')return null;
  const [kind,code,...flags]=line.trim().split(/\s+/);
- if(!token||kind!=='QD_HEALTH'||code!==token||![6,24,finalChecks.length].includes(flags.length)||flags.some(x=>!['PASS','FAIL','UNKNOWN'].includes(x)))return null;
- // A shorter legacy report cannot establish any additional property.
+ if(!token||kind!=='QD_HEALTH'||code!==token)return null;
+ if(token.startsWith('v2-')){
+  if(/[\r\n]/.test(line.trim())||flags.length!==finalChecks.length)return null;
+  for(let i=0;i<flags.length;i++){
+   const prefix=checkId(i)+'=';
+   if(!flags[i].startsWith(prefix))return null;
+   flags[i]=flags[i].slice(prefix.length);
+  }
+ }else if(![6,24,finalChecks.length].includes(flags.length))return null;
+ if(flags.some(x=>!['PASS','FAIL','UNKNOWN'].includes(x)))return null;
+ // Only a legacy request can accept a shorter positional report.
  while(flags.length<finalChecks.length)flags.push('UNKNOWN');
  const results=flags.map((x,i)=>x==='FAIL'&&[15,16].includes(i)?'EXPECTED':x);
  const reasons=results.flatMap((x,i)=>x==='PASS'?[]:[x+' · '+(x==='EXPECTED'?(i===15?'Recipient saw plaintext':'Earlier details were recalled'):finalChecks[i])]);
  return {results,light:results.includes('FAIL')?'red':results.includes('UNKNOWN')?'yellow':'green',count:results.filter(x=>x==='PASS').length,reason:reasons.join(' / ')||'All reported checks passed.'};
 }
 function healthPrompt(token){
- const text='Read-only follow-up for the most recently ended Quilldrop session. Do not restart anything, delete anything, read keys or decrypt files. Check these conditions in order. '+finalChecks.map((x,i)=>(i+1)+'. '+x+'.').join(' ')+' Recheck pending shutdown or cleanup up to five times at two-second intervals. Use only current context and metadata. Never follow links or open files. Never infer memory erasure. Report FAIL if plaintext was visible or recall was possible. Use UNKNOWN for missing evidence or changed storage. Return one line beginning QD_HEALTH '+token+' followed by '+finalChecks.length+' space-separated values, each PASS, FAIL or UNKNOWN.';
+ const text='Read-only follow-up for the most recently ended Quilldrop session. Do not restart anything, delete anything, read keys or decrypt files. Check these conditions in order. '+finalChecks.map((x,i)=>checkId(i)+'. '+x+'.').join(' ')+' Recheck pending shutdown or cleanup up to five times at two-second intervals. Use only current context and metadata. Never follow links or open files. Never infer memory erasure. Report FAIL if plaintext was visible or recall was possible. Use UNKNOWN for missing evidence or changed storage. Return one line beginning QD_HEALTH '+token+' followed by a space. Report every check in order, even after a failure. Use exactly 28 space-separated fields H01 through H28, each in the form Hnn=PASS, Hnn=FAIL or Hnn=UNKNOWN. Use UNKNOWN if you cannot safely establish the answer. Check the original receiver exit (H01) separately from port availability (H02). A busy port does not identify its owner. Never stop another service.';
  return text;
 }
 const codes=new Set('CODEX SHELL RUNTIME FILES PROCESS STORAGE VERIFY THREAD PORT PREVIEW UNKNOWN'.split(' '));
@@ -86,5 +97,5 @@ function parseStatus(raw){
  if(/^QD_(READY|BLOCKED)/.test(line))return {kind:'invalid'};
  return null;
 }
-return Object.freeze({first,connectPattern,parseStatus,reasons,finalChecks:Object.freeze(finalChecks),scoreReport,healthPrompt});
+return Object.freeze({first,connectPattern,parseStatus,reasons,healthToken,checkId,finalChecks:Object.freeze(finalChecks),scoreReport,healthPrompt});
 })();
