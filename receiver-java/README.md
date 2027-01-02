@@ -1,6 +1,10 @@
-# ReceiverObfuscator (Java 11+)
+# Quilldrop Java receiver
 
-A Receiver-specific obfuscator, generated Receiver variants, and the same behavioral tests against the original and transformed implementations.
+The desktop build embeds [original/Receiver.java](original/Receiver.java) byte for byte. The handshake sends this source in the signed setup ZIP. Review it before using the Java 11+ source launcher. Run `bash scripts/build.sh --assets` from the project root to generate desktop assets.
+
+## Historical standalone experiments
+
+The following tools are separate from the Quilldrop build and handshake. Do not distribute their generated files in invitations.
 
 ## Bash 3 compatible entry point
 
@@ -120,35 +124,5 @@ bash scripts/qa.sh benchmark --java "$JAVA_HOME/bin/java" --javac "$JAVA_HOME/bi
 ## Dependencies
 
 Pinned local copies are included: ASM/ASM Tree/ASM Commons 9.8, JUnit Platform Console Standalone 1.12.2, and JaCoCo Agent/CLI 0.8.13. `DEPENDENCIES.sha256` records their hashes. ASM is used by the build tool; JUnit and JaCoCo are used only for testing. Their upstream licenses apply.
-
-## Quilldrop integration
-
-From the project root, run `bash scripts/build.sh --assets` with a full JDK. This verifies the ASM dependencies, builds the runtime under `protocol/receivers/01-java21/` and checks the generated JAR against its provenance manifest. The original lives under `receiver-java/original/`.
-
-The generator emits a private `mapping.properties` beside build outputs for tests and debugging. It is not added to the runtime setup bundle. Original source and tooling are included in the developer source archive requested here; deploy only the generated runtime setup to end users.
-
-## Direct compiled-JAR tests
-
-Run `./direct-test.sh` with a full JDK in JAVA_HOME. Set DIRECT_JAVA_BIN to another Java executable to test that runtime. It runs original, unprotected and protected implementations through `java -jar` with the same protocol fixture. Source launching is incompatible with the strict zero-option policy because the launcher adds a VM option automatically.
-
-Original fields/classes and private helper methods have opaque names. Local-variable and parameter debug names are stripped from embedded payloads. Generated loader/helper identifiers are opaque; Receiver.main and required overrides remain callable. Private build mappings let the same tests address renamed members.
-
-Generated intermediate source uses Unicode escapes for executable source tokens, while keeping already-masked payload literals compact. `--no-unicode-source` emits the opaque identifiers in ordinary Java syntax for review. Compilation normalizes these escapes; this formatting adds no runtime protection to the JAR.
-
-The historical .64 runtime was Receiver.jar, launched using `java -jar Receiver.jar`. This preserves the zero-option policy: source launching would automatically add --add-modules=ALL-DEFAULT and is intentionally unsupported in protected mode. Original source remains under original/Receiver.java for developer review and baseline tests.
-
-## Integrated receiver profiles
-
-From the project root:
-
-```bash
-bash scripts/build.sh --assets --receiver protected
-bash scripts/build.sh --assets --receiver unprotected
-bash scripts/build.sh --assets --receiver obfuscated
-```
-
-`protected` is the default: balanced obfuscation plus tamper checks. `unprotected` compiles the preserved original implementation, with only the generated copy’s runtime filename adapted to Receiver.jar. `obfuscated` leaves optional tamper checks off. All profiles preserve the same encryption, signature, file and protocol checks. These profiles build comparison artifacts. All new desktop and API sessions load original/Receiver.java directly. Use bash tests/receiver-matrix.sh on Linux for the compiled comparisons.
-
-The Java tool, Java package builder, Bash scripts, and Rust QA helpers introduce no additional source programming language.
 
 <!-- Copyright (c) 2026 Software Security Consultants, LLC. | SPDX-License-Identifier: MIT -->

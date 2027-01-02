@@ -79,25 +79,7 @@ fn roots() -> String {
     assert_eq!(certs.len(), 8);
     certs.into_values().collect()
 }
-fn receiver_provenance() {
-    let manifest=data("receiver-java/runtime-manifest.json");
-    assert_eq!(manifest["schema"],1);
-    assert_eq!(manifest["javaRelease"],11);
-    let profile=manifest["profile"].as_str().expect("receiver profile");
-    assert!(["protected","obfuscated","unprotected"].contains(&profile));
-    assert_eq!(manifest["tamperProtection"],profile=="protected");
-    assert_eq!(manifest["obfuscated"],profile!="unprotected");
-    if let Ok(expected)=std::env::var("QD_RECEIVER_PROFILE"){assert_eq!(profile,expected,"Generate the requested receiver profile with a full JDK");}
-    for (path, expected) in manifest["inputs"].as_object().expect("receiver manifest inputs") {
-        assert_eq!(hash(&fs::read(path).expect(path)),expected.as_str().unwrap(),"Receiver input changed: {path}; run bash scripts/obfuscate-receiver.sh");
-    }
-    let path="protocol/receivers/01-java21/Receiver.jar";
-    assert_eq!(manifest["output"]["path"],path);
-    assert_eq!(hash(&fs::read(path).unwrap()),manifest["output"]["sha256"].as_str().unwrap(),"Generated Receiver is stale; regenerate it");
-    assert!(fs::metadata(path).unwrap().len()<1_900_000,"Receiver must fit the setup's 2 MiB total limit");
-}
 fn main() {
-    receiver_provenance();
     let pem = roots();
     let reg = data("protocol/receivers/registry.json");
     let method = "01-java21";
@@ -139,7 +121,9 @@ fn main() {
         bundle[f] = json!(if f == "profile.json" {
             STANDARD.encode(&profile_text)
         } else if f == "Receiver.java" {
-            encode("receiver-java/original/Receiver.java")
+            let source = fs::read("receiver-java/original/Receiver.java").unwrap();
+            assert!(source.len() < 1_900_000, "Receiver must fit the setup ZIP");
+            STANDARD.encode(source)
         } else {
             encode(&format!("{folder}/{f}"))
         });

@@ -7,12 +7,10 @@ cd "$(dirname "$0")/.."
 . scripts/bootstrap.sh
 qd_offline
 build=--debug
-receiver=protected
 while [ "$#" -gt 0 ];do
  case "$1" in
   test|--debug|--release|--assets) build=$1;shift ;;
-  --receiver) receiver=${2:-};shift 2 ;;
-  *) echo 'Usage: scripts/build.sh [test|--debug|--release|--assets] [--receiver protected|obfuscated|unprotected]' >&2;exit 2 ;;
+  *) echo 'Usage: scripts/build.sh [test|--debug|--release|--assets]' >&2;exit 2 ;;
  esac
 done
 if [[ $(uname -s) == Linux ]]; then
@@ -24,8 +22,6 @@ if [[ $(uname -s) == Linux ]]; then
  esac
 fi
 qd_prepare build
-export QD_RECEIVER_PROFILE="$receiver"
-bash scripts/obfuscate-receiver.sh --if-available --profile "$receiver"
 . scripts/rust.sh
 rust_deps
 cargo run --locked --quiet -p quilldrop-publish --bin qd-assets

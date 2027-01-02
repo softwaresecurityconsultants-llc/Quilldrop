@@ -70,7 +70,6 @@ qd_offline(){
 qd_prepare(){
   qd_offline
   qd_java
-  qd_dependencies "${1:-build}"
   java -Djava.awt.headless=true scripts/DesktopAssets.java
 }
 if [[ ${BASH_SOURCE[0]} == "$0" ]]; then

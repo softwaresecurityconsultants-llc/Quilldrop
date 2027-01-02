@@ -147,6 +147,8 @@ async function setup(s,template){
  template=template??await promptFor(s,'setup');
  const file={proof:cache.get(s)};
  const files=Object.fromEntries(Object.entries(assets[s.method].files).map(([k,v])=>[k,typeof v==='string'?decode(v):v]));
+ if(!files['Receiver.java']?.length||Object.keys(files).some(name=>/\.(jar|class)$/i.test(name)))
+  throw Error('Setup requires Receiver.java source only');
  files['profile.json']=encode(JSON.stringify({storageRoot:s.storageRoot}));
  files['invitation.json']=encode(s.invitation);
  const blob=await zip({...files,'README.txt':encode(template.instructions+'\n')});

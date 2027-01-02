@@ -86,16 +86,16 @@ The Mac debug build uses the same user settings as an installed app. Quit other 
 
 ## What the build retrieves
 
-The build selects the pinned Rust version, checking installed tools first. If needed it verifies rustup-init by SHA-256 before installing a private Rust toolchain. Cargo uses Cargo.lock. The Java build fetches ASM from Maven Central. Tests also use JUnit and JaCoCo. The expected hashes are in [DEPENDENCIES.sha256](../receiver-java/DEPENDENCIES.sha256). A mismatch stops the build. Investigate changed files before replacing them.
+The build selects the pinned Rust version, checking installed tools first. If needed it verifies rustup-init by SHA-256 before installing a private Rust toolchain. Cargo uses Cargo.lock. The desktop build uses Java for desktop assets and needs no Maven downloads.
 
-The build generates a local comparison Receiver.jar, the runtime manifest, desktop icons, test certificates in DER format and the desktop HTML. All stay outside Git tracking. The initial checkout contains public certificate fixtures and a vector icon. Optional tutorials can be copied from a verified full distribution with `bash scripts/restore-tutorials.sh /path/to/full-source` before building. A normal checkout uses written help.
+The build generates desktop icons, test certificates in DER format and the desktop HTML. All stay outside Git tracking. The initial checkout contains public certificate fixtures and a vector icon. Optional tutorials can be copied from a verified full distribution with `bash scripts/restore-tutorials.sh /path/to/full-source` before building. A normal checkout uses written help.
 
 For another checkout on the same machine, keep the Rust and Cargo caches and `~/.quilldrop/build-tools/downloads` (or set QD_CACHE). Warm dependencies with an online build and certification first. Run `QD_OFFLINE=1 bash scripts/build.sh` to require local inputs. Missing packages, toolchains or downloads stop this build.
 
 <!-- Copyright (c) 2026 Software Security Consultants, LLC. | SPDX-License-Identifier: MIT -->
 
-## Source receiver and comparison builds
+## Source receiver
 
-All desktop, Automatic and API pairing paths use the original `receiver-java/original/Receiver.java`. The receiving Linux environment needs Java 11+ with the source launcher and jdk.compiler. Keep certificate, signature and pin checks enabled. Generated JARs remain available for offline comparisons. Their optional obfuscation and runtime tamper instrumentation do not apply to source execution.
+All desktop, Automatic and API pairing paths use the original `receiver-java/original/Receiver.java`. The receiving Linux environment needs Java 11+ with the source launcher and jdk.compiler. Keep certificate, signature and pin checks enabled. The setup ZIP contains the source byte for byte. Launch it with `java Receiver.java` as directed in the verified instructions.
 
-See [session lifecycle certification](testing/session-lifecycle.md) for the four local variants and the live test worksheet.
+See [session lifecycle certification](testing/session-lifecycle.md) for local source tests and the live test worksheet.

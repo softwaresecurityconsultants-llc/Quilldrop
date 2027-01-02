@@ -14,9 +14,7 @@ for(const method of ['01-java21']){
   const layout=config.QD_MOCK,thread=crypto.randomUUID(),origin='a'.repeat(32)+'--3000--preview.chatgpt.site'
   let uploads=0,downloads=0;
   const send=layout?await transport(layout,t,origin):null;
-  const localJar=config.QD_LOCAL_JAR==='1';
-  assert.ok(!localJar||!layout);
-  const kit=await loadPackage(api,{signSetup,localJar});
+  const kit=await loadPackage(api,{signSetup});
   const save=async({name,blob})=>{
    await writeFile(join(work,name),new Uint8Array(await blob.arrayBuffer()),{flag:'wx'});
    if(send&&!name.endsWith('.zip')&&!name.endsWith('.qdb')){await send({op:'upload',paths:[join(work,name)]});uploads++}
@@ -47,7 +45,7 @@ for(const method of ['01-java21']){
    sig:field('Signature (Base64 DER) '),pin:point,fp:api.fingerprint};
   assert.equal(await rpc('extract',{...proof,fp:'0'.repeat(64)}),false);
   assert.equal(await rpc('extract',proof),proof.digest);
-  mark(localJar?'Verified local comparison JAR':'Verified original Receiver.java byte for byte');
+  mark('Verified original Receiver.java byte for byte');
   assert.equal(api.status().phase,'pairing');
   await rpc('launch',{fp:api.fingerprint,origin,id:thread,key:point});
   mark('Receiver prerequisite and blocked startup checks passed');
@@ -239,7 +237,7 @@ for(const method of ['01-java21']){
   }
   if(bridge){
    assert.ok((await frame({op:'end',path:original[0]})).error)
-   assert.ok((await readdir(cwd)).includes(localJar?'Receiver.jar':'Receiver.java'))
+   assert.ok((await readdir(cwd)).includes('Receiver.java'))
   }
   assert.deepEqual(await frame({op:'end',path:await save(end.parts[0])}),{ended:true});
   await rpc('exit');
