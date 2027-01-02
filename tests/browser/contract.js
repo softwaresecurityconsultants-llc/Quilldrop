@@ -18,6 +18,7 @@ test('Codex comes first in both handoffs, check and setup README',async()=>{
   assert.deepEqual(api.parseStatus('QD_BLOCKED_1 '+reason),{kind:'blocked',reason});
  }
  for(const message of [question,introduction,setup.instructions])assert.ok(message.includes('QD_BLOCKED_1 PORT'));
+ assert.ok(introduction.includes('stop without extracting and reply exactly QD_BLOCKED_1 VERIFY'));
  for(const message of [introduction,welcome,question,setup.instructions]){
   assert.ok(message.startsWith(api.first));
   assert.match(api.first,/QD_BLOCKED_1 CODEX/);

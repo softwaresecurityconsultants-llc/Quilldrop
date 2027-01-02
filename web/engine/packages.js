@@ -158,12 +158,13 @@ async function setup(s,template){
  const guard=await signedIntro(s,file,digest);
  if(file.proof)cache.set(s,file.proof);
  file.parts=[{name:s.tag+'-Setup-'+digest.slice(0,16)+'.zip',blob}];
- let verification='Check ZIP hash before fresh extraction. Stop on mismatch.';
+ let verification='Check ZIP hash before fresh extraction.';
  let checksum='ZIP SHA-256 '+digest;
  if(guard){
   verification='Verify its signature before extraction.';
   checksum=guard;
  }
+ verification+=' On ZIP hash or signature mismatch, stop without extracting and reply exactly QD_BLOCKED_1 VERIFY';
  const introduction=first+s.chatLabel+' · '+template.intro(verification,file.parts[0].name)+'\n'+checksum;
  // Large verified runtimes use the existing ZIP workflow instead of an oversized paste.
  let welcome=introduction.replace(/·/g,'|'),inlineSetup=false;
