@@ -207,6 +207,7 @@ scripts/verify_setup.sh
 tests/DragSource.java
 tests/SetupVerifier.java.in
 tests/setup-verifier.sh
+tests/receiver-end.sh
 tests/receiver-matrix.sh
 tests/api/chat-ui.js
 tests/api/chat.js

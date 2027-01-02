@@ -35,9 +35,29 @@ class Receiver {
   require((uid==0||uid==(int)Files.getAttribute(Path.of("/proc/self"),"unix:uid"))&&((mode&0022)==0||(mode&01000)!=0));
   return root;
  }
- static void erase(Path dir)throws Exception{
-  try(var tree=Files.walk(dir)){for(Path f:tree.sorted(Comparator.reverseOrder()).collect(java.util.stream.Collectors.toList()))Files.delete(f);}
-  require(Files.notExists(dir,LinkOption.NOFOLLOW_LINKS));
+ // Only remove scratch paths created by this receiver, children before parents.
+ final Map<Path,Object> scratch=new LinkedHashMap<>();
+ static Object identity(Path p)throws IOException{
+  var a=Files.readAttributes(p,BasicFileAttributes.class,LinkOption.NOFOLLOW_LINKS);
+  require(!a.isSymbolicLink());
+  return List.of(a.fileKey(),a.creationTime());
+ }
+ void discard(Path folder)throws IOException{
+  boolean failed=false;
+  var paths=new ArrayList<>(scratch.keySet());
+  Collections.reverse(paths);
+  for(Path p:paths)if(p.startsWith(folder)){
+   try{
+    owned();
+    if(!p.getParent().equals(base))require(identity(p.getParent()).equals(scratch.get(p.getParent())));
+    require(identity(p).equals(scratch.get(p)));
+    Files.delete(p);
+   }catch(NoSuchFileException missing){
+    // Already absent. Final removal still requires the original session root.
+   }catch(Exception unsafe){failed=true;continue;}
+   scratch.remove(p);
+  }
+  if(failed)throw new IOException();
  }
  Path base;
  Object inode;
@@ -49,9 +69,20 @@ class Receiver {
  }
  void remove()throws Exception{
   if(inode==null)return;
-  owned();erase(base);inode=null;
+  owned();discard(base);owned();
+  Files.delete(base);
+  require(Files.notExists(base,LinkOption.NOFOLLOW_LINKS));
+  inode=null;
  }
- synchronized void stop(){closed=true;try{remove();}catch(Exception ignored){}signing=null;encryption=null;}
+ synchronized boolean stop(){
+  closed=true;
+  try{
+   if("CLEANUP_FAILED".equals(endError))return false;
+   remove();return true;
+  }
+  catch(Exception failed){endError="CLEANUP_FAILED";System.err.println(endError);return false;}
+  finally{signing=null;encryption=null;}
+ }
  static String safe(String name){
   require(!name.isEmpty()&&name.length()<=160&&!name.startsWith(".")&&!name.endsWith(".")&&name.equals(name.trim()));
   require(name.chars().noneMatch(c->c<32||c==127||"/\\:*?\"<>|".indexOf(c)>=0||(c>=8234&&c<=8238)||(c>=8294&&c<=8297)));
@@ -163,6 +194,7 @@ class Receiver {
   return String.join(".",JWE,b64(oaep(Cipher.ENCRYPT_MODE,wrapKey,k)),b64(iv),b64(Arrays.copyOf(out,out.length-16)),b64(Arrays.copyOfRange(out,out.length-16,out.length)));
  }
  String failure="RUNTIME";
+ String endError;
  void pair(String expected)throws Exception{
   failure="STORAGE";Path root=storage();failure="VERIFY";var invite=parse(text(read(Path.of("invitation.json"),65536)));
   id=str(invite,"id");require(UUID.fromString(id).toString().equals(id));
@@ -209,7 +241,16 @@ class Receiver {
  Set<String> sent=new HashSet<>();
  Path output(String name){return (deliverables==null?Path.of(""):deliverables).resolve(tag+name);}
  Path replyFile(Entry e){return output("reply-"+String.format(Locale.ROOT,"%04d",e.n)+".1.asc");}
- Map<?,?> report(Entry e){return Map.of("report","Reply file "+replyFile(e));}
+ // A saved reply must never be generated again, even if staging cleanup failed.
+ final Set<String> pendingCleanup=new LinkedHashSet<>();
+ Map<?,?> report(Entry e){
+  if(pendingCleanup.contains(e.ref)){
+   try{discard(base.resolve(e.ref));}
+   catch(IOException blocked){return Map.of("error","REPLY_CLEANUP_PENDING");}
+   pendingCleanup.remove(e.ref);
+  }
+  return Map.of("report","Reply file "+replyFile(e));
+ }
  static final int CHUNK=31995000;
  // Consume authenticated blocks in order. No staged content is returned on failure.
  static class Blocks extends InputStream {
@@ -256,7 +297,7 @@ class Receiver {
    Entry e=numbers.get(n);boolean fresh=e==null;
    if(fresh)e=new Entry(uuid(),n,uid,hash(raw));else require(e.digest.equals(hash(raw)));
    Path folder=base.resolve(e.ref);
-   if(fresh)Files.createDirectory(folder);
+   if(fresh){Files.createDirectory(folder);scratch.put(folder,identity(folder));}
    try{
     List<String> files=new ArrayList<>();
     String body;
@@ -272,6 +313,7 @@ class Receiver {
       var f=(Map<?,?>)item;String name=(files.size()+1)+"-"+safe(str(f,"name"));files.add(name);
       int left=num(f,"size");byte[] buf=new byte[65536];
       try(var out=fresh?Files.newOutputStream(folder.resolve(name),StandardOpenOption.CREATE_NEW):OutputStream.nullOutputStream()){
+       if(fresh)scratch.put(folder.resolve(name),identity(folder.resolve(name)));
        while(left>0){int m=data.read(buf,0,Math.min(left,buf.length));require(m>0);out.write(buf,0,m);left-=m;}
       }
      }
@@ -283,7 +325,7 @@ class Receiver {
     if(sent.contains(e.ref))return report(e);
     entries.put(e.ref,e);numbers.put(n,e);
     return Map.of("id",e.ref,"sequence",n,"folder",folder.toString(),"files",files,"text",body);
-   }catch(Exception ex){if(fresh)erase(folder);throw ex;}
+   }catch(Exception ex){if(fresh)discard(folder);throw ex;}
   }finally{for(var f:streams)f.close();}
  }
  Map<?,?> reply(Map<?,?> q)throws Exception{
@@ -299,29 +341,36 @@ class Receiver {
    files.add(Map.of("name",safe(f.getFileName().toString()),"data",b64(b)));
   }
   String result=seal(Map.of("kind","reply","n",e.n,"uid",e.uid,"body",answer,"files",files));
-  write(replyFile(e),bytes(result));sent.add(e.ref);erase(base.resolve(e.ref));
+  write(replyFile(e),bytes(result));sent.add(e.ref);pendingCleanup.add(e.ref);
   return report(e);
  }
  synchronized boolean process(String line)throws Exception{
   if(closed)return false;
-  owned();
+  try{owned();}catch(Exception unsafe){endError="CLEANUP_FAILED";closed=true;throw unsafe;}
+  String error="Operation failed";
   try{
    require(line.length()<=2000000);
    var q=parse(line);
    switch(str(q,"op")){
     case "open": emit(open((List<?>)q.get("paths")));break;
     case "reply": emit(reply(q));break;
-    case "resume": emit(Map.of("pending",entries.values().stream().filter(e->!sent.contains(e.ref)).map(e->Map.of("id",e.ref,"sequence",e.n)).collect(java.util.stream.Collectors.toList())));break;
+    case "resume": {
+     var pending=entries.values().stream().filter(e->!sent.contains(e.ref)).map(e->Map.of("id",e.ref,"sequence",e.n)).collect(java.util.stream.Collectors.toList());
+     emit(pendingCleanup.isEmpty()?Map.of("pending",pending):Map.of("pending",pending,"cleanupPending",new ArrayList<>(pendingCleanup)));
+     break;
+    }
     case "end": {
+     error="END_REJECTED";
      var d=unpack(text(read(Path.of(str(q,"path")),65536)),"end");
      String nonce=str(d,"nonce");require(UUID.fromString(nonce).toString().equals(nonce));
-     closed=true;remove();entries.clear();numbers.clear();
+     closed=true;endError="CLEANUP_FAILED";remove();entries.clear();numbers.clear();pendingCleanup.clear();
+     endError="RECEIPT_WRITE_FAILED";
      write(output("cleanup.asc"),bytes(seal(Map.of("kind","cleanup","nonce",nonce,"removed",true))));
-     emit(Map.of("ended",true));return false;
+     endError=null;emit(Map.of("ended",true));return false;
     }
     default: throw new IllegalArgumentException();
    }
-  }catch(Exception ex){if(closed)throw ex;emit(Map.of("error","Operation failed"));}
+  }catch(Exception ex){if(closed)throw ex;emit(Map.of("error",error));}
   return true;
  }
  Path deliverables;
@@ -357,9 +406,9 @@ class Receiver {
    track(tag+"pairing-reply.json");track(tag+"fingerprint.txt");
    proof=text(read(Path.of(tag+"pairing-reply.json"),65536));
    deliverables=Files.createDirectory(cwd.resolveSibling(tag+"files"),PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")));
-   var gen=KeyPairGenerator.getInstance("EC");gen.initialize(new ECGenParameterSpec("secp256r1"));
+   failure="RUNTIME";var gen=KeyPairGenerator.getInstance("EC");gen.initialize(new ECGenParameterSpec("secp256r1"));
    signer=gen.generateKeyPair();pin=hash(signer.getPublic().getEncoded()).toLowerCase(Locale.ROOT);
-   server.createContext("/",this::respond);
+   failure="PREVIEW";server.createContext("/",this::respond);
   }
   void start(){
    server.start();
@@ -429,6 +478,7 @@ class Receiver {
  }
  public static void main(String[] args){
   var app=new Receiver();
+  int status=0;
   Runtime.getRuntime().addShutdownHook(new Thread(()->{app.stop();try{echo(true);}catch(Exception ignored){}}));
   try{
    // The direct pair command is an offline test adapter. Desktop setup uses bridge.
@@ -451,7 +501,7 @@ class Receiver {
    Preview preview=bridge?app.new Preview(args[1],args[2]):null;
    if(!bridge)app.pair(args[1]);
    app.failure="PROCESS";emit(Map.of("ready",true));
-   if(bridge)preview.start();
+   if(bridge){app.failure="PREVIEW";preview.start();app.failure="PROCESS";}
    try{
     var reader=new BufferedReader(new InputStreamReader(System.in,StandardCharsets.UTF_8));
     for(String line;(line=reader.readLine())!=null;)if(!app.process(line)){
@@ -459,7 +509,11 @@ class Receiver {
      break;
     }
    }finally{if(bridge)preview.close();}
-  }catch(Exception e){System.err.println("QD_BLOCKED_1 "+app.failure);System.exit(1);}
-  finally{app.stop();}
+  }catch(Exception e){
+   if(app.endError!=null)emit(Map.of("error",app.endError));
+   else System.err.println("QD_BLOCKED_1 "+app.failure);
+   status=1;
+  }finally{if(!app.stop())status=1;}
+  if(status!=0)System.exit(status);
  }
 }
