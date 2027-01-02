@@ -196,7 +196,6 @@ scripts/build.sh
 scripts/certify.sh
 scripts/certify_linux.sh
 scripts/certify_mac.sh
-scripts/obfuscate-receiver.sh
 scripts/publish-issues.sh
 scripts/publish.sh
 scripts/restore-tutorials.sh

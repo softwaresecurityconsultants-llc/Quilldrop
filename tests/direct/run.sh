@@ -8,14 +8,13 @@ cd "$(dirname "$0")/../.."
 [[ $(uname -s) == Linux ]] || { echo "Linux test only" >&2; exit 2; }
 unset secret
 secret='' 
-backend=local runs=1 headed=0 capture=0 receiver=protected
-usage(){ echo "bash tests/direct/run.sh [local|workspace|cli|api|responses] [--runs 1..50] [--show] [--capture] [--receiver protected|obfuscated|unprotected]"; }
+backend=local runs=1 headed=0 capture=0
+usage(){ echo "bash tests/direct/run.sh [local|workspace|cli|api|responses] [--runs 1..50] [--show] [--capture]"; }
 case "${1:-}" in api) backend=responses;shift;; local|workspace|cli|responses) backend=$1;shift;; esac
 while (($#));do
  case "$1" in
  --runs) runs=${2:-}; [[ $runs =~ ^([1-9]|[1-4][0-9]|50)$ ]] || { usage; exit 2; };shift 2;;
  --capture) capture=1;shift;;
- --receiver) receiver=${2:-};case "$receiver" in protected|obfuscated|unprotected);;*) usage;exit 2;;esac;shift 2;;
  --show) headed=1;shift;;
  --help) usage;exit 0;;
  *) usage;exit 2;;
@@ -42,7 +41,7 @@ mkdir -p dist
 dir=$(mktemp -d "$PWD/dist/direct.XXXXXXXX")
 cp "${CARGO_TARGET_DIR:-$PWD/target}/debug/qd-test" "$dir/runner"
 trap 'rm -f "$dir/runner"' EXIT
-bash scripts/build.sh --assets --receiver "$receiver"
+bash scripts/build.sh --assets
 export QD_CAPTURE=$capture QD_DIRECT_BACKEND=$backend QD_HEADED=$headed
 echo "Test results in $dir"
 printf 'run\tbackend\tresult\tseconds\n' >"$dir/results.tsv"

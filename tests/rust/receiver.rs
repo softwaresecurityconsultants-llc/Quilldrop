@@ -61,7 +61,6 @@ impl Session {
                 let mut config = json!({"storage":dir.path(),"drag":env::var("QD_DRAG_TEST").as_deref()==Ok("private-xvfb")&&env::var("DISPLAY").is_ok()&&env::var("QD_DRAG_DISPLAY")==env::var("DISPLAY")});
                 self.storage = Some(dir);
                 for k in [
-                    "QD_LOCAL_JAR",
                     "QD_STRESS_BYTES",
                     "QD_PART_SIZE",
                     "QD_DRAIN_ALL",
@@ -132,26 +131,15 @@ impl Session {
                     }
                     files
                 };
-                let jar = env::var("QD_LOCAL_JAR").as_deref() == Ok("1");
-                let (name, file) = if jar {
-                    ("Receiver.jar", "protocol/receivers/01-java21/Receiver.jar")
-                } else {
-                    ("Receiver.java", "receiver-java/original/Receiver.java")
-                };
-                assert_eq!(entries.contains_key("Receiver.java"), !jar);
-                assert_eq!(entries.contains_key("Receiver.jar"), jar);
-                assert_eq!(entries[name], fs::read(file).unwrap());
+                assert!(!entries.contains_key("Receiver.jar"));
+                assert_eq!(entries["Receiver.java"], fs::read("receiver-java/original/Receiver.java").unwrap());
                 setup::extract(&entries, &cwd);
                 json!(sha(&b))
             }
             "launch" => {
                 let java = |id: &str| {
                     let mut c = Command::new("java");
-                    if env::var("QD_LOCAL_JAR").as_deref() == Ok("1") {
-                        c.args(["-jar", "Receiver.jar"]);
-                    } else {
-                        c.arg("Receiver.java");
-                    }
+                    c.arg("Receiver.java");
                     c.current_dir(&cwd)
                         .env_remove("ACTIONS_ID_TOKEN_REQUEST_TOKEN")
                         .env_remove("ACTIONS_ID_TOKEN_REQUEST_URL")

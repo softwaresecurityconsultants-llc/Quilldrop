@@ -128,9 +128,8 @@ if [[ $qa == yes ]]; then
  cargo build --locked -q -p quilldrop-publish --bin qd-test --features qa
  export QD_TEST="${CARGO_TARGET_DIR:-$PWD/target}/debug/qd-test"
 fi
-if [[ $build == yes ]]; then bash scripts/build.sh --assets --receiver "${QD_CERTIFY_RECEIVER:-protected}"; fi
+if [[ $build == yes ]]; then bash scripts/build.sh --assets; fi
 if [[ -f scripts/bootstrap.sh ]]; then
- if selected java; then qd_dependencies test; fi
  if [[ $build == no ]] && { selected pipe || selected profiles || selected preflight; }; then bash scripts/bootstrap.sh; fi
 fi
 suite_deps(){

@@ -183,3 +183,13 @@ test('Small setup bundles retain bounded inline Base85 delivery',async t=>{
  const payload=result.welcome.split('-----BEGIN QUILLDROP ZIP-----')[1].split('-----END QUILLDROP ZIP-----')[0].trim();
  assert.equal(from85(payload).toBase64(),bytes64(await result.parts[0].blob.arrayBuffer()));
 });
+
+test('Setup refuses compiled receiver files even alongside the original source',async t=>{
+ const api=await createSession();t.after(()=>api.dispose());
+ const method='01-java21',defaults=await read('protocol/receivers/'+method+'/Prompts.txt','utf8');
+ for(const name of ['Receiver.jar','Receiver.class']){
+  const files={'Receiver.java':utf('class Receiver {}'),[name]:utf('fixture')};
+  const kit=createQuilldropPackages({assets:{[method]:{defaults,files}}});
+  await assert.rejects(kit.setup(api),/requires Receiver.java/);
+ }
+});

@@ -53,8 +53,8 @@ fn assets() -> Value {
         json!({"base64":B64.encode(fs::read("receiver-java/original/Receiver.java").unwrap())});
     for f in fs::read_dir("protocol/receivers/01-java21").unwrap() {
         let p = f.unwrap().path();
-        if p.is_file() {
-            a[p.to_str().unwrap()] = if p.extension().and_then(|e|e.to_str())==Some("jar") {json!({"base64":B64.encode(fs::read(&p).unwrap())})} else {json!(fs::read_to_string(&p).unwrap())};
+        if p.is_file() && matches!(p.extension().and_then(|e| e.to_str()), Some("txt" | "json")) {
+            a[p.to_str().unwrap()] = json!(fs::read_to_string(&p).unwrap());
         }
     }
     a
