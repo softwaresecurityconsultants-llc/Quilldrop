@@ -130,6 +130,8 @@ Quilldrop opens in **Manual** mode. Use a non-sensitive test message first. Keep
 
 [Watch the Manual walkthrough](https://www.softwaresecurityconsultants.com/quilldrop/index.html) · [Try experimental Automatic transfers with Chrome](docs/Automatic.md)
 
+[Read the simulated Manual pairing review](docs/testing/quilldrop-manual-review.md)
+
 ### OpenAI Responses API (Experimental)
 
 Interactive API chat supports encrypted messages, follow-up conversations and file transfers through a separate test launcher. The desktop API tab currently provides a setup and pairing check.
