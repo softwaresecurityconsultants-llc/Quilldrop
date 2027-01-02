@@ -1,1 +1,11 @@
-Check for a private authenticated preview and a free port 3000. Never disclose the ID. Check actual Linux shell access, Java 11+ source-file execution, ZIP upload and downloadable file output, a process with stdin across turns and writable tmpfs at {storageRoot}. Check archive extraction and Java 11+ signature verification too. No installation, keys, pairing or user file access. Return exactly QD_READY_1 if all are available. Otherwise return QD_BLOCKED_1 followed by a space and the first missing requirement from SHELL, RUNTIME, FILES, PROCESS, STORAGE, VERIFY, PORT (3000 occupied, leave its owner running), PREVIEW (no private preview) or UNKNOWN. Never assume a capability.
+Check this workspace only. Never print the thread ID. No installation, keys, pairing or user file access. Verify each capability. Return exactly QD_READY_1 if all are available. Otherwise stop at the first blocker. Return exactly one line: QD_BLOCKED_1 followed by a space and one code. No explanation.
+
+SHELL = no Linux shell
+RUNTIME = Java 11+ source-file execution unavailable
+FILES = ZIP uploads, archive extraction or downloadable replies unavailable
+PROCESS = cannot keep a process with stdin across turns
+STORAGE = no writable tmpfs at {storageRoot}
+VERIFY = Java signature verification unavailable
+PREVIEW = no private authenticated preview
+PORT = port 3000 occupied. Leave its owner running. Reply exactly QD_BLOCKED_1 PORT.
+UNKNOWN = cannot determine the cause. Never assume a capability.

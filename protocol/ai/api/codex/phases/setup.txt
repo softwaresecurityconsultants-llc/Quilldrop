@@ -3,8 +3,20 @@ Quilldrop {id} · Method 1
 {{RECEIVER_DISCLOSURE}} Review Protocol.txt. Keep all signature and pin checks.
 
 2. Check readiness
-Before pairing, check Linux shell access, ZIP uploads and downloadable replies. Stop on missing or uncertain capabilities. Require Java 11+ with source-file support (jdk.compiler). Require java Receiver.java check to print QD_READY_1. Linux, persistent terminal input across turns, file transfer, writable tmpfs at {storageRoot}, actual CODEX_THREAD_ID UUID and an owner-only HTTPS preview on port 3000. Use HOST from Cloud environment status (hostname only). Never invent it or publish a service.
-If uncertain stop. Return one plain line in {tag}-status.txt or chat with QD_BLOCKED_1 then a space and SHELL, RUNTIME, STORAGE, PROCESS, FILES, VERIFY, THREAD (missing CODEX_THREAD_ID), PORT (3000 occupied, leave its owner running), PREVIEW (no private preview) or UNKNOWN.
+Check the actual workspace, even if the optional test passed. Require Linux shell access, ZIP uploads and downloadable replies, a terminal with stdin across turns, writable tmpfs at {storageRoot}, a real CODEX_THREAD_ID UUID and a private owner-only HTTPS preview on port 3000. Confirm that the port is free. Use only the hostname from Cloud environment status for HOST. Never invent a host or publish a service.
+Require Java 11+ with source-file support (jdk.compiler). Run java Receiver.java check in the verified folder. Require QD_READY_1. After all checks pass, continue to step 3 without replying QD_READY_1.
+Stop at the first missing or uncertain requirement. Return only QD_BLOCKED_1 followed by a space and one code in chat or {tag}-status.txt. Preserve a receiver's exact status line. Never disclose the thread ID.
+CODEX = initial Cloud or thread UUID check failed
+SHELL = no Linux shell
+RUNTIME = Java 11+ source launch or runtime unavailable
+FILES = ZIP upload, extraction or file transfer unavailable
+PROCESS = receiver cannot stay available with stdin across turns
+STORAGE = writable tmpfs unavailable
+VERIFY = signature, identity, integrity or verification check failed
+THREAD = receiver reports a thread failure during bridge startup
+PREVIEW = no private authenticated preview
+PORT = port 3000 occupied
+UNKNOWN = cannot determine the cause
 If port 3000 is occupied or the receiver reports QD_BLOCKED_1 PORT, leave the other process running. Stop and reply exactly QD_BLOCKED_1 PORT. Never substitute another port.
 If an existing receiver is still active, do not start another. For a preview timeout, check the browser account, workspace and Downloads before retrying verification in Quilldrop. Never retry through a failed security check.
 
