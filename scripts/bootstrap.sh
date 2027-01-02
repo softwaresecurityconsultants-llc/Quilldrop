@@ -118,9 +118,16 @@ qd_offline(){
     export QD_NO_INSTALL=1 CARGO_NET_OFFLINE=true RUSTUP_AUTO_INSTALL=0
   fi
 }
+qd_start_help(){
+  printf '%s\n' \
+    'For help installing missing prerequisites, run this from the Quilldrop folder' \
+    '  bash scripts/start.sh --install-deps' \
+    'After resolving the checks above, restart Quilldrop with' \
+    '  bash scripts/start.sh' >&2
+}
 qd_prepare(){
   qd_offline
-  qd_build_check || return 1
+  qd_build_check || { qd_start_help; return 1; }
   java -Djava.awt.headless=true scripts/DesktopAssets.java
 }
 if [[ ${BASH_SOURCE[0]} == "$0" ]]; then

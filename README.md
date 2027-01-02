@@ -2,7 +2,9 @@
 
 **Secure Codex chat with payload-level encryption.** Quilldrop is free and open source. It supports Codex Web through Chrome, with experimental support for the OpenAI Responses API.
 
-**Want to build and run Quilldrop?** [Skip to the macOS quick start](#build-and-run-on-macos).
+**Want to build and run Quilldrop?** Jump to the [macOS](#build-and-run-on-macos) or [Linux](#build-and-run-on-linux) quick start.
+
+**Help improve Quilldrop.** Did setup fail? Was a step confusing? Do you disagree with a design choice? [Open an issue](https://github.com/softwaresecurityconsultants-llc/Quilldrop/issues/new/choose) and tell us what you expected and what happened. Small fixes and documentation improvements are welcome. Please [report security vulnerabilities privately](https://github.com/softwaresecurityconsultants-llc/Quilldrop/security/advisories/new).
 
 In Codex Web, the introduction and setup files travel over HTTPS before Quilldrop’s message encryption begins. After pairing, Quilldrop encrypts your messages and attachments on your computer. Copies of that payload stay encrypted across proxies, caches and servers, even when one HTTPS connection ends and another begins.
 
@@ -89,10 +91,10 @@ These checks help detect inconsistencies during pairing and reduce reliance on i
 
 ## Build and run on macOS
 
-Use a writable folder under your home directory. The first build needs internet access for Rust and Cargo dependencies.
+Use a writable folder under your home directory. The first build downloads Rust and Cargo dependencies and can take several minutes. Leave Terminal open until Quilldrop opens.
 
-1. Run `xcode-select -p`. If it fails, run `xcode-select --install` and wait for installation to finish.
-2. Install a full JDK 11 or newer. We recommend JDK 21. With [Homebrew](https://brew.sh/), run `brew install openjdk@21`. Quilldrop finds this installation automatically unless you set `JAVA_HOME`.
+1. Run `xcode-select -p`. If it fails, run `xcode-select --install` and finish Apple’s installation before cloning.
+2. Use a full JDK 11 or newer. We recommend JDK 21. The [prerequisite installer](#if-startup-reports-missing-tools) can install it with [Homebrew](https://brew.sh/).
 3. Install Google Chrome for Automatic mode and browser tests. Manual mode can run without Chrome.
 
 For a fresh checkout, open Terminal and run
@@ -100,25 +102,46 @@ For a fresh checkout, open Terminal and run
 ```bash
 git clone https://github.com/softwaresecurityconsultants-llc/Quilldrop.git
 cd Quilldrop
-bash scripts/start.sh --check
+bash scripts/start.sh
 ```
 
-For a source ZIP, extract it and run `bash scripts/start.sh --check` from the folder containing `Cargo.toml`. The check prints the Java and compiler versions and paths, checks local tools and makes no installations. If it reports an invalid `JAVA_HOME`, run `unset JAVA_HOME` to retry automatic detection or set it to your JDK home.
-
-Once the check passes, run `bash scripts/start.sh` to build and open Quilldrop. The desktop embeds the original `Receiver.java`. The receiving Linux environment runs the reviewed source with Java 11 or newer. No receiver JAR is built or sent.
+Already have a checkout or extracted source ZIP? Open Terminal in the folder containing `Cargo.toml` and run just `bash scripts/start.sh`. If a check fails, follow [the recovery steps below](#if-startup-reports-missing-tools).
 
 - **Test first** with `bash scripts/start.sh --certify`. To run the local checks alone, use `bash certify.sh`. Keychain prompts are possible.
 - **Install for daily use** with `bash Install.command`. This installs or updates `~/Applications/Quilldrop.app` and opens it. The installer signs the app locally. This source build has no Apple Developer ID signature or Apple notarization.
 
 ## Build and run on Linux
 
-On a Debian or Ubuntu desktop, unlock the Secret Service keyring. From the repository root, run the following to build and launch a local copy. The first build needs internet access. Run `bash scripts/start.sh --check` to list missing packages before building.
+Use a Debian or Ubuntu desktop with an unlocked Secret Service keyring. The first build needs internet access. If you already have the source, run just the last command from the folder containing `Cargo.toml`.
+
+```bash
+git clone https://github.com/softwaresecurityconsultants-llc/Quilldrop.git
+cd Quilldrop
+bash scripts/start.sh
+```
+
+See [Linux build options](docs/Build.md#linux-desktop) for a release build. The current `Install.command` is macOS-only.
+
+### If startup reports missing tools
+
+On macOS or Linux, stay in the Quilldrop folder. To see the detected Java versions and missing dependencies without installing anything, run `bash scripts/start.sh --check`.
+
+**1. Install missing prerequisites.** Review the prompts before approving installation.
+
+```bash
+bash scripts/start.sh --install-deps
+```
+
+- **macOS** uses Apple’s installer and an existing Homebrew installation. If Apple’s installer opens, finish it and repeat the command. If `JAVA_HOME` points to an old JDK, run `unset JAVA_HOME` in this Terminal to allow automatic detection. You can also install a full JDK manually.
+- **Linux** lists missing apt packages and may request your sudo password. It skips packages that already pass the checks. For automatic package installation during a build, use `QD_INSTALL_DEPS=1 bash scripts/start.sh`.
+
+**2. Start Quilldrop again** once the checks pass. Use the same command for later launches.
 
 ```bash
 bash scripts/start.sh
 ```
 
-To let the build install missing apt packages, use `QD_INSTALL_DEPS=1 bash scripts/start.sh`. This may request sudo. See [Linux build options](docs/Build.md#linux-desktop) for a release build. The current `Install.command` is macOS-only.
+The desktop embeds the original `Receiver.java`. The receiving Linux environment runs the reviewed source with Java 11 or newer. No receiver JAR is built or sent.
 
 **Windows** · TODO. No supported native installer yet.
 

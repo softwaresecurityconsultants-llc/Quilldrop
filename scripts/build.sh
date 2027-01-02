@@ -22,9 +22,9 @@ if [[ $(uname -s) == Linux ]]; then
    mode=check
    if [[ ${QD_INSTALL_DEPS:-0} == 1 || ${GITHUB_ACTIONS:-} == true ]]; then mode=install; fi
    if [[ $mode == check ]]; then
-    linux_packages check rust desktop runtime browser jdk || { qd_java || true; exit 1; }
+    linux_packages check rust desktop runtime browser jdk || { qd_java || true; qd_start_help; exit 1; }
    else
-    linux_packages install rust desktop runtime browser jdk
+    linux_packages install rust desktop runtime browser jdk || { qd_start_help; exit 1; }
    fi ;;
  esac
 fi
