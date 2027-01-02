@@ -248,6 +248,9 @@ button[data-movie]:is(:hover,:focus-visible){background:#166654;color:white}
 [data-light=yellow]{color:#895000!important}
 [data-light=red]{color:#9a301b!important}
 [data-light=green]{color:#166452!important}
+#healthChecks{list-style:none;padding:0;font-size:14px;line-height:1.4}
+#healthChecks li{padding:5px 0;border-top:1px solid #ced9d5}
+#healthChecks [data-result=FAIL],#healthSummary[data-light=red]{color:#922e1d;font-weight:650}
 #health{padding:6px 12px;max-height:32vh;overflow:auto}#health summary{cursor:pointer;font-weight:650}#health input{width:100%;padding:8px}#health small{display:block;margin:6px 0}
 #modeSwitch{display:flex;gap:4px;padding:4px;background:#e2ebe4;border-radius:14px;margin-bottom:5px}
 #modeSwitch button{flex:1;background:transparent;color:#235b4d;padding:7px}
@@ -508,11 +511,11 @@ body.automatic #scroll{padding-top:4px}
 <small id="testHint"></small></details>
 <div id="messages"></div></div>
 </section>
-<div id="closing" hidden role="status" aria-atomic="true">Waiting for a signed cleanup receipt…</div><details id="health" hidden><summary id="healthSummary">Final checks · Awaiting report</summary>
-<small>For a fresh report, copy these questions into the same chat. Paste the answer here. This self-report cannot independently prove erasure.</small>
+<div id="closing" hidden role="status" aria-atomic="true">Waiting for a signed cleanup receipt…</div><details id="health" hidden><summary id="healthSummary">Optional agent report</summary>
+<small>For more detail, send the questions in the original chat. Paste the reply below. The agent’s answers cannot independently prove deletion.</small>
 <button id="askHealth" class="light">Copy final checks</button>
 <input id="healthLine" aria-label="Final check response" placeholder="Paste QD_HEALTH here" autocomplete="off">
-<small role="status" id="healthReason"></small></details><div id="note" role="status"></div>
+<small role="status" id="healthReason"></small><ul id="healthChecks" aria-label="Agent observations"></ul></details><div id="note" role="status"></div>
 <div id="tabHint" hidden><span role="status">You can close the verification tab Quilldrop opened. Keep your Codex chat open.</span>
 <button class="light" id="showTabs" aria-haspopup="dialog">▶ Show me how</button>
 <button class="plain" id="dismissTabs">Dismiss</button></div>
