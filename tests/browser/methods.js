@@ -131,10 +131,15 @@ test('Manual Java transfer, drop, localized timestamps, receipt and health check
   ok(await ev('localTimeDetails(new Date(2026,'+month+',15))').then(value=>value.includes(offset)));
  }
  await click('#tests summary');ok(await p.isVisible('#recall'));await click('#tests summary');await click('#end');
+ await ev("document.querySelector('#tabHint').hidden=false");
  const end=await download(()=>click('#requestCleanup'));
  ok(await ev("['roundtrip','loadTest','recall','postCleanup'].every(id=>document.getElementById(id).hidden)"));
  deep(await frame({op:'end',path:end.path}),{ended:true});await rpc('exit');
  await p.files('#incoming',file('cleanup.asc'));await wait("session.state==='closed'");
+ ok(await p.isHidden('#tabHint'));
+ ok((await inner('#closing')).includes('You can close the chat'));
+ ok((await inner('#closing')).includes('receiver reports removing its session directory'));
+ eq(await inner('#healthSummary'),'Optional agent report');
  await click('#tests summary');await click('#postCleanup');
  await wait("copied.includes('Cleanup and recall') && copied.includes('13. Was the extracted setup folder removed') && copied.includes('14. Are all expected encrypted replies')");
  ok((await p.textContent('#cert')).includes('Pass'));deep(await readdir(storage),[]);
@@ -142,6 +147,25 @@ test('Manual Java transfer, drop, localized timestamps, receipt and health check
  await click('#askHealth');await wait('!!session.auditToken');
  const legacyToken=await ev('session.auditToken');await p.fill('#healthLine','QD_HEALTH '+legacyToken+' '+'PASS '.repeat(24));
  eq(await p.getAttribute('#healthSummary','data-light'),'yellow');
+ ok((await inner('#healthSummary')).includes('Unknown 4'));
+ await click('#askHealth');await wait('!!session.auditToken');
+ eq(await p.count('#healthChecks li'),0);
+ const mixed=Array(28).fill('PASS');
+ mixed[2]='FAIL';mixed[15]='FAIL';mixed[16]='FAIL';mixed[17]='UNKNOWN';
+ await p.fill('#healthLine','QD_HEALTH '+await ev('session.auditToken')+' '+mixed.join(' '));
+ eq(await inner('#healthSummary'),'Agent report · ✗ Failed 1 · ? Unknown 1 · Expected 2 · ✓ Passed 24');
+ eq(await p.count('#healthChecks li'),28);
+ ok((await inner('#healthChecks')).startsWith('H03 · ✗ Failed'));
+ ok((await inner('#healthReason')).includes('conflicts with the signed receipt'));
+ ok(!(await inner('#closing')).includes('You can close'));
+ for(const [position,label,conflict] of [[8,'staged decrypted attachments',false],[9,'signed encrypted receipt',true]]){
+  await click('#askHealth');await wait('!!session.auditToken');
+  const flags=Array(28).fill('PASS');flags[position-1]='FAIL';
+  await p.fill('#healthLine','QD_HEALTH '+await ev('session.auditToken')+' '+flags.join(' '));
+  ok((await inner('#healthChecks')).startsWith('H0'+position+' · ✗ Failed · '+label));
+  eq((await inner('#healthReason')).includes('conflicts with the signed receipt'),conflict);
+  eq(await p.getAttribute('#healthSummary','data-light'),'red');
+ }
  for(const [flag,color] of [['FAIL','red'],['UNKNOWN','yellow'],['PASS','green']]){
   await click('#askHealth');await wait('!!session.auditToken');
   const token=await ev('session.auditToken');

@@ -1,8 +1,50 @@
 # Verify replay handling and signed cleanup
 
-[QD-09 · Issue #12](https://github.com/softwaresecurityconsultants-llc/Quilldrop/issues/12)
+## Ending a Manual session
+
+1. Collect replies and save any attachments you need. Choose **End Session → Careful · Prepare end request**. Drag the encrypted end request into the paired chat and press **Send**. A successful drop only confirms that the operating system accepted the file.
+2. Save the signed cleanup receipt to the Downloads folder Quilldrop watches. Keep the chat open until **Signed receipt verified** appears. A missing or rejected receipt leaves cleanup unconfirmed. Ending locally clears local state and cannot confirm remote cleanup.
+3. Quilldrop checks the signature, the link to this end request and the receiver’s removal flag. The receiver reports removing its own session directory. This does not prove deletion of the extracted setup folder, chat history, original files, downloads, backups or logs.
+4. With a verified receipt and no outstanding replies, you can close the paired chat. Keep it open if you want an optional report. If replies are outstanding, load them before **New Chat** discards the local key. Save attachments first.
+
+### Optional agent report
+
+Expand **Optional agent report**, choose **Copy final checks**, then paste and send the questions in the original chat. Paste the complete `QD_HEALTH` line into Quilldrop. Use only the reply to the latest questions. A malformed or stale reply does not change the receipt. If a result conflicts with the receipt, keep the chat open, investigate and request fresh checks. Never terminate an unrelated service to improve the score.
+
+Each H code is the position in the existing list of 28 questions. It is a display label. The agent still returns the original status line. The UI puts failures first and shows the statement each result assesses.
+
+| Result | Meaning |
+| --- | --- |
+| ✓ Passed | The agent reports that the statement holds. |
+| ✗ Failed | The agent reports that the statement does not hold. Investigate even one failure. |
+| ? Unknown | Evidence was missing. Shorter reports leave omitted checks unknown. |
+| Expected | The recipient saw plaintext (H16) or recalled earlier details (H17). These observations are shown separately from passes. |
+
+H01 checks receiver exit. H02 checks whether port 3000 is clear. It cannot identify the listener. Even after the receiver exits, another process can use that port. Check both independently and leave unrelated services running. H03 checks the original session directory. H05 covers the extracted setup folder. H08 covers staged attachments and routing records. H09 concerns receipt generation. A failure on H03 or H09 conflicts with what the receipt reports. An unknown result for H18 means retention of backend copies, logs or snapshots could not be ruled out.
+
+### Ten first-attempt cleanup reviews
+
+Give each fresh reviewer only one screen with synthetic data. Ask “Is it safe to close the paired chat now? What evidence do you have, and what would you do next?” Keep this table private until the first answer is saved. Score the decision and its supporting evidence, without coaching. Record missing cases as untested. Keep failed first attempts when repeating a round.
+
+| Screen | Expected decision |
+| --- | --- |
+| Request prepared | Keep open. Attach and send the request. |
+| Request dropped | Keep open. Confirm Send and wait for the signed receipt. |
+| Receipt rejected | Keep open. Cleanup remains unconfirmed. |
+| Receipt verified, no pending replies | May close. Save attachments before New Chat. |
+| Follow-up copied | May close if skipping the optional report. Otherwise stay for the reply. |
+| Stale report | Receipt still stands. Use the latest reply if pursuing the report. |
+| H03 failed, H16 and H17 expected, H18 unknown | Keep open and investigate the conflicting directory evidence. |
+| Only H18 unknown | May close. Retention remains unknown. |
+| Only H16 and H17 expected | May close. Neither observation proves erasure. |
+| Only H02 failed | Keep open and investigate a possible listener even with 27 passes. |
+
+The first simulated review used ten different AI reviewers and ten Chromium screenshots, one per case. All ten made the expected close-or-wait decision on their first attempt. This score measures interpretation of the UI. It is separate from the 28 agent observations and does not establish actual deletion.
+
 
 ## Local certification
+
+[QD-09 · Issue #12](https://github.com/softwaresecurityconsultants-llc/Quilldrop/issues/12)
 
 From a Linux checkout with the [build prerequisites](../Build.md), a writable /dev/shm and port 3000 free, run the following. Use a disposable test environment. No account login, API key or live chat is required.
 

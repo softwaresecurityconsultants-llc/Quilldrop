@@ -686,8 +686,10 @@ $('askHealth').onclick=async()=>{
  try{await clipboard(text)}catch{$('healthReason').textContent='Clipboard unavailable. Retry copying.';return}
  if(s!==session)return;
  s.auditToken=token;
+ describeReceipt(s);
  $('healthLine').value='';$('askHealth').textContent='Copy fresh checks';
- $('healthSummary').textContent='Final checks · Waiting for reply';
+ $('healthChecks').replaceChildren();
+ $('healthSummary').textContent='Optional agent report · Waiting for reply';
  $('healthSummary').dataset.light='yellow';
  $('healthReason').textContent='Paste into the original chat and send. Bring the QD_HEALTH reply back here.';
 };
@@ -696,17 +698,40 @@ $('healthLine').oninput=()=>{
  const result=scoreReport($('healthLine').value,s.auditToken);
  if(!result){$('healthReason').textContent='Use the complete response to the latest check.';return}
  $('healthSummary').dataset.light=result.light;
- $('healthSummary').textContent='Agent report · '+result.count+'/'+finalChecks.length+' passed';
- $('healthReason').textContent=result.reason;
- window.autoUI?.report(s,result);s.auditToken=null;$('healthLine').value='';
+ const labels={FAIL:'✗ Failed',UNKNOWN:'? Unknown',EXPECTED:'Expected',PASS:'✓ Passed'};
+ const counts=Object.keys(labels).map(flag=>labels[flag]+' '+result.results.filter(x=>x===flag).length);
+ $('healthSummary').textContent='Agent report · '+counts.join(' · ');
+ const rows=[];
+ for(const flag of Object.keys(labels))result.results.forEach((value,i)=>{
+  if(value!==flag)return;
+  const row=document.createElement('li');
+  row.dataset.result=flag;
+  const check=flag==='EXPECTED'?(i===15?'Recipient saw plaintext':'Earlier details were recalled'):finalChecks[i];
+  row.textContent='H'+String(i+1).padStart(2,'0')+' · '+labels[flag]+' · '+check;
+  rows.push(row);
+ });
+ $('healthChecks').replaceChildren(...rows);
+ const conflict=result.results[2]==='FAIL'||result.results[8]==='FAIL';
+ $('healthReason').textContent=conflict?'The report conflicts with the signed receipt. Keep the original chat open and investigate the failed checks.':
+  result.light==='red'?'Review failed checks before closing the chat.':
+  result.light==='yellow'?'Unknown means evidence was unavailable.':'No failures reported.';
+ s.reportFailed=result.light==='red';
+ window.autoUI?.report(s,result);s.auditToken=null;describeReceipt(s);$('healthLine').value='';
 };
+function describeReceipt(s){
+ if(s!==session||!s.confirmed)return;
+ const next=hasPending(s)?'Keep the chat open for outstanding replies. New Chat discards the local key.':
+  s.reportFailed?'Review the failed checks before closing the chat.':
+  s.auditToken?'Keep the chat open if you want the optional report.':
+  'You can close the chat. Save attachments before choosing New Chat.';
+ $('closing').textContent='✓ Signed receipt verified. The receiver reports removing its session directory. This does not cover chat history, downloads or logs. '+next;
+}
 function showClosed(s){
  if(s!==session||s.state!==State.CLOSED)return;
  $('health').hidden=false;
  const pending=hasPending(s);
- $('closing').textContent='Chat ended · Signed receipt verified. '+(pending?
-  'You can still load outstanding replies. New Chat clears this conversation and its local key.':
-  'Save any attachments before New Chat clears this conversation.');
+ $('tabHint').hidden=true;
+ describeReceipt(s);
  if(!pending){
   window.autoUI?.released(s);
   s.inbox.stop();
@@ -839,7 +864,7 @@ async function start(apply=false,localConfirmed=false){
  if(old)window.autoUI?.reset();
  if(liveSession(old))protectSession(false);
  $('health').hidden=true;$('health').open=false;$('healthLine').value='';$('healthReason').textContent='';
- $('healthSummary').textContent='Final checks · Awaiting report';delete $('healthSummary').dataset.light;
+ $('healthChecks').replaceChildren();$('healthSummary').textContent='Optional agent report';delete $('healthSummary').dataset.light;
  $('askHealth').textContent='Copy final checks';
  $('fresh').classList.remove('plain');$('fresh').textContent='New Chat';
  if(!apply&&old){$('storageRoot').value=old.storageRoot}
@@ -1341,7 +1366,7 @@ async function receive(s,raw,current=()=>true,name="",item){
    if(valid()&&!s.confirmed){
     window.autoUI?.receiptFailed(s);$('cert').textContent='Fail · Receipt could not be verified. Cleanup is unconfirmed.';
     $('closing').dataset.stage='error';
-    $('closing').textContent='Receipt rejected. Still waiting for a valid signed receipt.';
+    $('closing').textContent='✗ Receipt rejected. Cleanup unconfirmed. Keep the chat open and save the valid signed receipt.';
    }
    throw e;
   }
