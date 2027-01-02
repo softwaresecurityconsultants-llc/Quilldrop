@@ -483,6 +483,7 @@ $('copyIntro').onclick=async()=>{
   if(!valid())return;
   $('copyWelcome').textContent='Copy setup';
   $('steps').classList.add('copied');
+  $('compatibility').open=false;
   $('checkResult').textContent='';$('manualCheck').hidden=true;
   $('copyLabel').textContent='✓ Introduction copied';
   $('pasteHint').textContent='Paste in chat, attach the setup ZIP and send.';
@@ -569,7 +570,7 @@ async function present(s,file,reveal=false){
  disableDrag(bar);
  const title=document.createElement('b');title.textContent=file.parts.length===1?file.parts[0].name:file.parts.length+' encrypted parts · #'+file.number;bar.append(title);
  const hint=document.createElement('small');hint.textContent=invoke?'Drag files · ⌘/Ctrl J to reveal':'⌘/Ctrl J to retry';if(file.kind==='setup'){$('combined').hidden=true;file.prompt=null;file.welcome=null;title.textContent='Preparing setup…';
- $('zipLabel').textContent='Attach the ZIP to the same message';$('copyIntro').disabled=true;}else bar.append(hint);
+ $('zipLabel').textContent='Drag the ZIP into the same message, then send';$('copyIntro').disabled=true;}else bar.append(hint);
  let text;
  try{
   text=await promptFor(s,file.kind,file.number);

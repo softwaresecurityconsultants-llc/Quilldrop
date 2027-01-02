@@ -127,7 +127,7 @@ details{margin-top:14px}details textarea{background:#f1f4ee;font-size:13px}
 #compatibility small{display:block;margin:6px 0;line-height:1.4}
 #manualCheck{width:100%}
 #steps.copied #copyIntro{background:#e0eee5;color:#175d50}
-#steps.copied .stepLabel:first-child span{background:#175d50;color:white}
+#steps.copied .stepLabel:first-of-type span{background:#175d50;color:white}
 #setupSlot #filebar:not(:empty){margin:0;padding:16px;background:#fff;border-color:#a2b3aa}
 #steps.copied #setupSlot #filebar:not(:empty){background:#e1efe7;border:2px dashed #27856d;padding:15px}
 #setupSlot #filebar[data-transfer]:hover{box-shadow:0 0 0 3px #94c3b2}
@@ -463,15 +463,15 @@ body.automatic #scroll{padding-top:4px}
 <button id="connectView" class="light" title="Paste the conversation address and the QD_CONNECT line">2 · Connect</button>
 <button id="pairHelp" class="plain" title="See pairing steps, retry help and a short video" aria-label="Pairing help">?</button></div>
 <div id="handoff">
-<div class="stepLabel"><span>1</span>Paste the introduction in a new Codex Cloud chat<button type="button" data-movie="intro" aria-haspopup="dialog" aria-label="Show how to copy the introduction" title="Show how to copy the introduction"></button></div>
-<button id="copyIntro" aria-live="polite" disabled><span id="copyLabel">Copy introduction</span></button>
 <details id="compatibility"><summary>Check this workspace (optional)</summary>
-<small>Before sending the ZIP, send the test question in your Codex Cloud chat. Paste the full QD_READY_1 or QD_BLOCKED_1 reply anywhere in Quilldrop.</small>
+<small>Before copying the introduction, send the test question in your Codex Cloud chat. Paste the full QD_READY_1 or QD_BLOCKED_1 reply anywhere in Quilldrop.</small>
 <button type="button" class="light" id="copyCheck">Copy test question</button>
 <small id="checkResult" role="status"></small>
 <textarea hidden readonly id="manualCheck" rows="5" aria-label="Compatibility question"></textarea>
 </details>
-<div class="stepLabel"><span>2</span><b id="zipLabel">Attach the ZIP to the same message</b><button type="button" data-movie="zip" aria-haspopup="dialog" aria-label="Show how to attach the ZIP" title="Show how to attach the ZIP"></button></div>
+<div class="stepLabel"><span>1</span>Paste the introduction in a new Codex Cloud chat<button type="button" data-movie="intro" aria-haspopup="dialog" aria-label="Show how to copy the introduction" title="Show how to copy the introduction"></button></div>
+<button id="copyIntro" aria-live="polite" disabled><span id="copyLabel">Copy introduction</span></button>
+<div class="stepLabel"><span>2</span><b id="zipLabel">Drag the ZIP into the same message, then send</b><button type="button" data-movie="zip" aria-haspopup="dialog" aria-label="Show how to attach the ZIP" title="Show how to attach the ZIP"></button></div>
 <div id="setupSlot"></div><details id="fileOption"><summary>Use a single paste instead</summary><div id="combined" hidden><button id="copyWelcome" aria-live="polite">Copy setup</button><small id="sizeHint"></small></div>
 </details></div>
 <p id="pasteHint">Send both together. Paste the connection line below.</p>

@@ -39,6 +39,7 @@ test('Manual Java transfer, drop, localized timestamps, receipt and health check
  eq(await ev('session.id'),invite);eq(await p.textContent('#mine'),first);
  ok(await ev("session.engine.status().phase==='pairing'"));
  await click('#copyIntro');
+ ok(!await ev("document.querySelector('#compatibility').open"));
  await ev("prerequisite(session,'QD_BLOCKED_1 SHELL')");eq(await inner('#headline'),'Pairing failed');ok((await inner('#status')).includes('shell'));
  await ev("prerequisite(session,'QD_READY_1')");ok(await ev("session.state==='waiting'&&session.engine.status().phase==='pairing'"));
  ok(await p.isVisible('#copyIntro')&&await p.isEnabled('#copyIntro'));
