@@ -57,6 +57,8 @@ test('Desktop setup, invitation identity, verification and manual pairing',async
  assert.equal(filename,await ev('window.released'));assert.equal(filename,await inner('#filebar b'));
  for(const t of [intro,welcome]){
   assert.ok(t.includes('follow README.txt')&&t.includes('review Receiver.java'));
+  assert.ok(t.includes('stop without extracting and reply exactly QD_BLOCKED_1 VERIFY'));
+  assert.ok(t.includes('verified ZIP will not open or extract, stop and reply exactly QD_BLOCKED_1 FILES'));
   assert.doesNotMatch(t,/Answer verified requests|bridge HOST|My verified signed end request/);
   for(const rule of ['At most two retries total','transient tool failure (once)','identical inputs',
    'Stop on any failed check','Never retry a failed signature','Before extraction','no X.509 wrapper',

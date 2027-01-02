@@ -5,7 +5,23 @@ test('Codex comes first in both handoffs, check and setup README',async()=>{
  const s=await createSession(),kit=await loadPackage(s);
  try{
  const {introduction,welcome}=await kit.setup();
- for(const message of [introduction,welcome,await kit.prompt('compatibility'),(await kit.prompt('setup')).instructions]){
+ const question=await kit.prompt('compatibility'),setup=await kit.prompt('setup');
+ assert.ok(question.includes("Return exactly QD_READY_1")&&!question.includes("QD_CONNECT"));
+ assert.ok(introduction.includes("follow README.txt to QD_CONNECT or QD_BLOCKED_1 <code>"));
+ assert.ok(!introduction.includes("QD_READY_1")&&!introduction.includes("exec java"));
+ assert.ok(setup.instructions.includes("without replying QD_READY_1"));
+ const codes=text=>Array.from(text.matchAll(/^([A-Z]+) = /gm),match=>match[1]).sort();
+ const common='FILES PORT PREVIEW PROCESS RUNTIME SHELL STORAGE UNKNOWN VERIFY'.split(' ');
+ assert.deepEqual(codes(question),common);
+ assert.deepEqual(codes(setup.instructions),[...common,'CODEX','THREAD'].sort());
+ for(const reason of codes(setup.instructions)){
+  assert.deepEqual(api.parseStatus('QD_BLOCKED_1 '+reason),{kind:'blocked',reason});
+ }
+ for(const message of [question,introduction,setup.instructions])assert.ok(message.includes('QD_BLOCKED_1 PORT'));
+ assert.ok(introduction.includes('stop without extracting and reply exactly QD_BLOCKED_1 VERIFY'));
+ assert.ok(introduction.includes('Wait for verification to succeed before extracting into a fresh folder or running Receiver.java'));
+ assert.ok(introduction.includes('verified ZIP will not open or extract, stop and reply exactly QD_BLOCKED_1 FILES'));
+ for(const message of [introduction,welcome,question,setup.instructions]){
   assert.ok(message.startsWith(api.first));
   assert.match(api.first,/QD_BLOCKED_1 CODEX/);
  }

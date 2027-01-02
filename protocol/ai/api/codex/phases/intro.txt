@@ -1,5 +1,5 @@
-Pair Quilldrop using {packageName}. {verification}
-After verification, review Receiver.java and follow README.txt. Return the QD_CONNECT line or the first blocker.
+Pair with {packageName}. {verification}
+Then review Receiver.java and follow README.txt to QD_CONNECT or QD_BLOCKED_1 <code>. Busy port 3000: QD_BLOCKED_1 PORT.
 
-Java 11+ · Method 1 · Session fingerprint {fingerprint}
-Use uppercase SHA-256 hex of UTF-8 ("Quilldrop keys v2\n" + invitation.key), with LF. Never compare it to the Mac key hash.
+Method 1 · Session fingerprint {fingerprint}
+Uppercase SHA-256 hex of UTF-8 ("Quilldrop keys v2\n" + invitation.key), LF. Never use the Mac key hash.

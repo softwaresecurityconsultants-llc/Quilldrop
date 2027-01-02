@@ -65,7 +65,7 @@
       "fix": "Use a Cloud workspace that supports a persistent foreground process with standard input. Retry after confirming that support."
     },
     "ERROR-WORKSPACE-FILES-001": {
-      "title": "Check ZIP uploads, a writable output folder and downloadable replies. Try a fresh workspace if files already exist.",
+      "title": "Check ZIP uploads, extraction into a fresh writable folder and downloadable replies. If a verified ZIP will not open, request a new setup ZIP and matching introduction.",
       "cause": "Codex could not confirm upload, writable storage or downloadable output.",
       "fix": "Check the attachment control and available storage in a fresh Cloud workspace. Retry after file support is available."
     },
